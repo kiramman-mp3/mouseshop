@@ -6,6 +6,7 @@ import Link from 'next/link'
 import { BrandMarquee } from '@/components/home/BrandMarquee'
 import { Hero } from '@/components/home/Hero'
 import { ButtonLink, ProductCard } from '@/components/ui'
+import { MIAMI_STEPS } from '@/lib/miamiSteps'
 import { firstImage, mediaUrl } from '@/lib/store/media'
 import { toCard } from '@/lib/store/products'
 import { getBrandsWithCount, getCategoryTree, getProducts, getSettings } from '@/lib/store/queries'
@@ -21,12 +22,6 @@ export const metadata: Metadata = {
 // Mosaico de categorías: la más grande ocupa 2×2, la segunda va ancha y las dos últimas llenan la fila de abajo.
 const TILE_SPANS = ['col-span-2 row-span-2', 'col-span-2', '', '', 'lg:col-span-2', 'lg:col-span-2']
 
-const MIAMI_STEPS = [
-  { title: 'Nos mandas el enlace', text: 'De Amazon, Nike, Shein o cualquier tienda de EE. UU., o una foto de lo que buscas.' },
-  { title: 'Te cotizamos', text: 'Precio final con flete y entrega, sin sorpresas. La cotización vale unos días.' },
-  { title: 'Pagas el anticipo', text: 'Con DeUna!, transferencia o en el local. Así hacemos la compra en Miami.' },
-  { title: 'Lo recibes', text: 'Retiras en Quero o te lo enviamos. Pagas el saldo al recibirlo.' },
-]
 
 export default async function HomePage() {
   const [settings, tree, featured, tech, brands] = await Promise.all([
