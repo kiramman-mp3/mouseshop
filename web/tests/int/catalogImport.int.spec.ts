@@ -81,6 +81,11 @@ describe('mapCatalogRow', () => {
     expect(p.name).toBe("Perfume Victoria's Secret XO Victoria 50ml dama")
   })
 
+  it('no cambia "iPhone" por "IPhone" y pone mayúscula inicial al resto', () => {
+    expect(mapCatalogRow(row({ marca: 'APPLE', producto: 'iPhone 15 Pro 256GB' }))!.name).toBe('iPhone 15 Pro 256GB')
+    expect(mapCatalogRow(row({ marca: '', producto: 'cubo cargador USB-C' }))!.name).toBe('Cubo cargador USB-C')
+  })
+
   it('omite afiches y anuncios', () => {
     expect(mapCatalogRow(row({ categoria: 'No es producto' }))).toBeNull()
   })

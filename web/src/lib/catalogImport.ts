@@ -81,6 +81,8 @@ export function productName(row: CatalogRow): string {
   // "Perfume VICTORIA'S SECRET XO" → "Perfume Victoria's Secret XO"
   const brand = row.marca.trim()
   if (brand) name = name.split(brand).join(brandDisplayName(brand))
+  // No tocar marcas como iPhone o iPad (minúscula seguida de mayúscula).
+  if (/^[a-z][A-Z]/.test(name)) return name
   return name.charAt(0).toUpperCase() + name.slice(1)
 }
 
