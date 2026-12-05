@@ -16,7 +16,9 @@ Tienda física de ropa, calzado, accesorios y tecnología en Quero (Tungurahua),
 | Repositorio Git (`main` / `develop`) | Hecho | — |
 | Fase 1: base técnica (Next.js, Payload, Postgres, marca en la web) | Hecha | `web/` |
 | Fase 2: catálogo importado al panel como borradores | Hecha (falta la revisión del dueño) | `web/src/scripts/importCatalog.ts` |
-| Tienda, pagos y pedidos desde Miami | Por hacer | Fases 3 a 8 de este plan |
+| Fases 3 a 6: tienda, 3D, pedidos y pagos v1, Miami | Hechas en local (5 de diciembre de 2026) | `web/src/app/(frontend)/`, decisiones en `DECISIONES.md` |
+| Fase 7: lanzamiento | SEO básico hecho; despliegue no (por decisión, solo local) | `web/src/app/(frontend)/sitemap.ts` |
+| Fase 8: pasarela de tarjeta | Por hacer | — |
 
 ### Lo que salió del catálogo
 
@@ -134,6 +136,8 @@ Ramas: `feature/home`, `feature/catalog-pages`, `feature/product-detail`, `featu
 4. Carrito y checkout: datos del cliente, envío por Servientrega según provincia o retiro en el local, y método de pago.
 5. Botón "Preguntar por WhatsApp" en cada producto, con el mensaje ya escrito.
 
+**Estado: hecha (5 de diciembre de 2026).** El filtro por talla y por rango de precio quedó fuera: las tallas vienen en formatos muy distintos (EUR, US, años, letras) y casi ningún producto tiene precio todavía. Se filtra por marca, público y "solo con precio".
+
 ### Fase 4 — Animaciones (1–2 semanas, en paralelo con la fase 3)
 
 Ramas: `feature/hero-3d`, `feature/scroll-animations`.
@@ -141,6 +145,8 @@ Ramas: `feature/hero-3d`, `feature/scroll-animations`.
 1. Hero 3D: el sello de Mouse Shop como pieza metálica que gira, o un producto 3D que rota con el scroll (requiere un modelo 3D con licencia).
 2. GSAP ScrollTrigger y Lenis: scroll suave, textos que se revelan, carrusel de marcas y transiciones entre páginas.
 3. Rendimiento: el 3D se carga después del contenido, tiene versión estática en celulares lentos y respeta "reducir movimiento".
+
+**Estado: hecha (5 de diciembre de 2026).** La pieza 3D es una zapatilla modelada a mano en Three.js (sin modelo con licencia), la moneda con el sello y fotos de productos flotando. Se dejó una sola animación de entrada en vez de revelar cada sección con el scroll; Lenis da el desplazamiento suave y la cinta de marcas se mueve sola.
 
 ### Fase 5 — Pedidos, pagos y panel (1–2 semanas)
 
@@ -154,6 +160,8 @@ Ramas: `feature/orders`, `feature/payment-v1`, `feature/admin-dashboard`, `featu
 3. El stock se descuenta al confirmar el pago y vuelve si el pedido se cancela.
 4. Panel para el dueño: ventas del día y del mes, productos más vistos, alertas de stock bajo, cupones (como el 20% de Black Friday sin tecnología).
 5. Avisos por correo al cliente y al dueño, y enlace a WhatsApp con el resumen del pedido.
+
+**Estado: hecha en su mayor parte (5 de diciembre de 2026).** Cambio respecto al plan: el stock se reserva al crear el pedido (no al confirmar el pago), porque hay una sola unidad por talla. Hechos: estados, pagos v1 con comprobante, reserva y devolución de stock, cupones, inicio del panel y resumen por WhatsApp. Pendiente: avisos por correo (necesita un proveedor de correo) y "productos más vistos".
 
 ### Fase 6 — Pedidos desde Miami (1–1,5 semanas)
 
@@ -206,6 +214,8 @@ Hoy el dueño recibe estos pedidos por WhatsApp y los cotiza a mano. La sección
 
 - Cálculo de la cotización con distintos parámetros (pruebas unitarias).
 - Flujo completo de punta a punta: solicitud → cotización → aceptación → cambio de estados → seguimiento (Playwright).
+
+**Estado de la fase 6: hecha (5 de diciembre de 2026)** con formulario público, calculadora de estimado y seguimiento por código y celular. Siguen pendientes las respuestas del dueño sobre el courier, productos restringidos, anticipo y devoluciones.
 
 ### Fase 7 — Lanzamiento (1 semana)
 
