@@ -170,6 +170,19 @@ export interface Order {
     clientTransactionId?: string | null;
     paidAt?: string | null;
   };
+  /**
+   * Lo llena la web cuando el cliente paga desde el botón de DeUna!. Las devoluciones se hacen en DeUna Negocios.
+   */
+  deunaPay?: {
+    transactionId?: string | null;
+    reference?: string | null;
+    transferNumber?: string | null;
+    deeplink?: string | null;
+    qr?: string | null;
+    numericCode?: string | null;
+    expiresAt?: string | null;
+    paidAt?: string | null;
+  };
   shipping: {
     method: 'servientrega' | 'retiro';
     province?:
@@ -679,6 +692,18 @@ export interface OrdersSelect<T extends boolean = true> {
         brand?: T;
         lastDigits?: T;
         clientTransactionId?: T;
+        paidAt?: T;
+      };
+  deunaPay?:
+    | T
+    | {
+        transactionId?: T;
+        reference?: T;
+        transferNumber?: T;
+        deeplink?: T;
+        qr?: T;
+        numericCode?: T;
+        expiresAt?: T;
         paidAt?: T;
       };
   shipping?:

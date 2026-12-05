@@ -94,6 +94,8 @@ Funcionan con las mismas variables; esta guía detalla Vercel.
 | `S3_PUBLIC_URL` | Sí | `https://fotos.mouseshop.ec` (o la dirección `r2.dev` pública del bucket). Sin ella las fotos se quedan en el disco, que en Vercel se borra. |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` | No | Cuenta de correo para los avisos |
 | `PAYPHONE_TOKEN`, `PAYPHONE_STORE_ID` | No | Para cobrar con tarjeta (sección siguiente). Sin token, la opción "Tarjeta" no aparece. |
+| `DEUNA_API_KEY`, `DEUNA_API_SECRET`, `DEUNA_POS_ID` | No | Para el cobro directo con DeUna! (sección "Pago con DeUna!"). Sin ellas se usa el QR fijo y el comprobante. |
+| `DEUNA_ENV`, `DEUNA_WEBHOOK_SECRET` | No | `pruebas` para el servidor de pruebas de DeUna; la clave secreta de la dirección del aviso. |
 
 `NEXT_PUBLIC_SITE_URL` y `S3_PUBLIC_URL` se leen al compilar: si se cambian, hay que volver a desplegar.
 
@@ -106,6 +108,20 @@ Funcionan con las mismas variables; esta guía detalla Vercel.
 4. Primero en el entorno de pruebas de PayPhone (ahí todo se aprueba y no se cobra): haz un pedido con "Tarjeta", págalo
    y revisa que en el panel quede "Pagado" con la autorización y los últimos 4 dígitos. Luego pasa la aplicación a producción.
 5. No hace falta abrir nada más: la web confirma cada pago al instante (PayPhone reversa los que no se confirman en 5 minutos).
+
+## Pago con DeUna!
+
+1. El dueño afilia la tienda a DeUna Negocios (Empresas) y pide la integración por API. DeUna entrega el
+   **API key**, el **API secret**, el **ID del punto de venta** y su documentación técnica.
+2. Copia los tres datos a `DEUNA_API_KEY`, `DEUNA_API_SECRET` y `DEUNA_POS_ID`. Para empezar en el servidor de
+   pruebas de DeUna, pon `DEUNA_ENV=pruebas`; para cobrar de verdad, déjala vacía.
+3. Inventa una clave larga para `DEUNA_WEBHOOK_SECRET` y pide a DeUna que envíe los avisos de pago a
+   `https://mouseshop.ec/pago/deuna/aviso/<esa clave>`. Es opcional: sin aviso, la página del pedido consulta
+   el estado cada 20 segundos y al volver de la app.
+4. Vuelve a desplegar y haz un pedido con "DeUna!": en el celular, el botón abre la app con el monto listo;
+   en la computadora se ve el QR. Al pagar, el pedido pasa solo a "Pagado" con el número de transferencia.
+5. Revisa con la documentación de DeUna que los nombres de campos coincidan con `web/src/lib/deuna.ts`. Se
+   tomaron de un SDK comunitario porque la documentación oficial no es pública; si algo cambia, se ajusta ahí.
 
 ## Lo que el código ya resuelve para producción
 

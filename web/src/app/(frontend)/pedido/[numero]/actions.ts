@@ -4,6 +4,7 @@ import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 
 import { startCardPayment } from '@/lib/store/cardPayment'
+import { checkDeunaPayment, startDeunaPayment, type DeunaCheck, type StartDeunaResult } from '@/lib/store/deunaPayment'
 import { getOrderForCustomer } from '@/lib/store/order'
 import { getPayloadClient } from '@/lib/store/payload'
 
@@ -52,4 +53,18 @@ export async function payWithCard(_: CardPayState, formData: FormData): Promise<
   const result = await startCardPayment(payload, orderNumber, token)
   if (!result.ok) return { error: result.error }
   redirect(result.url)
+}
+
+/** Crea (o reutiliza) el cobro de DeUna! del pedido y devuelve el enlace a la app, el QR y el código. */
+export async function startDeuna(orderNumber: string, token: string): Promise<StartDeunaResult> {
+  const payload = await getPayloadClient()
+  return startDeunaPayment(payload, orderNumber, token)
+}
+
+/** Pregunta si DeUna! ya aprobó el pago. Si está pagado, la página del pedido se vuelve a generar. */
+export async function checkDeuna(orderNumber: string, token: string): Promise<DeunaCheck> {
+  const payload = await getPayloadClient()
+  const result = await checkDeunaPayment(payload, orderNumber, token)
+  if (result.status === 'pagado') revalidatePath(`/pedido/${orderNumber}`)
+  return result
 }
