@@ -83,7 +83,6 @@ export default function EstilosPage() {
         </div>
         <div className="flex flex-wrap gap-2">
           <Badge tone="oferta">-20 %</Badge>
-          <Badge tone="nuevo">Nuevo</Badge>
           <Badge tone="agotado">Agotado</Badge>
           <Badge>Open box</Badge>
         </div>
@@ -92,7 +91,7 @@ export default function EstilosPage() {
 
       <Section title="Tarjetas de producto">
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
-          <ProductCard href="#" name="Zapatilla Samba" brand="Adidas" image={placeholder} price={125} isNew />
+          <ProductCard href="#" name="Zapatilla Samba" brand="Adidas" image={placeholder} price={125} />
           <ProductCard href="#" name="Response Runner" brand="Adidas" image={placeholder} price={95} salePrice={79} stockLeft={1} />
           <ProductCard href="#" name="iPhone 15 Pro · 256 GB" brand="Apple" image={placeholder} price={null} />
           <ProductCard href="#" name="Chompa con capucha" brand="Michael Kors" image={placeholder} price={70} soldOut />

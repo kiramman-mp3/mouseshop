@@ -55,7 +55,8 @@ export function Purchase({ product, price, variants, whatsapp, soldOut }: Props)
       {variants.length > 0 && (variants.length > 1 || variants[0].size) && (
         <fieldset>
           <legend className="mb-2 flex w-full items-baseline justify-between text-sm font-semibold">
-            <span>Talla{selected && <span className="font-normal text-raton">: {label(selected)}</span>}</span>
+            {/* Con una sola talla, el botón ya la dice: no se repite en el título. */}
+            <span>Talla{needsChoice && selected && <span className="font-normal text-raton">: {label(selected)}</span>}</span>
           </legend>
           <div className="flex flex-wrap gap-2">
             {variants.map((v) => (
