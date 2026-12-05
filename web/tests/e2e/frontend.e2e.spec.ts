@@ -1,20 +1,26 @@
-import { test, expect, Page } from '@playwright/test'
+import { expect, test } from '@playwright/test'
 
 test.describe('Frontend', () => {
-  let page: Page
-
-  test.beforeAll(async ({ browser }, testInfo) => {
-    const context = await browser.newContext()
-    page = await context.newPage()
-  })
-
-  test('can go on homepage', async ({ page }) => {
+  test('muestra la página de inicio de Mouse Shop', async ({ page }) => {
     await page.goto('http://localhost:3000')
 
-    await expect(page).toHaveTitle(/Payload Blank Template/)
+    await expect(page).toHaveTitle(/Mouse Shop/)
+    await expect(page.locator('html')).toHaveAttribute('lang', 'es-EC')
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('Ropa, calzado')
 
-    const heading = page.locator('h1').first()
+    const whatsapp = page.getByRole('link', { name: 'Escríbenos por WhatsApp' })
+    await expect(whatsapp).toHaveAttribute('href', /wa\.me\/593996440430/)
+  })
 
-    await expect(heading).toHaveText('Welcome to your new project.')
+  test('muestra el sistema de diseño', async ({ page }) => {
+    await page.goto('http://localhost:3000/estilos')
+
+    await expect(page.getByRole('heading', { name: 'Sistema de diseño' })).toBeVisible()
+    await expect(page.getByText('Última unidad')).toBeVisible()
+
+    // Las tallas sin stock no se pueden elegir
+    await expect(page.getByRole('button', { name: '40' })).toBeDisabled()
+    await page.getByRole('button', { name: '38' }).click()
+    await expect(page.getByRole('button', { name: '38' })).toHaveAttribute('aria-pressed', 'true')
   })
 })
