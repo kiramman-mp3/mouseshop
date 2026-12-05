@@ -20,3 +20,6 @@ catalogo/index.html
 Thumbs.db
 *.log
 __pycache__/
+
+# Scripts temporales de revisión local
+*.tmp.mjs

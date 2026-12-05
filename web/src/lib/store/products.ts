@@ -1,0 +1,63 @@
+import type { Brand, Category, Product } from '@/payload-types'
+
+import { firstImage } from './media'
+
+export const audienceLabels: Record<NonNullable<Product['audience']>, string> = {
+  hombre: 'Hombre',
+  mujer: 'Mujer',
+  unisex: 'Unisex',
+  nino: 'Niño',
+  nina: 'Niña',
+  ninos: 'Niños',
+  bebe: 'Bebé',
+}
+
+export const conditionLabels: Record<string, string> = {
+  nuevo: 'Nuevo',
+  sellado: 'Sellado',
+  'open-box': 'Open box',
+  usado: 'Usado',
+}
+
+export const simLabels: Record<string, string> = {
+  fisico: 'Chip físico',
+  esim: 'eSIM',
+  ambos: 'Chip físico + eSIM',
+  'no-aplica': 'No aplica',
+}
+
+export const totalStock = (p: Pick<Product, 'variants'>) => (p.variants ?? []).reduce((sum, v) => sum + (v.stock ?? 0), 0)
+
+export const isSoldOut = (p: Pick<Product, 'variants' | 'status'>) => p.status === 'agotado' || totalStock(p) <= 0
+
+/** Precio que paga el cliente (oferta si existe). */
+export const effectivePrice = (p: Pick<Product, 'price' | 'salePrice'>) =>
+  p.price == null ? null : p.salePrice != null && p.salePrice < p.price ? p.salePrice : p.price
+
+export const brandName = (b: Product['brand']) => (b && typeof b === 'object' ? (b as Brand).name : null)
+
+export const categoryOf = (c: Product['category']) => (c && typeof c === 'object' ? (c as Category) : null)
+
+/** Días desde que se publicó en WhatsApp (formato d/m/aa) o se creó. */
+function ageInDays(p: Pick<Product, 'createdAt' | 'source'>, now = Date.now()): number {
+  const raw = p.source?.publishedAt
+  const m = raw?.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2})$/)
+  const date = m ? new Date(2000 + Number(m[3]), Number(m[2]) - 1, Number(m[1])) : new Date(p.createdAt)
+  return (now - date.getTime()) / 86_400_000
+}
+
+export function toCard(p: Product) {
+  const image = firstImage(p.images, 'card') ?? { src: '/brand/mouseshop-sello.svg', alt: p.name }
+  const stock = totalStock(p)
+  return {
+    href: `/producto/${p.slug}`,
+    name: p.name,
+    brand: brandName(p.brand),
+    image: { src: image.src, alt: image.alt || p.name },
+    price: p.price ?? null,
+    salePrice: p.salePrice ?? null,
+    soldOut: isSoldOut(p),
+    stockLeft: stock,
+    isNew: ageInDays(p) <= 14,
+  }
+}
