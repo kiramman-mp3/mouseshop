@@ -37,6 +37,7 @@ La tienda vende por un grupo de WhatsApp. Los productos se pierden entre mensaje
 6. En la página de su pedido, el cliente ve el estado y cómo pagar (QR de DeUna! o cuentas) y sube la foto del comprobante.
 7. Las solicitudes desde Miami se hacen desde la web, reciben un código `MIA-XXXXXX` y se siguen con ese código y el celular.
 8. El dueño ve en el inicio del panel lo que tiene que atender: pedidos, comprobantes, solicitudes de Miami y productos sin precio.
+9. Cada vez que cambia el estado de un pedido, el cliente recibe un correo (si dejó su correo) y el dueño puede avisarle por WhatsApp con el mensaje ya escrito.
 
 ### ¿Para quién está pensado?
 
@@ -71,6 +72,7 @@ Para el dueño y los vendedores de la tienda, que administran todo desde el pane
 - **Carrito y checkout sin cuenta**: el carrito vive en el navegador; el servidor recalcula todo, aplica cupones y la tarifa de envío por provincia, y reserva el stock en una transacción.
 - **Seguimiento sin cuenta**: el pedido se abre con un enlace secreto; los pedidos de Miami, con código y celular.
 - **Inicio del panel**: ventas del día y del mes, pedidos por atender, comprobantes por revisar, solicitudes de Miami, productos sin precio, stock bajo (con el límite en Configuración) y los productos más vistos.
+- **Avisos de pedidos**: correo al cliente cuando pide y en cada cambio de estado (con la guía de Servientrega al enviar), correo a la tienda por cada pedido o solicitud de Miami, y un botón "Avisar por WhatsApp" en el panel con el mismo texto.
 - **Visitas por producto**: se cuentan una vez por sesión del navegador, sin contar recargas ni buscadores.
 - **Marca propia**: colores, tipografías y logos de `brand/` convertidos en tokens de Tailwind y componentes (botón, precio, etiquetas, tallas, tarjeta de producto).
 
@@ -80,7 +82,7 @@ Para el dueño y los vendedores de la tienda, que administran todo desde el pane
 
 - **Frontend**: Next.js 16 (App Router), React 19, TypeScript 5.7, Tailwind CSS 4, fuentes Alfa Slab One (local) e Inter, íconos `lucide-react`.
 - **3D y animación**: Three.js 0.187 con React Three Fiber 9 y Drei 10; GSAP 3.15 con `@gsap/react`; Lenis para el desplazamiento suave.
-- **Backend y panel**: Payload CMS 3.94 dentro de Next.js, editor Lexical, `sharp` para redimensionar fotos.
+- **Backend y panel**: Payload CMS 3.94 dentro de Next.js, editor Lexical, `sharp` para redimensionar fotos y `@payloadcms/email-nodemailer` para los correos.
 - **Base de datos**: PostgreSQL 17 (en Docker para desarrollo) con migraciones de Payload.
 - **Pruebas**: Vitest 4 con Testing Library (lógica, componentes y pruebas contra la base) y Playwright 1.63 (flujos en el navegador).
 - **Herramientas del catálogo**: Python 3 (solo biblioteca estándar).
@@ -139,7 +141,7 @@ mouseshop/
     │   ├── app/(payload)/      # Panel /admin, API y estilos del panel (custom.scss)
     │   ├── app/robots.ts       # robots.txt
     │   ├── collections/        # Productos, categorías, marcas, fotos, clientes, pedidos, cupones, Miami, usuarios
-    │   ├── components/admin/   # Inicio del panel, logo y miniaturas de la lista de productos
+    │   ├── components/admin/   # Inicio del panel, logo, miniaturas y botón de aviso por WhatsApp
     │   ├── components/catalog/ # Vista de catálogo y barra de filtros
     │   ├── components/home/    # Hero, escena 3D, zapatilla procedural y cinta de marcas
     │   ├── components/product/ # Galería y caja de compra
@@ -147,7 +149,7 @@ mouseshop/
     │   ├── components/ui/      # Botón, logo, precio, etiquetas, tallas, tarjeta de producto
     │   ├── fields/slug.ts      # Slug automático y único
     │   ├── globals/Settings.ts # Configuración de la tienda
-    │   ├── lib/                # Envío y cupones, stock, tallas, cotización Miami, códigos, WhatsApp, formato
+    │   ├── lib/                # Envío y cupones, stock, tallas, cotización Miami, avisos, códigos, WhatsApp, formato
     │   ├── lib/cart/           # Carrito: reglas y estado guardado en el navegador
     │   ├── lib/store/          # Consultas de la tienda, pedidos y solicitudes de Miami
     │   ├── migrations/         # Migraciones de la base para producción
@@ -191,6 +193,8 @@ mouseshop/
    |---|---|
    | `DATABASE_URL` | Conexión a PostgreSQL. La de `.env.example` apunta a la base de `docker-compose.yml`. |
    | `PAYLOAD_SECRET` | Firma las sesiones del panel. Debe ser larga y aleatoria. |
+   | `NEXT_PUBLIC_SITE_URL` | Dirección pública de la web, para los enlaces de los correos y el SEO. En local, `http://localhost:3000`. |
+   | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` | Opcionales. Servidor de correo para los avisos (Gmail con contraseña de aplicación, Brevo, Resend, Zoho...). Sin `SMTP_HOST`, los correos solo se escriben en la consola. |
 
    Los secretos van solo en `.env`, que está en `.gitignore`. Nunca se suben al repositorio.
 
@@ -275,6 +279,8 @@ Variables que hay que definir en la plataforma:
 |---|---|
 | `DATABASE_URL` | Conexión a la base de producción |
 | `PAYLOAD_SECRET` | Clave aleatoria distinta a la de desarrollo |
+| `NEXT_PUBLIC_SITE_URL` | Dominio de la tienda, por ejemplo `https://mouseshop.ec` |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` | Cuenta de correo para los avisos |
 
 Al conectar el almacenamiento de imágenes se sumarán sus credenciales.
 
@@ -339,6 +345,16 @@ Al conectar el almacenamiento de imágenes se sumarán sus credenciales.
 
 Pendiente de pago → Pago por confirmar → Pagado → Preparando → Enviado → Entregado. En cualquier momento puede pasar a Cancelado.
 
+### Avisos
+
+| Cuándo | A quién | Cómo |
+|---|---|---|
+| Pedido nuevo o solicitud de Miami nueva | Tienda | Correo a "Correo para avisos de la tienda" (Configuración); vacío = sin aviso |
+| Pedido nuevo y cada cambio de estado | Cliente | Correo, si dejó su correo; con enlace a su pedido |
+| Cuando el dueño quiera | Cliente | Botón "Avisar por WhatsApp" en el pedido o la solicitud, con el aviso del estado guardado |
+
+Los textos están en `src/lib/notifications.ts` y los envía `src/lib/notify.ts`, sin esperar la respuesta: si el correo falla, el pedido se guarda igual y el error queda en el registro.
+
 ### Estados de un pedido desde Miami
 
 Solicitado → Cotizado → Aceptado → Anticipo pagado → Comprado en EE. UU. → En tránsito → En Ecuador → Listo para entrega → Entregado. También puede quedar Rechazado o Cancelado, con un motivo.
@@ -374,7 +390,7 @@ Los impuestos de importación son una estimación. El valor real depende de la c
 
 ### Lo que queda por confirmar
 
-El detalle está en `docs/plan-implementacion.md` y en `DECISIONES.md`. Lo principal: precios y stock real (hoy hay stock 1 por talla como demostración), datos de DeUna! y cuentas bancarias, tarifas de Servientrega, horario, política de cambios de talla, RUC y facturación, garantía de la tecnología usada, condiciones del courier para Miami y la licencia del código. Los valores de ejemplo dicen "POR CONFIRMAR" y se cambian en Configuración.
+El detalle está en `docs/plan-implementacion.md` y en `DECISIONES.md`. Lo principal: precios y stock real (hoy hay stock 1 por talla como demostración), datos de DeUna! y cuentas bancarias, tarifas de Servientrega, horario, política de cambios de talla, RUC y facturación, garantía de la tecnología usada, condiciones del courier para Miami, la cuenta de correo para los avisos y la licencia del código. Los valores de ejemplo dicen "POR CONFIRMAR" y se cambian en Configuración.
 
 ---
 
@@ -393,7 +409,7 @@ El detalle está en `docs/plan-implementacion.md` y en `DECISIONES.md`. Lo princ
 - [x] SEO básico: metadatos, datos estructurados, sitemap y robots
 - [x] Filtro por talla, aviso de stock bajo y productos más vistos
 - [ ] Revisión del catálogo por el dueño (stock, precios, fotos con varios productos)
-- [ ] Avisos automáticos por correo o WhatsApp al cambiar el estado de un pedido
+- [x] Avisos automáticos por correo y botón de aviso por WhatsApp al cambiar el estado de un pedido
 - [ ] Fase 7: lanzamiento (dominio, almacenamiento de fotos, base administrada, despliegue)
 - [ ] Fase 8: pasarela de tarjeta (PayPhone o Kushki)
 
@@ -403,7 +419,7 @@ El detalle está en `docs/plan-implementacion.md` y en `DECISIONES.md`. Lo princ
 
 | Nombre | Commits |
 |---|---|
-| Johan Rodríguez | 153 |
+| Johan Rodríguez | 162 |
 
 ---
 
