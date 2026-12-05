@@ -1,6 +1,6 @@
 'use client'
 
-import { Loader2, Search, SlidersHorizontal, X } from 'lucide-react'
+import { Search, SlidersHorizontal, X } from 'lucide-react'
 import { usePathname, useRouter } from 'next/navigation'
 import { useState, useTransition } from 'react'
 
@@ -98,14 +98,7 @@ export function FilterBar({ brands, audiences, sizes, current }: { brands: Optio
 
   return (
     <div className={`transition-opacity ${pending ? 'opacity-60' : ''}`} aria-busy={pending}>
-      <div className="hidden flex-wrap items-center gap-2 md:flex">
-        {controls}
-        {pending && (
-          <span role="status" className="inline-flex items-center gap-2 text-sm font-semibold text-raton">
-            <Loader2 className="size-4 animate-spin" /> Buscando…
-          </span>
-        )}
-      </div>
+      <div className="hidden flex-wrap items-center gap-2 md:flex">{controls}</div>
 
       <div className="flex gap-2 md:hidden">
         <button

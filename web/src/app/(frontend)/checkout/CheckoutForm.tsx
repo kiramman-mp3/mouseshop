@@ -25,7 +25,7 @@ const PAYMENTS: { value: Payment; label: string; hint: string; icon: React.Eleme
 ]
 
 const input =
-  'h-12 w-full rounded-interior border-2 border-hueso-oscuro bg-blanco px-4 outline-none transition focus:border-tinta aria-[invalid=true]:border-oferta'
+  'h-12 w-full rounded-xl border-2 border-hueso-oscuro bg-blanco px-4 outline-none transition focus:border-tinta aria-[invalid=true]:border-oferta'
 
 function Field({ label, error, children, hint }: { label: string; error?: string; hint?: string; children: React.ReactNode }) {
   return (
@@ -110,7 +110,7 @@ export function CheckoutForm({
 
   if (items.length === 0) {
     return (
-      <div className="flex flex-col items-start gap-4 panel bg-blanco">
+      <div className="flex flex-col items-start gap-4 rounded-tarjeta bg-blanco p-8">
         <h2 className="text-2xl">Tu carrito está vacío</h2>
         <p className="text-raton">Agrega productos para continuar con la compra.</p>
         <Link href="/catalogo" className={buttonClasses({ variant: 'secundario' })}>Ver el catálogo</Link>
@@ -124,7 +124,7 @@ export function CheckoutForm({
   return (
     <form onSubmit={onSubmit} noValidate className="grid gap-8 lg:grid-cols-[1fr_400px] lg:items-start">
       <div className="flex flex-col gap-8">
-        <section aria-labelledby="contacto" className="panel bg-blanco">
+        <section aria-labelledby="contacto" className="rounded-tarjeta bg-blanco p-6">
           <h2 id="contacto" className="mb-5 text-2xl">Tus datos</h2>
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Nombre y apellido" error={errors.name}>
@@ -143,7 +143,7 @@ export function CheckoutForm({
           <input name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="absolute -left-[9999px] size-px" />
         </section>
 
-        <section aria-labelledby="entrega" className="panel bg-blanco">
+        <section aria-labelledby="entrega" className="rounded-tarjeta bg-blanco p-6">
           <h2 id="entrega" className="mb-5 text-2xl">Entrega</h2>
           <div role="radiogroup" aria-label="Forma de entrega" className="mb-5 grid gap-3 sm:grid-cols-2">
             {([
@@ -156,7 +156,7 @@ export function CheckoutForm({
                 role="radio"
                 aria-checked={method === o.value}
                 onClick={() => chooseMethod(o.value)}
-                className="flex gap-3 rounded-interior border-2 border-hueso-oscuro p-4 text-left transition aria-checked:border-tinta aria-checked:bg-hueso"
+                className="flex gap-3 rounded-xl border-2 border-hueso-oscuro p-4 text-left transition aria-checked:border-tinta aria-checked:bg-hueso"
               >
                 <o.icon className="mt-0.5 size-5 shrink-0" />
                 <span>
@@ -187,14 +187,14 @@ export function CheckoutForm({
               </div>
             </div>
           ) : (
-            <p className="rounded-interior bg-hueso p-4 text-sm">
+            <p className="rounded-xl bg-hueso p-4 text-sm">
               <b className="block">Te esperamos en la tienda</b>
               {storeAddress}. Te avisamos por WhatsApp cuando tu pedido esté listo.
             </p>
           )}
         </section>
 
-        <section aria-labelledby="pago" className="panel bg-blanco">
+        <section aria-labelledby="pago" className="rounded-tarjeta bg-blanco p-6">
           <h2 id="pago" className="mb-5 text-2xl">Pago</h2>
           <div role="radiogroup" aria-label="Forma de pago" className="grid gap-3 sm:grid-cols-2">
             {PAYMENTS.filter((p) => (!p.only || p.only === method) && (!p.card || cardEnabled)).map((p) => (
@@ -204,7 +204,7 @@ export function CheckoutForm({
                 role="radio"
                 aria-checked={payment === p.value}
                 onClick={() => setPayment(p.value)}
-                className="flex gap-3 rounded-interior border-2 border-hueso-oscuro p-4 text-left transition aria-checked:border-tinta aria-checked:bg-hueso"
+                className="flex gap-3 rounded-xl border-2 border-hueso-oscuro p-4 text-left transition aria-checked:border-tinta aria-checked:bg-hueso"
               >
                 <p.icon className="mt-0.5 size-5 shrink-0" />
                 <span>
@@ -223,18 +223,18 @@ export function CheckoutForm({
         </section>
       </div>
 
-      <aside aria-labelledby="resumen" className="cifras flex flex-col gap-4 panel bg-tinta text-hueso lg:sticky lg:top-24">
+      <aside aria-labelledby="resumen" className="flex flex-col gap-4 rounded-tarjeta bg-tinta p-6 text-hueso lg:sticky lg:top-24">
         <h2 id="resumen" className="text-2xl">Resumen</h2>
         <ul className="flex flex-col gap-3">
           {items.map((i) => (
             <li key={itemKey(i)} className="flex gap-3">
-              <div className="relative size-14 shrink-0 overflow-hidden rounded-interior bg-white/10">
+              <div className="relative size-14 shrink-0 overflow-hidden rounded-lg bg-white/10">
                 <Image src={i.image} alt="" fill sizes="56px" className="object-cover" />
                 <span className="absolute right-0.5 top-0.5 grid min-w-5 place-items-center rounded-full bg-queso px-1 text-[11px] font-bold leading-5 text-tinta">{i.quantity}</span>
               </div>
               <div className="min-w-0 flex-1 text-sm">
                 <p className="line-clamp-2 font-semibold">{i.name}</p>
-                {i.size && <p className="text-hueso/70">Talla {i.size}</p>}
+                {i.size && <p className="text-hueso/60">Talla {i.size}</p>}
               </div>
               <span className="text-sm font-semibold">{formatUSD(i.unitPrice * i.quantity)}</span>
             </li>
@@ -242,7 +242,7 @@ export function CheckoutForm({
         </ul>
 
         {preview?.problems.length ? (
-          <div role="alert" className="rounded-interior bg-oferta p-3 text-sm font-semibold text-tinta">
+          <div role="alert" className="rounded-xl bg-oferta p-3 text-sm font-semibold text-tinta">
             {preview.problems.map((p) => <p key={p}>{p}</p>)}
             <p className="mt-1 font-normal">Quita ese producto del carrito para continuar.</p>
           </div>
@@ -254,14 +254,14 @@ export function CheckoutForm({
             onChange={(e) => setCoupon(e.target.value.toUpperCase())}
             placeholder="Código de cupón"
             aria-label="Código de cupón"
-            className="h-11 min-w-0 flex-1 rounded-full bg-white/10 px-4 text-sm uppercase placeholder:normal-case placeholder:text-hueso/70 outline-none focus:bg-white/15"
+            className="h-11 min-w-0 flex-1 rounded-full bg-white/10 px-4 text-sm uppercase placeholder:normal-case placeholder:text-hueso/50 outline-none focus:bg-white/15"
           />
           <button type="button" onClick={() => setAppliedCoupon(coupon.trim())} className="rounded-full border-2 border-white/30 px-4 text-sm font-semibold hover:border-queso hover:text-queso">
             Aplicar
           </button>
         </div>
         {preview?.couponMessage && (
-          <p key={`${preview.couponApplied}`} className={`text-sm ${preview.couponApplied ? 'animate-[pop_.4s_var(--ease-salto)] text-queso' : 'text-hueso/70'}`} aria-live="polite">{preview.couponMessage}</p>
+          <p className={`text-sm ${preview.couponApplied ? 'text-queso' : 'text-hueso/70'}`} aria-live="polite">{preview.couponMessage}</p>
         )}
 
         <dl className={`flex flex-col gap-2 border-t border-white/10 pt-4 text-sm transition-opacity ${loadingPreview ? 'opacity-60' : ''}`}>
@@ -283,7 +283,7 @@ export function CheckoutForm({
                       : formatUSD(preview?.shippingCost ?? 0)}
             </dd>
           </div>
-          {preview?.shippingDays && method === 'servientrega' && <p className="text-xs text-hueso/70">Llega en {preview.shippingDays} hábiles.</p>}
+          {preview?.shippingDays && method === 'servientrega' && <p className="text-xs text-hueso/50">Llega en {preview.shippingDays} hábiles.</p>}
           {missingForFree > 0 && missingForFree < 60 && (
             <p className="text-xs text-queso">Te faltan {formatUSD(missingForFree)} para el envío gratis.</p>
           )}
@@ -294,7 +294,7 @@ export function CheckoutForm({
         </dl>
 
         {formError && (
-          <p role="alert" className="rounded-interior bg-oferta p-3 text-sm font-semibold text-tinta">{formError}</p>
+          <p role="alert" className="rounded-xl bg-oferta p-3 text-sm font-semibold text-tinta">{formError}</p>
         )}
         <Button type="submit" size="lg" className="w-full" disabled={submitting || Boolean(preview?.problems.length)}>
           {submitting ? (
@@ -305,7 +305,7 @@ export function CheckoutForm({
             'Hacer el pedido'
           )}
         </Button>
-        <p className="text-center text-xs text-hueso/70">Al hacer el pedido reservamos tus productos. Te escribimos para confirmar.</p>
+        <p className="text-center text-xs text-hueso/50">Al hacer el pedido reservamos tus productos. Te escribimos para confirmar.</p>
       </aside>
     </form>
   )

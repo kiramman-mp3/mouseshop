@@ -38,6 +38,14 @@ export const brandName = (b: Product['brand']) => (b && typeof b === 'object' ? 
 
 export const categoryOf = (c: Product['category']) => (c && typeof c === 'object' ? (c as Category) : null)
 
+/** Días desde que se publicó en WhatsApp (formato d/m/aa) o se creó. */
+function ageInDays(p: Pick<Product, 'createdAt' | 'source'>, now = Date.now()): number {
+  const raw = p.source?.publishedAt
+  const m = raw?.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2})$/)
+  const date = m ? new Date(2000 + Number(m[3]), Number(m[2]) - 1, Number(m[1])) : new Date(p.createdAt)
+  return (now - date.getTime()) / 86_400_000
+}
+
 export function toCard(p: Product) {
   const image = firstImage(p.images, 'card') ?? { src: '/brand/mouseshop-sello.svg', alt: p.name }
   return {
@@ -50,5 +58,6 @@ export function toCard(p: Product) {
     soldOut: isSoldOut(p),
     // El aviso de pocas unidades se muestra en la ficha, por talla; en la tarjeta sería ruido.
     stockLeft: null,
+    isNew: ageInDays(p) <= 14,
   }
 }
