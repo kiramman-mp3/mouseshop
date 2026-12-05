@@ -64,3 +64,15 @@ Se agregan a medida que se toman.
 | La página del pedido se abre con un enlace secreto (`/pedido/MS-…?t=…`), sin cuenta. Muestra el estado, cómo pagar (QR de DeUna! o cuentas) y permite subir el comprobante, que pasa el pedido a "Pago por confirmar". | El cliente puede volver a ver su pedido; nadie puede ver pedidos ajenos adivinando el número. |
 | Campo trampa invisible en el formulario de compra. | Frena bots sin poner captchas que molesten al cliente. |
 | Límite de 7 MB para subir el comprobante. | Una foto de celular pesa entre 2 y 5 MB. |
+
+### Inicio y escena 3D
+
+| Decisión | Motivo |
+|---|---|
+| La zapatilla 3D se modeló a mano con formas extruidas de Three.js: suela, entresuela, capellada en hueso, talón y puntera en queso, forro rojo, cordones y el sello de la tienda en el talón. | Diseño propio con los colores de la marca, sin modelos de terceros ni licencias; pesa casi nada. |
+| La moneda 3D lleva el sello dibujado desde el SVG de la marca en un canvas. | Usa el logo real sin exportar imágenes aparte. |
+| Las fotos que flotan son los productos destacados y se pueden tocar para abrir su ficha. | El 3D muestra mercadería real y además sirve para navegar. |
+| La escena se carga después del texto (sin bloquear la página), deja de dibujarse cuando sale de la pantalla y, con "reducir movimiento", queda quieta. En celular se ven tres fotos en vez de cinco. Mientras carga, o si no hay WebGL, se ve el sello. | Rendimiento y batería en celulares de gama media, que son la mayoría del público. |
+| Una sola animación de entrada (el título sube línea por línea con GSAP). El resto del inicio no tiene animaciones al hacer scroll, salvo la cinta de marcas. | El movimiento llama la atención en un solo lugar; animar cada sección cansa y se ve genérico. |
+| Secciones del inicio: categorías en mosaico (la más grande ocupa más espacio), recién llegados, cinta de marcas, iPhone con batería a la vista, pedidos desde Miami en cuatro pasos y "Ven a probártelo" con mapa y horario. | Responde en orden lo que pregunta un cliente nuevo: qué venden, qué hay nuevo, si es original, y cómo comprar o llegar. |
+| Las tarjetas de producto fijan su color de texto. | En secciones oscuras heredaban texto claro sobre fondo blanco. |
