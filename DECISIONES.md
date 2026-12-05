@@ -174,3 +174,19 @@ El usuario pidió las fases 7 y 8. Se dejó todo listo para publicar, pero no se
 | No se usa la "notificación externa" (webhook) de PayPhone. | PayPhone la activa a pedido tras una revisión de 3 a 5 días hábiles. Sin ella, si el cliente cierra la pestaña antes de volver, el pago queda sin confirmar y PayPhone lo reversa: el cliente no pierde dinero y el pedido sigue pendiente. |
 | Las devoluciones se hacen desde PayPhone Business, no desde el panel. | Solo se pueden reversar el mismo día, y es una operación rara que conviene hacer con cuidado. |
 | Para probar sin cuenta: `PAYPHONE_API_URL` apunta a un PayPhone simulado (`tests/helpers/fakePayphone.ts`), y la prueba `tarjeta.e2e.spec.ts` corre con `PAYPHONE_E2E=1`. | El flujo completo en el navegador (cancelar, reintentar, aprobar) se probó sin cobrar nada. Falta probarlo en el entorno de pruebas real de PayPhone con el token de la tienda. |
+
+### Cobro directo con DeUna! (5 de diciembre de 2026)
+
+El dueño pidió que DeUna! use la API que lleva a la app para pagar, en vez de solo el QR fijo y el comprobante.
+
+| Decisión | Por qué |
+|---|---|
+| Se usa la API de pagos de DeUna Negocios: la web crea un cobro dinámico de 15 minutos y recibe enlace a la app, QR y código numérico. | En el celular el cliente toca "Abrir DeUna!" y paga con el monto listo; en la computadora escanea el QR. No hay que subir comprobante ni esperar que la tienda lo revise. |
+| Se activa solo con `DEUNA_API_KEY`, `DEUNA_API_SECRET` y `DEUNA_POS_ID`. Sin ellas sigue el QR fijo con comprobante. | Las credenciales salen del contrato con DeUna Negocios, que todavía no existe. La tienda funciona igual mientras tanto. |
+| Los nombres de campos y las direcciones de DeUna se tomaron del SDK comunitario `deuna-sdk-dotnet`, y viven solo en `web/src/lib/deuna.ts`. | La documentación oficial la entrega DeUna al afiliarse. POR CONFIRMAR con esa documentación antes de cobrar de verdad. |
+| El pedido pasa a "Pagado" solo si DeUna responde APPROVED y el monto y la referencia coinciden con el pedido. | Igual que con la tarjeta: no se confía en lo que diga el navegador. |
+| La página del pedido consulta el estado cada 20 segundos, al volver de la app y al tocar "Ya pagué"; el servidor no consulta el mismo cobro dos veces en menos de 20 segundos. | DeUna permite 3 consultas por minuto. |
+| El aviso de DeUna llega a `/pago/deuna/aviso/<clave secreta>` y solo dispara una consulta a DeUna. | DeUna no firma sus avisos: una dirección secreta evita llamadas ajenas y la consulta evita creer un aviso falso. |
+| Si el cliente recarga la página, se muestra el mismo cobro mientras le quede más de un minuto. Si venció, se genera otro con una referencia nueva. | Así no se crean cobros repetidos para un mismo pedido. |
+| Las devoluciones se hacen desde DeUna Negocios, no desde el panel. | Es una operación rara y conviene hacerla en el sistema de DeUna. |
+| Para probar sin cuenta: `DEUNA_API_URL` apunta a un DeUna simulado (`tests/helpers/fakeDeuna.ts`), y la prueba `deuna.e2e.spec.ts` corre con `DEUNA_E2E=1`. | El flujo completo en el navegador (cobro, QR, enlace en el celular, aprobación) se probó sin cobrar nada. Falta probarlo con el servidor de pruebas real de DeUna. |
