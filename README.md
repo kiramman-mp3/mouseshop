@@ -441,7 +441,7 @@ El detalle está en `docs/plan-implementacion.md` y en `DECISIONES.md`. Lo princ
 
 | Nombre | Commits |
 |---|---|
-| Johan Rodríguez | 197 |
+| Johan Rodríguez | 201 |
 
 ---
 
