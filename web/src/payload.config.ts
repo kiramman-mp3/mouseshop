@@ -32,6 +32,10 @@ export default buildConfig({
         Icon: '/components/admin/Graphics#AdminIcon',
       },
       beforeDashboard: ['/components/admin/Dashboard#Dashboard'],
+      afterNavLinks: ['/components/admin/review/ReviewNavLink#ReviewNavLink'],
+      views: {
+        revision: { Component: '/components/admin/review/ReviewView#ReviewView', path: '/revision' },
+      },
     },
     importMap: {
       baseDir: path.resolve(dirname),

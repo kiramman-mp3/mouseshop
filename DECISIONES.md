@@ -131,3 +131,15 @@ Se agregan a medida que se toman.
 | El correo se manda sin esperar la respuesta y, si falla, solo queda en el registro. | Un problema con el correo nunca debe impedir que se guarde un pedido. |
 | Botón "Avisar por WhatsApp" en cada pedido y solicitud de Miami del panel, con el aviso del estado guardado ya escrito. | La mayoría de clientes da su WhatsApp y no su correo; el dueño avisa con un toque. |
 | El correo y el WhatsApp usan los mismos textos (`src/lib/notifications.ts`), cortos y en tuteo, con el nombre del cliente y un enlace a su pedido. El correo lleva los colores de la marca, con tablas y estilos en línea. | Un solo lugar para cambiar lo que se le dice al cliente; las tablas se ven bien en Gmail y Outlook. |
+
+### Revisión rápida del catálogo (5 de diciembre de 2026)
+
+| Decisión | Motivo |
+|---|---|
+| Pantalla "Revisión rápida" en el panel (`/admin/revision`): una fila por producto con foto, precio, oferta, stock por talla y estado, y se guarda fila por fila con el botón o con Enter. | Con 444 productos sin precio, abrir cada ficha es lento; así el dueño revisa decenas en minutos. |
+| Filtros: sin precio (por defecto), con tallas agotadas, borradores y todos; búsqueda por nombre o marca; 20 por página, primero los más vistos. | Empieza por lo que más vende: lo que la gente ya está mirando. |
+| Los precios aceptan coma o punto ("35,50"), el stock vacío cuenta como 0 y la oferta tiene que ser menor que el precio. Los errores se marcan en el campo. | Así escribe la gente en Ecuador; errores claros en vez de un rechazo silencioso. |
+| Se guarda con la sesión y los permisos del usuario del panel (dueño o vendedor), no con acceso total. | Las mismas reglas que en la ficha normal del producto. |
+| Una fila cambiada sin guardar se resalta en amarillo. | Que no se pierdan cambios por olvido. |
+| Enlace en el menú lateral, en las acciones rápidas del inicio y en la tarjeta "Productos sin precio". | Se encuentra desde donde el dueño ya mira. |
+| La prueba en el navegador usa un producto de prueba propio y lo borra al terminar. | No alterar los productos de la demo. |
