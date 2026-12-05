@@ -311,6 +311,10 @@ export interface Product {
   };
   status: 'borrador' | 'publicado' | 'agotado' | 'archivado';
   featured?: boolean | null;
+  /**
+   * Veces que se abrió la ficha en la web (una por persona y sesión).
+   */
+  views?: number | null;
   source?: {
     photoId?: number | null;
     publishedAt?: string | null;
@@ -806,6 +810,7 @@ export interface ProductsSelect<T extends boolean = true> {
       };
   status?: T;
   featured?: T;
+  views?: T;
   source?:
     | T
     | {
@@ -968,6 +973,10 @@ export interface Setting {
   whatsapp?: string | null;
   address?: string | null;
   hours?: string | null;
+  /**
+   * El inicio del panel avisa cuando a un producto le quedan estas unidades o menos, sumando todas sus tallas.
+   */
+  lowStockThreshold?: number | null;
   social?: {
     facebook?: string | null;
     tiktok?: string | null;
@@ -1052,6 +1061,7 @@ export interface SettingsSelect<T extends boolean = true> {
   whatsapp?: T;
   address?: T;
   hours?: T;
+  lowStockThreshold?: T;
   social?:
     | T
     | {

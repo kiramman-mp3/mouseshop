@@ -15,6 +15,7 @@ export function parseCatalogParams(params: RawParams): Omit<ProductFilters, 'cat
     brand: one(params.marca),
     audience: one(params.publico),
     priced: one(params.conprecio) === '1',
+    size: one(params.talla)?.slice(0, 30) || undefined,
     sort: (SORT_VALUES as readonly string[]).includes(sort ?? '') ? (sort as ProductFilters['sort']) : 'nuevos',
     page: Number.isInteger(page) && page > 0 ? page : 1,
   }

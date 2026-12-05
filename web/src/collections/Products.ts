@@ -184,6 +184,14 @@ export const Products: CollectionConfig = {
     },
     { name: 'featured', label: 'Destacado en inicio', type: 'checkbox', admin: { position: 'sidebar' } },
     {
+      name: 'views',
+      label: 'Visitas',
+      type: 'number',
+      defaultValue: 0,
+      index: true,
+      admin: { position: 'sidebar', readOnly: true, description: 'Veces que se abrió la ficha en la web (una por persona y sesión).' },
+    },
+    {
       name: 'source',
       label: 'Origen (importación de WhatsApp)',
       type: 'group',

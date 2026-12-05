@@ -27,6 +27,14 @@ export const Settings: GlobalConfig = {
             },
             { name: 'hours', label: 'Horario', type: 'text' },
             {
+              name: 'lowStockThreshold',
+              label: 'Avisar stock bajo desde (unidades)',
+              type: 'number',
+              min: 0,
+              defaultValue: 1,
+              admin: { description: 'El inicio del panel avisa cuando a un producto le quedan estas unidades o menos, sumando todas sus tallas.' },
+            },
+            {
               name: 'social',
               label: 'Redes',
               type: 'group',

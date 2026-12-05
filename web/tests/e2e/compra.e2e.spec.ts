@@ -5,6 +5,7 @@ test.describe('Compra', () => {
     await page.goto('http://localhost:3000/catalogo?conprecio=1')
     await page.locator('a[href^="/producto/"]').first().click()
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+    await page.waitForLoadState('networkidle') // los botones responden cuando React ya activó la página
 
     // Si el producto tiene tallas, se elige la primera disponible.
     const sizes = page.locator('fieldset button:not([disabled])')
