@@ -1,0 +1,108 @@
+# Decisiones del proyecto — Mouse Shop
+
+Registro de las decisiones tomadas durante el desarrollo, con su motivo. Las más recientes van al final de cada sección. Fecha de inicio de este registro: 4 de diciembre de 2026.
+
+---
+
+## 1. Respuestas del dueño del proyecto (4 de diciembre de 2026)
+
+| Pregunta | Respuesta |
+|---|---|
+| ¿Qué hacer con los 472 productos en borrador? | Publicarlos todos en local como demo. Los que no tienen precio muestran "Consultar precio". |
+| Datos de DeUna!, cuentas, Servientrega y courier | Valores de ejemplo marcados "POR CONFIRMAR", editables desde Configuración en el panel. |
+| Pieza 3D del inicio | Sello 3D, productos flotando y una zapatilla 3D. |
+| Despliegue | Solo local. No se prepara ni se publica nada en internet. |
+
+---
+
+## 2. Decisiones anteriores (resumen)
+
+| Tema | Decisión | Motivo |
+|---|---|---|
+| Marca | Logo A (aro + letras slab) y sello B. Colores tinta, hueso, queso, oferta, gris ratón. Alfa Slab One + Inter. | Fiel al logo que la tienda ya usa; marca propia, sin girar en torno a "USA". |
+| Pagos v1 | Contra entrega, DeUna!, transferencia con comprobante y efectivo en el local. Tarjeta después. | Lo que la tienda ya cobra; la pasarela requiere RUC y cuenta. |
+| Stack | Next.js 16 + Payload 3 + PostgreSQL + Tailwind 4. | Web y panel en un solo proyecto; panel listo sin programarlo desde cero. |
+| Catálogo | Importado como borrador; tallas como texto original. | Precio y stock solo los conoce el dueño; adivinar variantes era riesgoso. |
+| Panel | En español. | Lo usa el dueño. |
+
+---
+
+## 3. Decisiones de esta etapa (Fases 3 a 7)
+
+Se agregan a medida que se toman.
+
+### Datos de demostración
+
+| Decisión | Motivo |
+|---|---|
+| `npm run seed:demo` publica los 472 productos con una variante por talla y stock 1. Sin talla reconocible, queda una sola variante "Talla única". | Que la tienda local se vea llena y se pueda probar el selector de talla y el carrito con fotos reales. El dueño corrige stock y precio en el panel. |
+| Las tallas se leen del texto publicado con `parseSizes` (EUR, US, juvenil "Y", letras, "años", jeans W/L). | Cubre los formatos reales del grupo; probado con 21 casos sacados del catálogo. |
+| Los 12 ingresos más recientes quedan como destacados. | El inicio necesita una selección; la más reciente es la más probable de seguir en stock. |
+| Configuración de ejemplo: tarifas Servientrega por región (Tungurahua $3, Sierra $5, Costa $6, Amazonía $7, Galápagos $15), envío gratis desde $150, flete Miami $5,50/lb, impuesto EE. UU. 7 %, margen 15 % (mínimo $10), anticipo 50 %. Datos de DeUna!, banco, horario y courier marcados "POR CONFIRMAR". | Valores razonables para probar los cálculos; todos se cambian en Configuración sin tocar código. |
+| Impuestos de importación de Miami en 0 % por defecto. | Depende de la categoría de courier vigente; se muestra como estimación y el dueño lo ajusta. |
+
+### Ficha de producto
+
+| Decisión | Motivo |
+|---|---|
+| Galería con zoom al pasar el mouse y miniaturas; en celular, foto grande sin zoom. | Las fotos del grupo traen texto (tallas, batería): el zoom deja leerlo sin abrir otra pantalla. |
+| Para agregar al carrito hay que elegir talla primero. Las tallas sin stock se ven tachadas y no se pueden elegir. | Evita pedidos con talla equivocada, el error más común en ventas de calzado por WhatsApp. |
+| Sin precio, el botón principal es "Preguntar por WhatsApp" con un mensaje que ya trae el producto, la talla y el enlace. | 444 de los 472 productos aún no tienen precio; así la ficha sigue sirviendo para vender. |
+| Ficha técnica en bloque oscuro solo para tecnología (condición, capacidad, batería, ciclos, chip). | Son los datos que la gente pregunta siempre antes de comprar un iPhone usado. |
+| Datos estructurados `Product` (JSON-LD) y metadatos con foto para compartir. | Que Google y WhatsApp muestren nombre, foto y precio al compartir el enlace. |
+
+### Carrito y compra
+
+| Decisión | Motivo |
+|---|---|
+| Compra sin cuenta: nombre, celular y dirección. El cliente se guarda o se actualiza por su número de celular. | El público compra por WhatsApp; pedir contraseña haría perder ventas. |
+| El servidor vuelve a calcular todo (precio, stock, cupón y envío) con los datos de la base; el navegador solo manda producto, talla y cantidad. | Nadie puede cambiar un precio desde el navegador. |
+| El stock se reserva al hacer el pedido (se resta dentro de la misma transacción) y vuelve solo si el pedido se cancela. | Hay una sola unidad por talla: sin reserva, dos personas podrían comprar la misma. Probado en `tests/int/order.int.spec.ts`. |
+| Pago contra entrega solo con envío; pago en el local solo con retiro. | Son las combinaciones que la tienda realmente puede cobrar. |
+| Si la provincia no tiene tarifa configurada, el pedido se acepta con envío "a coordinar" y queda anotado. | Mejor no perder la venta; el dueño confirma el costo por WhatsApp. |
+| Las vigencias de cupones se comparan por día en hora de Ecuador; el cupón vale todo su último día. | Evita que un cupón "venza" a las 19:00 por la diferencia con UTC. |
+| La página del pedido se abre con un enlace secreto (`/pedido/MS-…?t=…`), sin cuenta. Muestra el estado, cómo pagar (QR de DeUna! o cuentas) y permite subir el comprobante, que pasa el pedido a "Pago por confirmar". | El cliente puede volver a ver su pedido; nadie puede ver pedidos ajenos adivinando el número. |
+| Campo trampa invisible en el formulario de compra. | Frena bots sin poner captchas que molesten al cliente. |
+| Límite de 7 MB para subir el comprobante. | Una foto de celular pesa entre 2 y 5 MB. |
+
+### Inicio y escena 3D
+
+| Decisión | Motivo |
+|---|---|
+| La zapatilla 3D se modeló a mano con formas extruidas de Three.js: suela, entresuela, capellada en hueso, talón y puntera en queso, forro rojo, cordones y el sello de la tienda en el talón. | Diseño propio con los colores de la marca, sin modelos de terceros ni licencias; pesa casi nada. |
+| La moneda 3D lleva el sello dibujado desde el SVG de la marca en un canvas. | Usa el logo real sin exportar imágenes aparte. |
+| Las fotos que flotan son los productos destacados y se pueden tocar para abrir su ficha. | El 3D muestra mercadería real y además sirve para navegar. |
+| La escena se carga después del texto (sin bloquear la página), deja de dibujarse cuando sale de la pantalla y, con "reducir movimiento", queda quieta. En celular se ven tres fotos en vez de cinco. Mientras carga, o si no hay WebGL, se ve el sello. | Rendimiento y batería en celulares de gama media, que son la mayoría del público. |
+| Una sola animación de entrada (el título sube línea por línea con GSAP). El resto del inicio no tiene animaciones al hacer scroll, salvo la cinta de marcas. | El movimiento llama la atención en un solo lugar; animar cada sección cansa y se ve genérico. |
+| Secciones del inicio: categorías en mosaico (la más grande ocupa más espacio), recién llegados, cinta de marcas, iPhone con batería a la vista, pedidos desde Miami en cuatro pasos y "Ven a probártelo" con mapa y horario. | Responde en orden lo que pregunta un cliente nuevo: qué venden, qué hay nuevo, si es original, y cómo comprar o llegar. |
+| Las tarjetas de producto fijan su color de texto. | En secciones oscuras heredaban texto claro sobre fondo blanco. |
+
+### Pedidos desde Miami (público)
+
+| Decisión | Motivo |
+|---|---|
+| Formulario sin cuenta: enlace o foto del producto, talla, color, cantidad y WhatsApp. Al enviarlo se entrega un código `MIA-XXXXXX`. | Es como la gente ya pide por WhatsApp, pero queda registrado y con seguimiento. |
+| Calculadora de estimado al lado del formulario, con las tarifas de Configuración (flete por libra, impuesto de EE. UU., margen y anticipo). Dice claramente que es un estimado. | Responde la primera pregunta ("¿cuánto me sale?") sin esperar; evita solicitudes que no van a cerrar. |
+| El seguimiento pide código y celular a la vez. | Nadie puede ver el pedido de otra persona con solo adivinar un código. |
+| Al cliente se le muestran seis pasos simples (Solicitado, Cotizado, Comprado, En camino, Listo, Entregado), aunque internamente hay once estados. | Los estados internos sirven al dueño; al cliente le basta saber en qué va. |
+| Si el pedido está cotizado, el botón "Aceptar por WhatsApp" envía el código y el total. | El dueño confirma y cobra el anticipo por el canal que ya usa. |
+| Desde Configuración se puede apagar "Recibir solicitudes"; la página muestra entonces el contacto por WhatsApp. | Para temporadas en que el courier no recibe o la tienda está llena. |
+
+### Páginas de la tienda y de envíos
+
+| Decisión | Motivo |
+|---|---|
+| `/tienda` con dirección, horario, cómo llegar y botones para Google Maps, Waze y "Apartar por WhatsApp". No se incrusta un mapa. | Un mapa incrustado carga scripts de Google en cada visita; un enlace abre la app de mapas del celular, que es lo que la gente usa para llegar. |
+| `/envios` arma la tabla de tarifas desde Configuración (zonas y provincias) y muestra el envío gratis si está configurado. | El dueño cambia una tarifa y la página, el checkout y el pedido quedan iguales. |
+| Preguntas frecuentes con una política de cambio de talla propuesta (sin uso, con etiquetas, envío del cambio a cargo del cliente). **POR CONFIRMAR con el dueño.** | Es la pregunta más común antes de comprar calzado en línea; el texto está en `web/src/app/(frontend)/envios/page.tsx`. |
+
+### Panel de administración
+
+| Decisión | Motivo |
+|---|---|
+| Inicio del panel con cuatro indicadores (vendido hoy y en el mes, pedidos por atender, solicitudes de Miami por cotizar, productos sin precio) y la lista de pedidos a atender. Cada indicador abre la lista ya filtrada. | El dueño entra a ver qué tiene que hacer, no a buscar en menús. |
+| Los pedidos con comprobante subido se marcan "Revisar comprobante". | Es el paso que más se demora y del que depende enviar. |
+| Botones rápidos: agregar producto, crear cupón, configuración y ver la tienda. | Las cuatro tareas más frecuentes a un clic. |
+| Lista de productos con miniatura de la foto y 25 por página. | Con 472 productos, la foto es la forma más rápida de reconocerlos. |
+| Logo y favicon de la marca en el panel. Los estilos del panel usan las variables de Payload. | Que se sienta parte de Mouse Shop y se vea bien en modo claro y oscuro. |
+| Las capturas del panel se hacen con un usuario temporal que se borra al terminar; la cuenta del dueño no se toca. | No mezclar datos de prueba con la cuenta real. |

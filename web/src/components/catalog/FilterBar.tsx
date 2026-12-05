@@ -1,0 +1,119 @@
+'use client'
+
+import { Search, SlidersHorizontal, X } from 'lucide-react'
+import { usePathname, useRouter } from 'next/navigation'
+import { useState, useTransition } from 'react'
+
+type Option = { value: string; label: string }
+type Current = { q: string; marca: string; publico: string; orden: string; conprecio: string }
+
+const SORTS: Option[] = [
+  { value: 'nuevos', label: 'Más recientes' },
+  { value: 'precio-asc', label: 'Precio: menor a mayor' },
+  { value: 'precio-desc', label: 'Precio: mayor a menor' },
+  { value: 'nombre', label: 'Nombre (A–Z)' },
+]
+
+const selectClass =
+  'h-11 rounded-full border-2 border-hueso-oscuro bg-blanco px-4 pr-9 text-sm font-semibold outline-none focus:border-tinta'
+
+export function FilterBar({ brands, audiences, current }: { brands: Option[]; audiences: Option[]; current: Current }) {
+  const router = useRouter()
+  const pathname = usePathname()
+  const [pending, startTransition] = useTransition()
+  const [openMobile, setOpenMobile] = useState(false)
+
+  const apply = (changes: Partial<Current>) => {
+    const next = { ...current, ...changes }
+    const sp = new URLSearchParams()
+    for (const [k, v] of Object.entries(next)) if (v && !(k === 'orden' && v === 'nuevos')) sp.set(k, v)
+    startTransition(() => router.replace(sp.size ? `${pathname}?${sp}` : pathname, { scroll: false }))
+  }
+
+  const active = [
+    current.q && { key: 'q' as const, label: `“${current.q}”` },
+    current.marca && { key: 'marca' as const, label: brands.find((b) => b.value === current.marca)?.label.replace(/ \(\d+\)$/, '') ?? current.marca },
+    current.publico && { key: 'publico' as const, label: audiences.find((a) => a.value === current.publico)?.label ?? current.publico },
+    current.conprecio && { key: 'conprecio' as const, label: 'Con precio' },
+  ].filter(Boolean) as { key: keyof Current; label: string }[]
+
+  const controls = (
+    <>
+      <form
+        role="search"
+        className="relative min-w-0 flex-1 sm:max-w-xs"
+        onSubmit={(e) => {
+          e.preventDefault()
+          apply({ q: new FormData(e.currentTarget).get('q')?.toString().trim() ?? '' })
+        }}
+      >
+        <Search className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-raton" />
+        <input
+          key={current.q}
+          name="q"
+          type="search"
+          defaultValue={current.q}
+          placeholder="Buscar en el catálogo"
+          aria-label="Buscar en el catálogo"
+          className="h-11 w-full rounded-full border-2 border-hueso-oscuro bg-blanco pl-10 pr-4 text-sm outline-none focus:border-tinta"
+        />
+      </form>
+      <select aria-label="Público" value={current.publico} onChange={(e) => apply({ publico: e.target.value })} className={selectClass}>
+        <option value="">Para todos</option>
+        {audiences.map((a) => (
+          <option key={a.value} value={a.value}>{a.label}</option>
+        ))}
+      </select>
+      <select aria-label="Marca" value={current.marca} onChange={(e) => apply({ marca: e.target.value })} className={`${selectClass} max-w-56`}>
+        <option value="">Todas las marcas</option>
+        {brands.map((b) => (
+          <option key={b.value} value={b.value}>{b.label}</option>
+        ))}
+      </select>
+      <label className="flex h-11 cursor-pointer items-center gap-2 rounded-full border-2 border-hueso-oscuro bg-blanco px-4 text-sm font-semibold has-[:checked]:border-tinta">
+        <input type="checkbox" checked={current.conprecio === '1'} onChange={(e) => apply({ conprecio: e.target.checked ? '1' : '' })} className="size-4 accent-[var(--color-tinta)]" />
+        Solo con precio
+      </label>
+      <select aria-label="Ordenar" value={current.orden} onChange={(e) => apply({ orden: e.target.value })} className={`${selectClass} sm:ml-auto`}>
+        {SORTS.map((s) => (
+          <option key={s.value} value={s.value}>{s.label}</option>
+        ))}
+      </select>
+    </>
+  )
+
+  return (
+    <div className={`transition-opacity ${pending ? 'opacity-60' : ''}`} aria-busy={pending}>
+      <div className="hidden flex-wrap items-center gap-2 md:flex">{controls}</div>
+
+      <div className="flex gap-2 md:hidden">
+        <button
+          type="button"
+          onClick={() => setOpenMobile((v) => !v)}
+          aria-expanded={openMobile}
+          className="flex h-11 items-center gap-2 rounded-full bg-tinta px-5 text-sm font-semibold text-hueso"
+        >
+          <SlidersHorizontal className="size-4" /> Filtrar y ordenar {active.length > 0 && `(${active.length})`}
+        </button>
+      </div>
+      {openMobile && <div className="mt-3 flex flex-col gap-2 md:hidden [&>*]:w-full [&_select]:w-full">{controls}</div>}
+
+      {active.length > 0 && (
+        <ul className="mt-3 flex flex-wrap gap-2" aria-label="Filtros activos">
+          {active.map((f) => (
+            <li key={f.key}>
+              <button
+                type="button"
+                onClick={() => apply({ [f.key]: '' })}
+                className="flex items-center gap-1.5 rounded-full bg-queso px-3 py-1.5 text-sm font-semibold"
+                aria-label={`Quitar filtro ${f.label}`}
+              >
+                {f.label} <X className="size-3.5" />
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  )
+}

@@ -1,0 +1,78 @@
+@import 'tailwindcss';
+
+/* Tokens de marca Mouse Shop (ver brand/README.md) */
+@theme {
+  --color-tinta: #121212;
+  --color-hueso: #f3efe6;
+  --color-hueso-oscuro: #e6e0d3;
+  --color-queso: #f6c343;
+  --color-queso-oscuro: #dca82a;
+  --color-oferta: #e5482f;
+  --color-raton: #5e5d58;
+  --color-blanco: #ffffff;
+
+  --font-display: var(--font-alfa), 'Rockwell', Georgia, serif;
+  --font-sans: var(--font-inter), system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --radius-tarjeta: 1rem;
+  --shadow-tarjeta: 0 1px 2px rgb(18 18 18 / 0.06), 0 8px 24px -12px rgb(18 18 18 / 0.18);
+
+  --ease-salto: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@layer base {
+  html {
+    background: var(--color-hueso);
+    color: var(--color-tinta);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    min-height: 100dvh;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    letter-spacing: 0.01em;
+    line-height: 1.05;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-queso);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@keyframes bump {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.25); }
+  100% { transform: scale(1); }
+}
+
+@layer base {
+  html.lenis,
+  html.lenis body {
+    height: auto;
+  }
+  .lenis.lenis-smooth {
+    scroll-behavior: auto !important;
+  }
+}
+
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
