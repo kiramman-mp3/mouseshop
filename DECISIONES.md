@@ -76,3 +76,14 @@ Se agregan a medida que se toman.
 | Una sola animación de entrada (el título sube línea por línea con GSAP). El resto del inicio no tiene animaciones al hacer scroll, salvo la cinta de marcas. | El movimiento llama la atención en un solo lugar; animar cada sección cansa y se ve genérico. |
 | Secciones del inicio: categorías en mosaico (la más grande ocupa más espacio), recién llegados, cinta de marcas, iPhone con batería a la vista, pedidos desde Miami en cuatro pasos y "Ven a probártelo" con mapa y horario. | Responde en orden lo que pregunta un cliente nuevo: qué venden, qué hay nuevo, si es original, y cómo comprar o llegar. |
 | Las tarjetas de producto fijan su color de texto. | En secciones oscuras heredaban texto claro sobre fondo blanco. |
+
+### Pedidos desde Miami (público)
+
+| Decisión | Motivo |
+|---|---|
+| Formulario sin cuenta: enlace o foto del producto, talla, color, cantidad y WhatsApp. Al enviarlo se entrega un código `MIA-XXXXXX`. | Es como la gente ya pide por WhatsApp, pero queda registrado y con seguimiento. |
+| Calculadora de estimado al lado del formulario, con las tarifas de Configuración (flete por libra, impuesto de EE. UU., margen y anticipo). Dice claramente que es un estimado. | Responde la primera pregunta ("¿cuánto me sale?") sin esperar; evita solicitudes que no van a cerrar. |
+| El seguimiento pide código y celular a la vez. | Nadie puede ver el pedido de otra persona con solo adivinar un código. |
+| Al cliente se le muestran seis pasos simples (Solicitado, Cotizado, Comprado, En camino, Listo, Entregado), aunque internamente hay once estados. | Los estados internos sirven al dueño; al cliente le basta saber en qué va. |
+| Si el pedido está cotizado, el botón "Aceptar por WhatsApp" envía el código y el total. | El dueño confirma y cobra el anticipo por el canal que ya usa. |
+| Desde Configuración se puede apagar "Recibir solicitudes"; la página muestra entonces el contacto por WhatsApp. | Para temporadas en que el courier no recibe o la tienda está llena. |
