@@ -10,6 +10,11 @@ import { Media } from './collections/Media'
 import { Categories } from './collections/Categories'
 import { Brands } from './collections/Brands'
 import { Products } from './collections/Products'
+import { Customers } from './collections/Customers'
+import { Orders } from './collections/Orders'
+import { Coupons } from './collections/Coupons'
+import { MiamiRequests } from './collections/MiamiRequests'
+import { Settings } from './globals/Settings'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -22,7 +27,8 @@ export default buildConfig({
       baseDir: path.resolve(dirname),
     },
   },
-  collections: [Products, Categories, Brands, Media, Users],
+  collections: [Orders, MiamiRequests, Customers, Coupons, Products, Categories, Brands, Media, Users],
+  globals: [Settings],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || '',
   typescript: {

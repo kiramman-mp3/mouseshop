@@ -67,6 +67,10 @@ export interface Config {
   };
   blocks: {};
   collections: {
+    orders: Order;
+    'miami-requests': MiamiRequest;
+    customers: Customer;
+    coupons: Coupon;
     products: Product;
     categories: Category;
     brands: Brand;
@@ -79,6 +83,10 @@ export interface Config {
   };
   collectionsJoins: {};
   collectionsSelect: {
+    orders: OrdersSelect<false> | OrdersSelect<true>;
+    'miami-requests': MiamiRequestsSelect<false> | MiamiRequestsSelect<true>;
+    customers: CustomersSelect<false> | CustomersSelect<true>;
+    coupons: CouponsSelect<false> | CouponsSelect<true>;
     products: ProductsSelect<false> | ProductsSelect<true>;
     categories: CategoriesSelect<false> | CategoriesSelect<true>;
     brands: BrandsSelect<false> | BrandsSelect<true>;
@@ -93,8 +101,12 @@ export interface Config {
     defaultIDType: number;
   };
   fallbackLocale: null;
-  globals: {};
-  globalsSelect: {};
+  globals: {
+    settings: Setting;
+  };
+  globalsSelect: {
+    settings: SettingsSelect<false> | SettingsSelect<true>;
+  };
   locale: null;
   widgets: {
     collections: CollectionsWidget;
@@ -122,6 +134,114 @@ export interface UserAuthOperations {
     email: string;
     password: string;
   };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "orders".
+ */
+export interface Order {
+  id: number;
+  orderNumber?: string | null;
+  customer: number | Customer;
+  items: {
+    product: number | Product;
+    variant?: string | null;
+    quantity: number;
+    unitPrice: number;
+    id?: string | null;
+  }[];
+  subtotal?: number | null;
+  shippingCost?: number | null;
+  discount?: number | null;
+  total?: number | null;
+  coupon?: (number | null) | Coupon;
+  paymentMethod: 'contra-entrega' | 'deuna' | 'transferencia' | 'local' | 'tarjeta';
+  paymentProof?: (number | null) | Media;
+  shipping: {
+    method: 'servientrega' | 'retiro';
+    province?:
+      | (
+          | 'Azuay'
+          | 'Bolívar'
+          | 'Cañar'
+          | 'Carchi'
+          | 'Chimborazo'
+          | 'Cotopaxi'
+          | 'El Oro'
+          | 'Esmeraldas'
+          | 'Galápagos'
+          | 'Guayas'
+          | 'Imbabura'
+          | 'Loja'
+          | 'Los Ríos'
+          | 'Manabí'
+          | 'Morona Santiago'
+          | 'Napo'
+          | 'Orellana'
+          | 'Pastaza'
+          | 'Pichincha'
+          | 'Santa Elena'
+          | 'Santo Domingo de los Tsáchilas'
+          | 'Sucumbíos'
+          | 'Tungurahua'
+          | 'Zamora Chinchipe'
+        )
+      | null;
+    city?: string | null;
+    trackingNumber?: string | null;
+    address?: string | null;
+  };
+  status: 'pendiente' | 'por-confirmar' | 'pagado' | 'preparando' | 'enviado' | 'entregado' | 'cancelado';
+  notes?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "customers".
+ */
+export interface Customer {
+  id: number;
+  name: string;
+  phone: string;
+  email?: string | null;
+  /**
+   * Para la factura.
+   */
+  idNumber?: string | null;
+  province?:
+    | (
+        | 'Azuay'
+        | 'Bolívar'
+        | 'Cañar'
+        | 'Carchi'
+        | 'Chimborazo'
+        | 'Cotopaxi'
+        | 'El Oro'
+        | 'Esmeraldas'
+        | 'Galápagos'
+        | 'Guayas'
+        | 'Imbabura'
+        | 'Loja'
+        | 'Los Ríos'
+        | 'Manabí'
+        | 'Morona Santiago'
+        | 'Napo'
+        | 'Orellana'
+        | 'Pastaza'
+        | 'Pichincha'
+        | 'Santa Elena'
+        | 'Santo Domingo de los Tsáchilas'
+        | 'Sucumbíos'
+        | 'Tungurahua'
+        | 'Zamora Chinchipe'
+      )
+    | null;
+  city?: string | null;
+  address?: string | null;
+  notes?: string | null;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -274,6 +394,104 @@ export interface Category {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "coupons".
+ */
+export interface Coupon {
+  id: number;
+  code: string;
+  type: 'porcentaje' | 'monto';
+  value: number;
+  minPurchase?: number | null;
+  validFrom?: string | null;
+  validUntil?: string | null;
+  /**
+   * Por ejemplo, Tecnología (como en Black Friday).
+   */
+  excludedCategories?: (number | Category)[] | null;
+  active?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "miami-requests".
+ */
+export interface MiamiRequest {
+  id: number;
+  trackingCode?: string | null;
+  customerName: string;
+  phone: string;
+  email?: string | null;
+  city?: string | null;
+  customer?: (number | null) | Customer;
+  productUrl?: string | null;
+  productDescription: string;
+  productPhoto?: (number | null) | Media;
+  store?: string | null;
+  size?: string | null;
+  color?: string | null;
+  quantity: number;
+  customerNotes?: string | null;
+  /**
+   * Carga precio y peso; lo demás toma los valores de Configuración si lo dejas vacío. Los totales se calculan al guardar.
+   */
+  quote?: {
+    usPrice?: number | null;
+    usTaxPct?: number | null;
+    shippingToMiami?: number | null;
+    weightLb?: number | null;
+    courierRatePerLb?: number | null;
+    importTaxPct?: number | null;
+    marginPct?: number | null;
+    depositPct?: number | null;
+    productCost?: number | null;
+    usTax?: number | null;
+    freight?: number | null;
+    importTax?: number | null;
+    cost?: number | null;
+    margin?: number | null;
+    total?: number | null;
+    deposit?: number | null;
+    balance?: number | null;
+    validUntil?: string | null;
+  };
+  payments?:
+    | {
+        concept: 'anticipo' | 'saldo';
+        amount: number;
+        proof?: (number | null) | Media;
+        id?: string | null;
+      }[]
+    | null;
+  usOrderNumber?: string | null;
+  courierTracking?: string | null;
+  servientregaTracking?: string | null;
+  status:
+    | 'solicitado'
+    | 'cotizado'
+    | 'aceptado'
+    | 'anticipo-pagado'
+    | 'comprado'
+    | 'en-transito'
+    | 'en-ecuador'
+    | 'listo'
+    | 'entregado'
+    | 'rechazado'
+    | 'cancelado';
+  statusReason?: string | null;
+  statusHistory?:
+    | {
+        status?: string | null;
+        changedAt?: string | null;
+        by?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "users".
  */
 export interface User {
@@ -324,6 +542,22 @@ export interface PayloadKv {
 export interface PayloadLockedDocument {
   id: number;
   document?:
+    | ({
+        relationTo: 'orders';
+        value: number | Order;
+      } | null)
+    | ({
+        relationTo: 'miami-requests';
+        value: number | MiamiRequest;
+      } | null)
+    | ({
+        relationTo: 'customers';
+        value: number | Customer;
+      } | null)
+    | ({
+        relationTo: 'coupons';
+        value: number | Coupon;
+      } | null)
     | ({
         relationTo: 'products';
         value: number | Product;
@@ -385,6 +619,140 @@ export interface PayloadMigration {
   batch?: number | null;
   updatedAt: string;
   createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "orders_select".
+ */
+export interface OrdersSelect<T extends boolean = true> {
+  orderNumber?: T;
+  customer?: T;
+  items?:
+    | T
+    | {
+        product?: T;
+        variant?: T;
+        quantity?: T;
+        unitPrice?: T;
+        id?: T;
+      };
+  subtotal?: T;
+  shippingCost?: T;
+  discount?: T;
+  total?: T;
+  coupon?: T;
+  paymentMethod?: T;
+  paymentProof?: T;
+  shipping?:
+    | T
+    | {
+        method?: T;
+        province?: T;
+        city?: T;
+        trackingNumber?: T;
+        address?: T;
+      };
+  status?: T;
+  notes?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "miami-requests_select".
+ */
+export interface MiamiRequestsSelect<T extends boolean = true> {
+  trackingCode?: T;
+  customerName?: T;
+  phone?: T;
+  email?: T;
+  city?: T;
+  customer?: T;
+  productUrl?: T;
+  productDescription?: T;
+  productPhoto?: T;
+  store?: T;
+  size?: T;
+  color?: T;
+  quantity?: T;
+  customerNotes?: T;
+  quote?:
+    | T
+    | {
+        usPrice?: T;
+        usTaxPct?: T;
+        shippingToMiami?: T;
+        weightLb?: T;
+        courierRatePerLb?: T;
+        importTaxPct?: T;
+        marginPct?: T;
+        depositPct?: T;
+        productCost?: T;
+        usTax?: T;
+        freight?: T;
+        importTax?: T;
+        cost?: T;
+        margin?: T;
+        total?: T;
+        deposit?: T;
+        balance?: T;
+        validUntil?: T;
+      };
+  payments?:
+    | T
+    | {
+        concept?: T;
+        amount?: T;
+        proof?: T;
+        id?: T;
+      };
+  usOrderNumber?: T;
+  courierTracking?: T;
+  servientregaTracking?: T;
+  status?: T;
+  statusReason?: T;
+  statusHistory?:
+    | T
+    | {
+        status?: T;
+        changedAt?: T;
+        by?: T;
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "customers_select".
+ */
+export interface CustomersSelect<T extends boolean = true> {
+  name?: T;
+  phone?: T;
+  email?: T;
+  idNumber?: T;
+  province?: T;
+  city?: T;
+  address?: T;
+  notes?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "coupons_select".
+ */
+export interface CouponsSelect<T extends boolean = true> {
+  code?: T;
+  type?: T;
+  value?: T;
+  minPurchase?: T;
+  validFrom?: T;
+  validUntil?: T;
+  excludedCategories?: T;
+  active?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -575,6 +943,152 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
   batch?: T;
   updatedAt?: T;
   createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "settings".
+ */
+export interface Setting {
+  id: number;
+  whatsapp?: string | null;
+  address?: string | null;
+  hours?: string | null;
+  social?: {
+    facebook?: string | null;
+    tiktok?: string | null;
+    instagram?: string | null;
+  };
+  deuna?: {
+    holder?: string | null;
+    phone?: string | null;
+    qr?: (number | null) | Media;
+  };
+  bankAccounts?:
+    | {
+        bank: string;
+        type?: ('ahorros' | 'corriente') | null;
+        number: string;
+        holder: string;
+        idNumber?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  freeShippingFrom?: number | null;
+  shippingZones?:
+    | {
+        name: string;
+        price: number;
+        days?: string | null;
+        provinces?:
+          | (
+              | 'Azuay'
+              | 'Bolívar'
+              | 'Cañar'
+              | 'Carchi'
+              | 'Chimborazo'
+              | 'Cotopaxi'
+              | 'El Oro'
+              | 'Esmeraldas'
+              | 'Galápagos'
+              | 'Guayas'
+              | 'Imbabura'
+              | 'Loja'
+              | 'Los Ríos'
+              | 'Manabí'
+              | 'Morona Santiago'
+              | 'Napo'
+              | 'Orellana'
+              | 'Pastaza'
+              | 'Pichincha'
+              | 'Santa Elena'
+              | 'Santo Domingo de los Tsáchilas'
+              | 'Sucumbíos'
+              | 'Tungurahua'
+              | 'Zamora Chinchipe'
+            )[]
+          | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Valores por defecto de la cotización. Confirma tarifas e impuestos con tu courier: cambian según las reglas vigentes.
+   */
+  miami?: {
+    enabled?: boolean | null;
+    courierName?: string | null;
+    courierRatePerLb?: number | null;
+    usTaxPct?: number | null;
+    importTaxPct?: number | null;
+    marginPct?: number | null;
+    minMargin?: number | null;
+    depositPct?: number | null;
+    quoteValidHours?: number | null;
+    deliveryTime?: string | null;
+    terms?: string | null;
+  };
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "settings_select".
+ */
+export interface SettingsSelect<T extends boolean = true> {
+  whatsapp?: T;
+  address?: T;
+  hours?: T;
+  social?:
+    | T
+    | {
+        facebook?: T;
+        tiktok?: T;
+        instagram?: T;
+      };
+  deuna?:
+    | T
+    | {
+        holder?: T;
+        phone?: T;
+        qr?: T;
+      };
+  bankAccounts?:
+    | T
+    | {
+        bank?: T;
+        type?: T;
+        number?: T;
+        holder?: T;
+        idNumber?: T;
+        id?: T;
+      };
+  freeShippingFrom?: T;
+  shippingZones?:
+    | T
+    | {
+        name?: T;
+        price?: T;
+        days?: T;
+        provinces?: T;
+        id?: T;
+      };
+  miami?:
+    | T
+    | {
+        enabled?: T;
+        courierName?: T;
+        courierRatePerLb?: T;
+        usTaxPct?: T;
+        importTaxPct?: T;
+        marginPct?: T;
+        minMargin?: T;
+        depositPct?: T;
+        quoteValidHours?: T;
+        deliveryTime?: T;
+        terms?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
