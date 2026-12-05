@@ -159,3 +159,18 @@ El usuario pidió las fases 7 y 8. Se dejó todo listo para publicar, pero no se
 | `npm run media:upload` sube `web/media` al bucket y no repite lo que ya está. | Se puede volver a correr si se corta. Se probó con las 1449 fotos contra un servidor compatible con S3. |
 | Cabeceras de seguridad (`nosniff`, `Referrer-Policy`, `X-Frame-Options`, `Permissions-Policy` y HSTS en producción). | Protección básica sin romper el panel ni la escena 3D. Se dejó fuera una CSP estricta, porque Three.js y el panel necesitan scripts en línea. |
 | Prueba completa antes de documentar: base nueva con migraciones, copia de datos, build con las variables de producción y `next start` contra esa base. | Así se encontraron los dos problemas de arriba antes de que llegaran a producción. |
+
+### Fase 8: pago con tarjeta por PayPhone (5 de diciembre de 2026)
+
+| Decisión | Motivo |
+|---|---|
+| PayPhone con el "Botón de pago por redirección". | Es ecuatoriano, acepta Visa, Mastercard, Diners y Discover, y los datos de la tarjeta se escriben en su página: la tienda no toca datos de tarjetas (PCI). |
+| La opción "Tarjeta" solo aparece si existe `PAYPHONE_TOKEN`, y el servidor la rechaza si no está configurado. | Sin cuenta de comercio no se muestra una opción que no funciona. |
+| Flujo: el pedido se crea y reserva stock como siempre. En la página del pedido, "Pagar con tarjeta" pide un enlace a PayPhone (Prepare). Al volver, la web confirma (Confirm) en el acto y lleva al cliente a su pedido con el resultado. | PayPhone reversa los pagos que no se confirman en 5 minutos, así que se confirma en la misma petición de regreso. El enlace dura 10 minutos: si vence, el cliente pide uno nuevo con el mismo botón. |
+| Un pedido se marca "Pagado" solo si PayPhone responde aprobado (código 3) y el monto y el id del intento coinciden con el pedido. | Evita aprobar un pedido con el pago de otro, o con un monto distinto. |
+| Cada intento de pago tiene su propio id (`MS-…-XXXX`). Si el cliente vuelve dos veces a la página de regreso, no se confirma dos veces. | Permite cancelar y reintentar, y las recargas no repiten nada. |
+| Todo el monto va como `amountWithoutTax`, porque los precios de la tienda ya son finales. | PayPhone exige que el monto sea la suma de sus partes. POR CONFIRMAR con el contador si conviene separar el IVA. |
+| Se envían a PayPhone el correo, el celular (+593…) y la cédula solo si el cliente los escribió. | PayPhone bloquea los datos inventados o repetidos. |
+| No se usa la "notificación externa" (webhook) de PayPhone. | PayPhone la activa a pedido tras una revisión de 3 a 5 días hábiles. Sin ella, si el cliente cierra la pestaña antes de volver, el pago queda sin confirmar y PayPhone lo reversa: el cliente no pierde dinero y el pedido sigue pendiente. |
+| Las devoluciones se hacen desde PayPhone Business, no desde el panel. | Solo se pueden reversar el mismo día, y es una operación rara que conviene hacer con cuidado. |
+| Para probar sin cuenta: `PAYPHONE_API_URL` apunta a un PayPhone simulado (`tests/helpers/fakePayphone.ts`), y la prueba `tarjeta.e2e.spec.ts` corre con `PAYPHONE_E2E=1`. | El flujo completo en el navegador (cancelar, reintentar, aprobar) se probó sin cobrar nada. Falta probarlo en el entorno de pruebas real de PayPhone con el token de la tienda. |
