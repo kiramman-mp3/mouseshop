@@ -1,16 +1,20 @@
 import type { CollectionConfig } from 'payload'
 
+import { anyone, isStaff } from '../access/roles'
+
 export const Media: CollectionConfig = {
   slug: 'media',
-  access: {
-    read: () => true,
+  labels: { singular: 'Foto', plural: 'Fotos' },
+  admin: { group: 'Catálogo' },
+  access: { read: anyone, create: isStaff, update: isStaff, delete: isStaff },
+  fields: [{ name: 'alt', label: 'Texto alternativo', type: 'text', required: true }],
+  upload: {
+    mimeTypes: ['image/*'],
+    imageSizes: [
+      { name: 'thumb', width: 400, height: 400, position: 'centre' },
+      { name: 'card', width: 800, height: 800, position: 'centre' },
+      { name: 'full', width: 1600 },
+    ],
+    adminThumbnail: 'thumb',
   },
-  fields: [
-    {
-      name: 'alt',
-      type: 'text',
-      required: true,
-    },
-  ],
-  upload: true,
 }
