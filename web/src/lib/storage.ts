@@ -12,9 +12,13 @@ export function publicFileURL(base: string, filename: string, prefix?: string) {
   return `${base.replace(/\/+$/, '')}/${[prefix, filename].filter((p): p is string => Boolean(p)).map((p) => encodeURIComponent(p)).join('/')}`
 }
 
-/** Las variables mínimas para guardar en la nube; si falta alguna, se usa el disco. */
+/**
+ * Las variables mínimas para guardar en la nube; si falta alguna, se usa el disco.
+ * S3_PUBLIC_URL es obligatoria: las fotos se sirven directo desde el bucket. Servirlas a través
+ * de Next (/api/media/file) devolvía el cuerpo vacío en producción (probado el 5 de diciembre de 2026).
+ */
 export function storageEnabled(env: Env = process.env) {
-  return Boolean(env.S3_BUCKET && env.S3_ACCESS_KEY_ID && env.S3_SECRET_ACCESS_KEY)
+  return Boolean(env.S3_BUCKET && env.S3_ACCESS_KEY_ID && env.S3_SECRET_ACCESS_KEY && env.S3_PUBLIC_URL)
 }
 
 /**
@@ -22,21 +26,21 @@ export function storageEnabled(env: Env = process.env) {
  * sea el mismo en desarrollo y en producción.
  */
 export function storagePlugins(env: Env = process.env): Plugin[] {
-  const publicUrl = env.S3_PUBLIC_URL
+  const publicUrl = env.S3_PUBLIC_URL ?? ''
   return [
     s3Storage({
       enabled: storageEnabled(env),
+      // Agrega los campos del plugin aunque esté apagado: el esquema (y las migraciones) es el mismo en local y en producción.
+      alwaysInsertFields: true,
       // El panel sube las fotos directo al bucket: en Vercel una petición no puede pasar de 4,5 MB.
       // Necesita CORS en el bucket para el dominio de la tienda (ver docs/despliegue.md).
       clientUploads: true,
       collections: {
-        // Con dominio público, las fotos se sirven directo desde el bucket (más rápido y sin pasar por el servidor).
-        media: publicUrl
-          ? {
-              disablePayloadAccessControl: true,
-              generateFileURL: ({ filename, prefix }) => publicFileURL(publicUrl, filename, prefix),
-            }
-          : true,
+        // Las fotos se sirven directo desde el dominio público del bucket (más rápido y sin pasar por el servidor).
+        media: {
+          disablePayloadAccessControl: true,
+          generateFileURL: ({ filename, prefix }) => publicFileURL(publicUrl, filename, prefix),
+        },
       },
       bucket: env.S3_BUCKET ?? '',
       config: {
