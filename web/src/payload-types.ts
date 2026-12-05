@@ -159,6 +159,17 @@ export interface Order {
   couponCode?: string | null;
   paymentMethod: 'contra-entrega' | 'deuna' | 'transferencia' | 'local' | 'tarjeta';
   paymentProof?: (number | null) | Media;
+  /**
+   * Lo llena la web al confirmar el pago con PayPhone. Para devolver un pago, usa PayPhone Business.
+   */
+  card?: {
+    transactionId?: string | null;
+    authorizationCode?: string | null;
+    brand?: string | null;
+    lastDigits?: string | null;
+    clientTransactionId?: string | null;
+    paidAt?: string | null;
+  };
   shipping: {
     method: 'servientrega' | 'retiro';
     province?:
@@ -660,6 +671,16 @@ export interface OrdersSelect<T extends boolean = true> {
   couponCode?: T;
   paymentMethod?: T;
   paymentProof?: T;
+  card?:
+    | T
+    | {
+        transactionId?: T;
+        authorizationCode?: T;
+        brand?: T;
+        lastDigits?: T;
+        clientTransactionId?: T;
+        paidAt?: T;
+      };
   shipping?:
     | T
     | {
