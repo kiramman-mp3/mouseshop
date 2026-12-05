@@ -7,6 +7,15 @@ import sharp from 'sharp'
 
 import { Users } from './collections/Users'
 import { Media } from './collections/Media'
+import { Categories } from './collections/Categories'
+import { Brands } from './collections/Brands'
+import { Products } from './collections/Products'
+import { Customers } from './collections/Customers'
+import { Orders } from './collections/Orders'
+import { Coupons } from './collections/Coupons'
+import { MiamiRequests } from './collections/MiamiRequests'
+import { Settings } from './globals/Settings'
+import { migrations } from './migrations'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -14,11 +23,13 @@ const dirname = path.dirname(filename)
 export default buildConfig({
   admin: {
     user: Users.slug,
+    meta: { titleSuffix: ' · Mouse Shop' },
     importMap: {
       baseDir: path.resolve(dirname),
     },
   },
-  collections: [Users, Media],
+  collections: [Orders, MiamiRequests, Customers, Coupons, Products, Categories, Brands, Media, Users],
+  globals: [Settings],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || '',
   typescript: {
@@ -28,6 +39,8 @@ export default buildConfig({
     pool: {
       connectionString: process.env.DATABASE_URL || '',
     },
+    // En producción aplica las migraciones al arrancar; en desarrollo el esquema se sincroniza solo.
+    prodMigrations: migrations,
   }),
   sharp,
   plugins: [],

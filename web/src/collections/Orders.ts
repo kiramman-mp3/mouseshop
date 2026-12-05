@@ -1,0 +1,135 @@
+import type { CollectionConfig } from 'payload'
+
+import { isOwner, isStaff } from '../access/roles'
+import { orderNumber } from '../lib/codes'
+import { provinciaOptions } from '../lib/ecuador'
+
+export const ORDER_STATUSES = [
+  { label: 'Pendiente de pago', value: 'pendiente' },
+  { label: 'Pago por confirmar', value: 'por-confirmar' },
+  { label: 'Pagado', value: 'pagado' },
+  { label: 'Preparando', value: 'preparando' },
+  { label: 'Enviado', value: 'enviado' },
+  { label: 'Entregado', value: 'entregado' },
+  { label: 'Cancelado', value: 'cancelado' },
+] as const
+
+export const Orders: CollectionConfig = {
+  slug: 'orders',
+  labels: { singular: 'Pedido', plural: 'Pedidos' },
+  admin: {
+    useAsTitle: 'orderNumber',
+    defaultColumns: ['orderNumber', 'customer', 'total', 'paymentMethod', 'status', 'createdAt'],
+    group: 'Ventas',
+  },
+  access: { read: isStaff, create: isStaff, update: isStaff, delete: isOwner },
+  hooks: {
+    beforeChange: [
+      ({ data, operation }) => {
+        if (operation === 'create' && !data.orderNumber) data.orderNumber = orderNumber()
+        const subtotal = (data.items ?? []).reduce(
+          (sum: number, i: { quantity?: number; unitPrice?: number }) => sum + (i.quantity ?? 0) * (i.unitPrice ?? 0),
+          0,
+        )
+        data.subtotal = Math.round(subtotal * 100) / 100
+        data.total = Math.max(0, Math.round((data.subtotal + (data.shippingCost ?? 0) - (data.discount ?? 0)) * 100) / 100)
+        return data
+      },
+    ],
+  },
+  fields: [
+    { name: 'orderNumber', label: 'N.º de pedido', type: 'text', unique: true, index: true, admin: { readOnly: true } },
+    { name: 'customer', label: 'Cliente', type: 'relationship', relationTo: 'customers', required: true },
+    {
+      name: 'items',
+      label: 'Productos',
+      type: 'array',
+      minRows: 1,
+      required: true,
+      fields: [
+        {
+          type: 'row',
+          fields: [
+            { name: 'product', label: 'Producto', type: 'relationship', relationTo: 'products', required: true },
+            { name: 'variant', label: 'Talla / color', type: 'text' },
+            { name: 'quantity', label: 'Cantidad', type: 'number', required: true, min: 1, defaultValue: 1 },
+            { name: 'unitPrice', label: 'Precio unitario', type: 'number', required: true, min: 0 },
+          ],
+        },
+      ],
+    },
+    {
+      type: 'row',
+      fields: [
+        { name: 'subtotal', label: 'Subtotal', type: 'number', admin: { readOnly: true } },
+        { name: 'shippingCost', label: 'Envío', type: 'number', min: 0, defaultValue: 0 },
+        { name: 'discount', label: 'Descuento', type: 'number', min: 0, defaultValue: 0 },
+        { name: 'total', label: 'Total', type: 'number', admin: { readOnly: true } },
+      ],
+    },
+    { name: 'coupon', label: 'Cupón', type: 'relationship', relationTo: 'coupons' },
+    {
+      type: 'row',
+      fields: [
+        {
+          name: 'paymentMethod',
+          label: 'Método de pago',
+          type: 'select',
+          required: true,
+          options: [
+            { label: 'Contra entrega', value: 'contra-entrega' },
+            { label: 'DeUna!', value: 'deuna' },
+            { label: 'Transferencia', value: 'transferencia' },
+            { label: 'Efectivo en el local', value: 'local' },
+            { label: 'Tarjeta (pasarela)', value: 'tarjeta' },
+          ],
+        },
+        { name: 'paymentProof', label: 'Comprobante', type: 'upload', relationTo: 'media' },
+      ],
+    },
+    {
+      name: 'shipping',
+      label: 'Entrega',
+      type: 'group',
+      fields: [
+        {
+          name: 'method',
+          label: 'Forma de entrega',
+          type: 'select',
+          required: true,
+          defaultValue: 'servientrega',
+          options: [
+            { label: 'Servientrega', value: 'servientrega' },
+            { label: 'Retiro en el local (Quero)', value: 'retiro' },
+          ],
+        },
+        {
+          type: 'row',
+          admin: { condition: (_, siblingData) => siblingData?.method === 'servientrega' },
+          fields: [
+            { name: 'province', label: 'Provincia', type: 'select', options: provinciaOptions },
+            { name: 'city', label: 'Ciudad', type: 'text' },
+            { name: 'trackingNumber', label: 'Guía de Servientrega', type: 'text' },
+          ],
+        },
+        {
+          name: 'address',
+          label: 'Dirección de entrega',
+          type: 'textarea',
+          admin: { condition: (_, siblingData) => siblingData?.method === 'servientrega' },
+        },
+      ],
+    },
+    {
+      name: 'status',
+      label: 'Estado',
+      type: 'select',
+      required: true,
+      defaultValue: 'pendiente',
+      index: true,
+      options: [...ORDER_STATUSES],
+      admin: { position: 'sidebar' },
+    },
+    { name: 'notes', label: 'Notas', type: 'textarea', admin: { position: 'sidebar' } },
+  ],
+}
