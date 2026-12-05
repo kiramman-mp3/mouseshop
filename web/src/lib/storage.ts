@@ -26,6 +26,9 @@ export function storagePlugins(env: Env = process.env): Plugin[] {
   return [
     s3Storage({
       enabled: storageEnabled(env),
+      // El panel sube las fotos directo al bucket: en Vercel una petición no puede pasar de 4,5 MB.
+      // Necesita CORS en el bucket para el dominio de la tienda (ver docs/despliegue.md).
+      clientUploads: true,
       collections: {
         // Con dominio público, las fotos se sirven directo desde el bucket (más rápido y sin pasar por el servidor).
         media: publicUrl
