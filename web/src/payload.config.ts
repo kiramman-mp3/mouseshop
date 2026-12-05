@@ -1,6 +1,7 @@
 import { postgresAdapter } from '@payloadcms/db-postgres'
 import { lexicalEditor } from '@payloadcms/richtext-lexical'
 import path from 'path'
+import { es } from '@payloadcms/translations/languages/es'
 import { buildConfig } from 'payload'
 import { fileURLToPath } from 'url'
 import sharp from 'sharp'
@@ -31,6 +32,10 @@ export default buildConfig({
   collections: [Orders, MiamiRequests, Customers, Coupons, Products, Categories, Brands, Media, Users],
   globals: [Settings],
   editor: lexicalEditor(),
+  i18n: {
+    supportedLanguages: { es },
+    fallbackLanguage: 'es',
+  },
   secret: process.env.PAYLOAD_SECRET || '',
   typescript: {
     outputFile: path.resolve(dirname, 'payload-types.ts'),
