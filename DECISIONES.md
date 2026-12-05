@@ -87,3 +87,11 @@ Se agregan a medida que se toman.
 | Al cliente se le muestran seis pasos simples (Solicitado, Cotizado, Comprado, En camino, Listo, Entregado), aunque internamente hay once estados. | Los estados internos sirven al dueño; al cliente le basta saber en qué va. |
 | Si el pedido está cotizado, el botón "Aceptar por WhatsApp" envía el código y el total. | El dueño confirma y cobra el anticipo por el canal que ya usa. |
 | Desde Configuración se puede apagar "Recibir solicitudes"; la página muestra entonces el contacto por WhatsApp. | Para temporadas en que el courier no recibe o la tienda está llena. |
+
+### Páginas de la tienda y de envíos
+
+| Decisión | Motivo |
+|---|---|
+| `/tienda` con dirección, horario, cómo llegar y botones para Google Maps, Waze y "Apartar por WhatsApp". No se incrusta un mapa. | Un mapa incrustado carga scripts de Google en cada visita; un enlace abre la app de mapas del celular, que es lo que la gente usa para llegar. |
+| `/envios` arma la tabla de tarifas desde Configuración (zonas y provincias) y muestra el envío gratis si está configurado. | El dueño cambia una tarifa y la página, el checkout y el pedido quedan iguales. |
+| Preguntas frecuentes con una política de cambio de talla propuesta (sin uso, con etiquetas, envío del cambio a cargo del cliente). **POR CONFIRMAR con el dueño.** | Es la pregunta más común antes de comprar calzado en línea; el texto está en `web/src/app/(frontend)/envios/page.tsx`. |
