@@ -146,6 +146,7 @@ export interface Order {
   items: {
     product: number | Product;
     variant?: string | null;
+    variantId?: string | null;
     quantity: number;
     unitPrice: number;
     id?: string | null;
@@ -155,6 +156,7 @@ export interface Order {
   discount?: number | null;
   total?: number | null;
   coupon?: (number | null) | Coupon;
+  couponCode?: string | null;
   paymentMethod: 'contra-entrega' | 'deuna' | 'transferencia' | 'local' | 'tarjeta';
   paymentProof?: (number | null) | Media;
   shipping: {
@@ -193,6 +195,11 @@ export interface Order {
   };
   status: 'pendiente' | 'por-confirmar' | 'pagado' | 'preparando' | 'enviado' | 'entregado' | 'cancelado';
   notes?: string | null;
+  /**
+   * Se marca al comprar en la web. Si cancelas el pedido, el stock vuelve solo.
+   */
+  stockReserved?: boolean | null;
+  accessToken?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -634,6 +641,7 @@ export interface OrdersSelect<T extends boolean = true> {
     | {
         product?: T;
         variant?: T;
+        variantId?: T;
         quantity?: T;
         unitPrice?: T;
         id?: T;
@@ -643,6 +651,7 @@ export interface OrdersSelect<T extends boolean = true> {
   discount?: T;
   total?: T;
   coupon?: T;
+  couponCode?: T;
   paymentMethod?: T;
   paymentProof?: T;
   shipping?:
@@ -656,6 +665,8 @@ export interface OrdersSelect<T extends boolean = true> {
       };
   status?: T;
   notes?: T;
+  stockReserved?: T;
+  accessToken?: T;
   updatedAt?: T;
   createdAt?: T;
 }

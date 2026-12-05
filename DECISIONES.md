@@ -40,3 +40,27 @@ Se agregan a medida que se toman.
 | Los 12 ingresos más recientes quedan como destacados. | El inicio necesita una selección; la más reciente es la más probable de seguir en stock. |
 | Configuración de ejemplo: tarifas Servientrega por región (Tungurahua $3, Sierra $5, Costa $6, Amazonía $7, Galápagos $15), envío gratis desde $150, flete Miami $5,50/lb, impuesto EE. UU. 7 %, margen 15 % (mínimo $10), anticipo 50 %. Datos de DeUna!, banco, horario y courier marcados "POR CONFIRMAR". | Valores razonables para probar los cálculos; todos se cambian en Configuración sin tocar código. |
 | Impuestos de importación de Miami en 0 % por defecto. | Depende de la categoría de courier vigente; se muestra como estimación y el dueño lo ajusta. |
+
+### Ficha de producto
+
+| Decisión | Motivo |
+|---|---|
+| Galería con zoom al pasar el mouse y miniaturas; en celular, foto grande sin zoom. | Las fotos del grupo traen texto (tallas, batería): el zoom deja leerlo sin abrir otra pantalla. |
+| Para agregar al carrito hay que elegir talla primero. Las tallas sin stock se ven tachadas y no se pueden elegir. | Evita pedidos con talla equivocada, el error más común en ventas de calzado por WhatsApp. |
+| Sin precio, el botón principal es "Preguntar por WhatsApp" con un mensaje que ya trae el producto, la talla y el enlace. | 444 de los 472 productos aún no tienen precio; así la ficha sigue sirviendo para vender. |
+| Ficha técnica en bloque oscuro solo para tecnología (condición, capacidad, batería, ciclos, chip). | Son los datos que la gente pregunta siempre antes de comprar un iPhone usado. |
+| Datos estructurados `Product` (JSON-LD) y metadatos con foto para compartir. | Que Google y WhatsApp muestren nombre, foto y precio al compartir el enlace. |
+
+### Carrito y compra
+
+| Decisión | Motivo |
+|---|---|
+| Compra sin cuenta: nombre, celular y dirección. El cliente se guarda o se actualiza por su número de celular. | El público compra por WhatsApp; pedir contraseña haría perder ventas. |
+| El servidor vuelve a calcular todo (precio, stock, cupón y envío) con los datos de la base; el navegador solo manda producto, talla y cantidad. | Nadie puede cambiar un precio desde el navegador. |
+| El stock se reserva al hacer el pedido (se resta dentro de la misma transacción) y vuelve solo si el pedido se cancela. | Hay una sola unidad por talla: sin reserva, dos personas podrían comprar la misma. Probado en `tests/int/order.int.spec.ts`. |
+| Pago contra entrega solo con envío; pago en el local solo con retiro. | Son las combinaciones que la tienda realmente puede cobrar. |
+| Si la provincia no tiene tarifa configurada, el pedido se acepta con envío "a coordinar" y queda anotado. | Mejor no perder la venta; el dueño confirma el costo por WhatsApp. |
+| Las vigencias de cupones se comparan por día en hora de Ecuador; el cupón vale todo su último día. | Evita que un cupón "venza" a las 19:00 por la diferencia con UTC. |
+| La página del pedido se abre con un enlace secreto (`/pedido/MS-…?t=…`), sin cuenta. Muestra el estado, cómo pagar (QR de DeUna! o cuentas) y permite subir el comprobante, que pasa el pedido a "Pago por confirmar". | El cliente puede volver a ver su pedido; nadie puede ver pedidos ajenos adivinando el número. |
+| Campo trampa invisible en el formulario de compra. | Frena bots sin poner captchas que molesten al cliente. |
+| Límite de 7 MB para subir el comprobante. | Una foto de celular pesa entre 2 y 5 MB. |
