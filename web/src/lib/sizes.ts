@@ -47,3 +47,41 @@ export function parseSizes(raw: string): string[] {
   const letters = [...spaced.matchAll(/\b(XXXL|XXL|XXS|XL|XS|S|M|L)\b/g)].map((m) => m[1])
   return uniq(letters).sort((a, b) => LETTERS.indexOf(a) - LETTERS.indexOf(b))
 }
+
+/**
+ * Tallas para filtrar: "9 US / 42.5 EUR" cuenta como "9 US" y como "42.5 EUR".
+ * Sin talla (talla única) no genera ninguna.
+ */
+export function sizeTokens(size: string | null | undefined): string[] {
+  if (!size?.trim()) return []
+  return size.split(' / ').map((s) => s.trim()).filter(Boolean)
+}
+
+export type SizeGroup = 'Letras' | 'EUR' | 'US' | 'Niños' | 'Otras'
+
+export const SIZE_GROUP_ORDER: SizeGroup[] = ['Letras', 'EUR', 'US', 'Niños', 'Otras']
+
+export function sizeGroup(token: string): SizeGroup {
+  if (LETTERS.includes(token)) return 'Letras'
+  if (/^\d+(\.\d)?\s*EUR$/.test(token)) return 'EUR'
+  if (/^\d+(\.\d)?\s*US$/.test(token)) return 'US'
+  if (/años$/.test(token) || /^\d+(\.\d)?Y$/.test(token)) return 'Niños'
+  return 'Otras'
+}
+
+/** Ordena tallas dentro de su grupo: letras de XXS a XXXL, números de menor a mayor. */
+export function compareSizes(a: string, b: string): number {
+  const ga = SIZE_GROUP_ORDER.indexOf(sizeGroup(a))
+  const gb = SIZE_GROUP_ORDER.indexOf(sizeGroup(b))
+  if (ga !== gb) return ga - gb
+  if (sizeGroup(a) === 'Letras') return LETTERS.indexOf(a) - LETTERS.indexOf(b)
+  const na = parseFloat(a)
+  const nb = parseFloat(b)
+  if (!Number.isNaN(na) && !Number.isNaN(nb) && na !== nb) return na - nb
+  return a.localeCompare(b, 'es')
+}
+
+/** ¿Tiene el producto stock en esa talla? */
+export function hasSizeInStock(variants: { size?: string | null; stock?: number | null }[] | null | undefined, token: string) {
+  return (variants ?? []).some((v) => (v.stock ?? 0) > 0 && sizeTokens(v.size).includes(token))
+}
