@@ -77,7 +77,10 @@ const clean = (s: string) => s.replace(/\s+/g, ' ').trim()
 
 /** Nombre del producto con la primera letra en mayúscula y sin espacios dobles. */
 export function productName(row: CatalogRow): string {
-  const name = clean(row.producto) || clean(`${row.subcategoria} ${row.marca}`) || `Producto ${row.id}`
+  let name = clean(row.producto) || clean(`${row.subcategoria} ${row.marca}`) || `Producto ${row.id}`
+  // "Perfume VICTORIA'S SECRET XO" → "Perfume Victoria's Secret XO"
+  const brand = row.marca.trim()
+  if (brand) name = name.split(brand).join(brandDisplayName(brand))
   return name.charAt(0).toUpperCase() + name.slice(1)
 }
 

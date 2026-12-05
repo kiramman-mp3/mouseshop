@@ -76,6 +76,11 @@ describe('mapCatalogRow', () => {
     expect(p.tech?.specs).toBe('Amazon Fire TV Stick 4K')
   })
 
+  it('escribe la marca del nombre en formato título', () => {
+    const p = mapCatalogRow(row({ marca: "VICTORIA'S SECRET", producto: "Perfume VICTORIA'S SECRET XO Victoria 50ml dama" }))!
+    expect(p.name).toBe("Perfume Victoria's Secret XO Victoria 50ml dama")
+  })
+
   it('omite afiches y anuncios', () => {
     expect(mapCatalogRow(row({ categoria: 'No es producto' }))).toBeNull()
   })
