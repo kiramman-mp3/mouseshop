@@ -25,8 +25,6 @@ export function Purchase({ product, price, variants, whatsapp, soldOut }: Props)
   const [selectedId, setSelectedId] = useState<string | null>(needsChoice ? null : (available[0]?.id ?? null))
   const [error, setError] = useState('')
   const [added, setAdded] = useState(false)
-  // Cambia en cada intento fallido para volver a disparar la sacudida aunque el error sea el mismo.
-  const [shakeKey, setShakeKey] = useState(0)
   const selected = variants.find((v) => v.id === selectedId) ?? null
 
   const message = `Hola Mouse Shop, me interesa: ${product.name}${selected ? ` (${label(selected)})` : ''}. ${product.url}`
@@ -34,7 +32,6 @@ export function Purchase({ product, price, variants, whatsapp, soldOut }: Props)
   const add = () => {
     if (!selected) {
       setError('Elige tu talla para agregarlo al carrito.')
-      setShakeKey((k) => k + 1)
       return
     }
     cart.add({
@@ -56,10 +53,9 @@ export function Purchase({ product, price, variants, whatsapp, soldOut }: Props)
   return (
     <div className="flex flex-col gap-5">
       {variants.length > 0 && (variants.length > 1 || variants[0].size) && (
-        <fieldset key={shakeKey} className={shakeKey ? 'animate-[shake_.4s_ease-in-out]' : ''}>
+        <fieldset>
           <legend className="mb-2 flex w-full items-baseline justify-between text-sm font-semibold">
-            {/* Con una sola talla, el botón ya la dice: no se repite en el título. */}
-            <span>Talla{needsChoice && selected && <span className="font-normal text-raton">: {label(selected)}</span>}</span>
+            <span>Talla{selected && <span className="font-normal text-raton">: {label(selected)}</span>}</span>
           </legend>
           <div className="flex flex-wrap gap-2">
             {variants.map((v) => (
@@ -98,7 +94,7 @@ export function Purchase({ product, price, variants, whatsapp, soldOut }: Props)
         <Button size="lg" onClick={add} className="w-full" aria-live="polite">
           {added ? (
             <>
-              <Check className="size-5 animate-[pop_.4s_var(--ease-salto)]" /> Agregado al carrito
+              <Check className="size-5" /> Agregado al carrito
             </>
           ) : (
             <>
@@ -112,7 +108,7 @@ export function Purchase({ product, price, variants, whatsapp, soldOut }: Props)
         href={whatsappLink(whatsapp, message)}
         target="_blank"
         rel="noopener noreferrer"
-        className={`inline-flex h-13 w-full items-center justify-center gap-2 rounded-full font-semibold transition hover:-translate-y-0.5 ${price == null || soldOut ? 'bg-whatsapp text-tinta' : 'border-2 border-tinta text-tinta hover:bg-tinta hover:text-hueso'}`}
+        className={`inline-flex h-13 w-full items-center justify-center gap-2 rounded-full font-semibold transition hover:-translate-y-0.5 ${price == null || soldOut ? 'bg-[#25D366] text-tinta' : 'border-2 border-tinta text-tinta hover:bg-tinta hover:text-hueso'}`}
       >
         <MessageCircle className="size-5" /> Preguntar por WhatsApp
       </a>

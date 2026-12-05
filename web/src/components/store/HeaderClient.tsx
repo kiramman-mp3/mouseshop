@@ -76,13 +76,13 @@ export function HeaderClient({ categories }: { categories: Cat[] }) {
 
         <div className="ml-auto flex items-center gap-1">
           <form onSubmit={onSearch} role="search" className="relative hidden md:block">
-            <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-hueso/70" />
+            <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-hueso/50" />
             <input
               name="q"
               type="search"
               placeholder="Busca zapatillas, iPhone, Nike…"
               aria-label="Buscar productos"
-              className="h-10 w-64 rounded-full bg-white/10 pl-9 pr-4 text-sm text-hueso placeholder:text-hueso/70 outline-none transition focus:w-80 focus:bg-white/15"
+              className="h-10 w-64 rounded-full bg-white/10 pl-9 pr-4 text-sm text-hueso placeholder:text-hueso/50 outline-none transition focus:w-80 focus:bg-white/15"
             />
           </form>
           <button
@@ -118,7 +118,7 @@ export function HeaderClient({ categories }: { categories: Cat[] }) {
             type="search"
             placeholder="Busca zapatillas, iPhone, Nike…"
             aria-label="Buscar productos"
-            className="h-11 w-full rounded-full bg-white/10 px-4 text-hueso placeholder:text-hueso/70 outline-none"
+            className="h-11 w-full rounded-full bg-white/10 px-4 text-hueso placeholder:text-hueso/50 outline-none"
           />
         </form>
       )}
@@ -152,7 +152,7 @@ export function HeaderClient({ categories }: { categories: Cat[] }) {
             ))}
           </nav>
           <div className="mt-8 border-t border-white/10 pt-6">
-            <p className="mb-3 text-sm text-hueso/70">Categorías</p>
+            <p className="mb-3 text-sm text-hueso/60">Categorías</p>
             <ul className="grid grid-cols-2 gap-2">
               {categories.map((c) => (
                 <li key={c.slug}>

@@ -8,7 +8,7 @@ import { Hero } from '@/components/home/Hero'
 import { ButtonLink, ProductCard } from '@/components/ui'
 import { MIAMI_STEPS } from '@/lib/miamiSteps'
 import { firstImage, mediaUrl } from '@/lib/store/media'
-import { isSoldOut, toCard } from '@/lib/store/products'
+import { toCard } from '@/lib/store/products'
 import { getBrandsWithCount, getCategoryTree, getProducts, getSettings } from '@/lib/store/queries'
 import { whatsappLink } from '@/lib/whatsapp'
 import type { Media } from '@/payload-types'
@@ -24,13 +24,12 @@ const TILE_SPANS = ['col-span-2 row-span-2', 'col-span-2', '', '', 'lg:col-span-
 
 
 export default async function HomePage() {
-  const [settings, tree, featured, tech, brands, priced] = await Promise.all([
+  const [settings, tree, featured, tech, brands] = await Promise.all([
     getSettings(),
     getCategoryTree(),
     getProducts({ featured: true, limit: 8 }),
     getProducts({ category: 'tecnologia', limit: 4 }),
     getBrandsWithCount(),
-    getProducts({ priced: true, limit: 6 }),
   ])
 
   const tiles = await Promise.all(
@@ -47,21 +46,11 @@ export default async function HomePage() {
   const floating = featured.docs
     .map((p) => ({ image: firstImage(p.images, 'card')?.src, href: `/producto/${p.slug}`, name: p.name }))
     .filter((p): p is { image: string; href: string; name: string } => Boolean(p.image))
-  const spotlightDoc = priced.docs.find((p) => !isSoldOut(p) && firstImage(p.images, 'card'))
-  const spotlight = spotlightDoc
-    ? {
-        href: `/producto/${spotlightDoc.slug}`,
-        name: spotlightDoc.name,
-        image: firstImage(spotlightDoc.images, 'card')!.src,
-        price: spotlightDoc.price ?? null,
-        salePrice: spotlightDoc.salePrice ?? null,
-      }
-    : null
   const mapsHref = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent('Av. Eloy Alfaro y Montalvo, Quero, Tungurahua, Ecuador')}`
 
   return (
     <>
-      <Hero products={floating} spotlight={spotlight} whatsappHref={whatsappHref} />
+      <Hero products={floating} whatsappHref={whatsappHref} />
 
       <section aria-labelledby="categorias" className="mx-auto max-w-7xl px-4 py-20 sm:px-6">
         <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
@@ -89,7 +78,7 @@ export default async function HomePage() {
                 <span className="absolute inset-x-0 bottom-0 h-2/3 bg-linear-to-t from-tinta/90 to-transparent" />
                 <span className="relative mt-auto flex w-full items-end justify-between gap-2 p-4 sm:p-5">
                   <span className={`font-display leading-none ${i === 0 ? 'text-4xl sm:text-6xl' : 'text-2xl sm:text-3xl'}`}>{t.name}</span>
-                  <span className="shrink-0 cifras rounded-full bg-hueso/15 px-2.5 py-1 text-xs font-semibold backdrop-blur">{t.count}</span>
+                  <span className="shrink-0 rounded-full bg-hueso/15 px-2.5 py-1 text-xs font-semibold backdrop-blur">{t.count}</span>
                 </span>
               </Link>
             </li>
@@ -155,24 +144,24 @@ export default async function HomePage() {
             Si lo venden en una tienda de Estados Unidos, lo podemos traer. Te decimos el precio final antes de comprar.
           </p>
         </div>
-        {/* Los pasos se agrupan con espacio, sin cajas: el número y el título bastan para separarlos. */}
-        <ol className="grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
+        <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {MIAMI_STEPS.map((s, i) => (
-            <li key={s.title} className="flex flex-col gap-2">
-              <span className="cifras font-display text-4xl leading-none text-acento">{i + 1}</span>
-              <h3 className="mt-2 text-xl">{s.title}</h3>
+            <li key={s.title} className="flex flex-col gap-3 rounded-tarjeta border-2 border-tinta bg-blanco p-6">
+              <span className="font-display text-5xl leading-none text-queso [-webkit-text-stroke:2px_var(--color-tinta)]">{i + 1}</span>
+              <h3 className="text-xl">{s.title}</h3>
               <p className="text-raton">{s.text}</p>
             </li>
           ))}
         </ol>
-        <div className="mt-12 flex flex-wrap gap-3">
+        <div className="mt-8 flex flex-wrap gap-3">
           <ButtonLink href="/miami" size="lg">Cotizar mi pedido</ButtonLink>
           <ButtonLink href="/miami/seguimiento" size="lg" variant="secundario">Seguir un pedido</ButtonLink>
         </div>
       </section>
 
-      <section aria-labelledby="visitanos" className="bg-hueso-oscuro">
-        <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6">
+      <section aria-labelledby="visitanos" className="border-t-2 border-tinta bg-hueso-oscuro">
+        <div className="mx-auto grid max-w-7xl gap-10 px-4 py-20 sm:px-6 lg:grid-cols-[auto_1fr] lg:items-center lg:gap-16">
+          <Image src="/brand/mouseshop-sello.svg" alt="" width={240} height={240} className="hidden lg:block" />
           <div className="flex flex-col gap-6">
             <h2 id="visitanos" className="text-4xl sm:text-5xl">Ven a probártelo</h2>
             <dl className="grid gap-5 sm:grid-cols-2">

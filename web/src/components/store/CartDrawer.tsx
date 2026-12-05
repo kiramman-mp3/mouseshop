@@ -34,7 +34,7 @@ export function CartDrawer() {
         role="dialog"
         aria-modal="true"
         aria-label="Tu carrito"
-        className={`cifras absolute inset-y-0 right-0 flex w-full max-w-md flex-col bg-hueso shadow-2xl transition-transform duration-300 ease-salto ${open ? 'translate-x-0' : 'translate-x-full'}`}
+        className={`absolute inset-y-0 right-0 flex w-full max-w-md flex-col bg-hueso shadow-2xl transition-transform duration-300 ease-salto ${open ? 'translate-x-0' : 'translate-x-full'}`}
       >
         <div className="flex items-center justify-between border-b border-hueso-oscuro px-5 py-4">
           <h2 className="text-2xl">Tu carrito {count > 0 && <span className="font-sans text-base font-semibold text-raton">({count})</span>}</h2>
@@ -73,7 +73,7 @@ export function CartDrawer() {
                           <button type="button" tabIndex={open ? 0 : -1} aria-label={`Quitar uno de ${i.name}`} onClick={() => cart.setQuantity(key, i.quantity - 1)} className="grid size-8 place-items-center rounded-full hover:bg-hueso">
                             <Minus className="size-3.5" />
                           </button>
-                          <span key={i.quantity} className="w-7 animate-[pop_.3s_var(--ease-salto)] text-center text-sm font-semibold" aria-live="polite">{i.quantity}</span>
+                          <span className="w-7 text-center text-sm font-semibold" aria-live="polite">{i.quantity}</span>
                           <button type="button" tabIndex={open ? 0 : -1} aria-label={`Agregar uno de ${i.name}`} onClick={() => cart.setQuantity(key, i.quantity + 1)} disabled={i.quantity >= i.maxStock} className="grid size-8 place-items-center rounded-full hover:bg-hueso disabled:opacity-30">
                             <Plus className="size-3.5" />
                           </button>
