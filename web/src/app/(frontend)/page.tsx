@@ -8,7 +8,7 @@ import { Hero } from '@/components/home/Hero'
 import { ButtonLink, ProductCard } from '@/components/ui'
 import { MIAMI_STEPS } from '@/lib/miamiSteps'
 import { firstImage, mediaUrl } from '@/lib/store/media'
-import { toCard } from '@/lib/store/products'
+import { isSoldOut, toCard } from '@/lib/store/products'
 import { getBrandsWithCount, getCategoryTree, getProducts, getSettings } from '@/lib/store/queries'
 import { whatsappLink } from '@/lib/whatsapp'
 import type { Media } from '@/payload-types'
@@ -24,12 +24,13 @@ const TILE_SPANS = ['col-span-2 row-span-2', 'col-span-2', '', '', 'lg:col-span-
 
 
 export default async function HomePage() {
-  const [settings, tree, featured, tech, brands] = await Promise.all([
+  const [settings, tree, featured, tech, brands, priced] = await Promise.all([
     getSettings(),
     getCategoryTree(),
     getProducts({ featured: true, limit: 8 }),
     getProducts({ category: 'tecnologia', limit: 4 }),
     getBrandsWithCount(),
+    getProducts({ priced: true, limit: 6 }),
   ])
 
   const tiles = await Promise.all(
@@ -46,11 +47,21 @@ export default async function HomePage() {
   const floating = featured.docs
     .map((p) => ({ image: firstImage(p.images, 'card')?.src, href: `/producto/${p.slug}`, name: p.name }))
     .filter((p): p is { image: string; href: string; name: string } => Boolean(p.image))
+  const spotlightDoc = priced.docs.find((p) => !isSoldOut(p) && firstImage(p.images, 'card'))
+  const spotlight = spotlightDoc
+    ? {
+        href: `/producto/${spotlightDoc.slug}`,
+        name: spotlightDoc.name,
+        image: firstImage(spotlightDoc.images, 'card')!.src,
+        price: spotlightDoc.price ?? null,
+        salePrice: spotlightDoc.salePrice ?? null,
+      }
+    : null
   const mapsHref = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent('Av. Eloy Alfaro y Montalvo, Quero, Tungurahua, Ecuador')}`
 
   return (
     <>
-      <Hero products={floating} whatsappHref={whatsappHref} />
+      <Hero products={floating} spotlight={spotlight} whatsappHref={whatsappHref} />
 
       <section aria-labelledby="categorias" className="mx-auto max-w-7xl px-4 py-20 sm:px-6">
         <div className="mb-8 flex flex-wrap items-end justify-between gap-4">

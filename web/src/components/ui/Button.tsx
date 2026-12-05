@@ -2,7 +2,7 @@ import Link from 'next/link'
 import React from 'react'
 
 type Variant = 'primario' | 'secundario' | 'whatsapp' | 'fantasma'
-type Size = 'md' | 'lg'
+type Size = 'md' | 'lg' | 'xl'
 
 const base =
   'inline-flex items-center justify-center gap-2 rounded-full font-semibold transition duration-200 ease-salto active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50'
@@ -17,6 +17,8 @@ const variants: Record<Variant, string> = {
 const sizes: Record<Size, string> = {
   md: 'h-11 px-5 text-sm',
   lg: 'h-13 px-7 text-base',
+  // Solo para la acción principal de una pantalla.
+  xl: 'h-15 px-9 text-lg',
 }
 
 type Common = { variant?: Variant; size?: Size; className?: string; children: React.ReactNode }
