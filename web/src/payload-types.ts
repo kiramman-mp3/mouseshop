@@ -968,6 +968,10 @@ export interface Setting {
   whatsapp?: string | null;
   address?: string | null;
   hours?: string | null;
+  /**
+   * El inicio del panel avisa cuando a un producto le quedan estas unidades o menos, sumando todas sus tallas.
+   */
+  lowStockThreshold?: number | null;
   social?: {
     facebook?: string | null;
     tiktok?: string | null;
@@ -1052,6 +1056,7 @@ export interface SettingsSelect<T extends boolean = true> {
   whatsapp?: T;
   address?: T;
   hours?: T;
+  lowStockThreshold?: T;
   social?:
     | T
     | {

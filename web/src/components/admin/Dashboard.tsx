@@ -3,6 +3,7 @@ import type { ServerProps } from 'payload'
 
 import { ecuadorDay } from '@/lib/checkout'
 import { formatUSD } from '@/lib/format'
+import { lowStock } from '@/lib/stockAlerts'
 import type { Customer } from '@/payload-types'
 
 const PAYMENT: Record<string, string> = {
@@ -22,7 +23,7 @@ export async function Dashboard({ payload, user }: ServerProps) {
   const startOfDay = `${today}T05:00:00.000Z` // 00:00 en Ecuador (UTC−5)
   const startOfMonth = `${today.slice(0, 8)}01T05:00:00.000Z`
 
-  const [toAttend, todays, month, miami, products] = await Promise.all([
+  const [toAttend, todays, month, miami, products, settings] = await Promise.all([
     payload.find({
       collection: 'orders',
       where: { status: { in: ['pendiente', 'por-confirmar'] } },
@@ -53,14 +54,17 @@ export async function Dashboard({ payload, user }: ServerProps) {
       where: { status: { equals: 'publicado' } },
       pagination: false,
       depth: 0,
-      select: { price: true, variants: true },
+      select: { name: true, price: true, variants: true },
       overrideAccess: true,
     }),
+    payload.findGlobal({ slug: 'settings', depth: 0, overrideAccess: true }),
   ])
 
   const sum = (docs: { total?: number | null }[]) => docs.reduce((s, d) => s + (d.total ?? 0), 0)
   const noPrice = products.docs.filter((p) => p.price == null).length
-  const soldOut = products.docs.filter((p) => (p.variants ?? []).every((v) => (v.stock ?? 0) <= 0)).length
+  const threshold = settings.lowStockThreshold ?? 1
+  const alerts = lowStock(products.docs, threshold)
+  const soldOut = alerts.filter((a) => a.soldOut).length
   const withProof = toAttend.docs.filter((o) => o.status === 'por-confirmar').length
   const firstName = (user as { name?: string } | undefined)?.name?.split(' ')[0]
 
@@ -114,6 +118,30 @@ export async function Dashboard({ payload, user }: ServerProps) {
           </li>
         ))}
       </ul>
+
+      <div className="ms-dash__panel">
+        <div className="ms-dash__panel-head">
+          <h3>Stock bajo</h3>
+          <span className="ms-dash__muted">
+            {alerts.length} producto(s) con {threshold} unidad(es) o menos · <Link href="/admin/globals/settings">cambiar el límite</Link>
+          </span>
+        </div>
+        {alerts.length === 0 ? (
+          <p className="ms-dash__empty">Todo bien: ningún producto publicado está por agotarse.</p>
+        ) : (
+          <ul className="ms-stock">
+            {alerts.slice(0, 8).map((a) => (
+              <li key={a.id}>
+                <Link href={`/admin/collections/products/${a.id}`}>{a.name}</Link>
+                <span className={`ms-pill${a.soldOut ? ' ms-pill--danger' : ' ms-pill--warn'}`}>
+                  {a.soldOut ? 'Sin stock: márcalo agotado o repón' : `Queda ${a.total}: ${a.sizesLeft.join(', ')}`}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+        {alerts.length > 8 && <p className="ms-dash__muted">Y {alerts.length - 8} más. Ordena la lista de productos para revisarlos.</p>}
+      </div>
 
       <div className="ms-dash__panel">
         <h3>Pedidos para atender</h3>
