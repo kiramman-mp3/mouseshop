@@ -4,7 +4,7 @@ const WHATSAPP = 'https://wa.me/593996440430?text=' + encodeURIComponent('Hola M
 
 export default function HomePage() {
   return (
-    <main className="grid min-h-dvh place-items-center bg-tinta px-6 py-16 text-hueso">
+    <div className="grid min-h-[80dvh] place-items-center bg-tinta px-6 py-16 text-hueso">
       <div className="flex max-w-xl flex-col items-center gap-8 text-center">
         <Logo variante="negativo" size={220} priority />
         <h1 className="text-4xl sm:text-5xl">
@@ -19,6 +19,6 @@ export default function HomePage() {
         </ButtonLink>
         <p className="text-sm text-hueso/60">Av. Eloy Alfaro y Montalvo, a 50 m de la gasolinera Más Gas · Quero, Tungurahua</p>
       </div>
-    </main>
+    </div>
   )
 }

@@ -28,7 +28,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 
 export default function EstilosPage() {
   return (
-    <main className="mx-auto max-w-6xl px-6 py-12">
+    <div className="mx-auto max-w-6xl px-6 py-12">
       <header className="flex flex-wrap items-center gap-6 pb-8">
         <Logo size={96} />
         <div>
@@ -98,6 +98,6 @@ export default function EstilosPage() {
           <ProductCard href="#" name="Chompa con capucha" brand="Michael Kors" image={placeholder} price={70} soldOut />
         </div>
       </Section>
-    </main>
+    </div>
   )
 }
