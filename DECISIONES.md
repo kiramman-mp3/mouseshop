@@ -30,3 +30,13 @@ Registro de las decisiones tomadas durante el desarrollo, con su motivo. Las má
 ## 3. Decisiones de esta etapa (Fases 3 a 7)
 
 Se agregan a medida que se toman.
+
+### Datos de demostración
+
+| Decisión | Motivo |
+|---|---|
+| `npm run seed:demo` publica los 472 productos con una variante por talla y stock 1. Sin talla reconocible, queda una sola variante "Talla única". | Que la tienda local se vea llena y se pueda probar el selector de talla y el carrito con fotos reales. El dueño corrige stock y precio en el panel. |
+| Las tallas se leen del texto publicado con `parseSizes` (EUR, US, juvenil "Y", letras, "años", jeans W/L). | Cubre los formatos reales del grupo; probado con 21 casos sacados del catálogo. |
+| Los 12 ingresos más recientes quedan como destacados. | El inicio necesita una selección; la más reciente es la más probable de seguir en stock. |
+| Configuración de ejemplo: tarifas Servientrega por región (Tungurahua $3, Sierra $5, Costa $6, Amazonía $7, Galápagos $15), envío gratis desde $150, flete Miami $5,50/lb, impuesto EE. UU. 7 %, margen 15 % (mínimo $10), anticipo 50 %. Datos de DeUna!, banco, horario y courier marcados "POR CONFIRMAR". | Valores razonables para probar los cálculos; todos se cambian en Configuración sin tocar código. |
+| Impuestos de importación de Miami en 0 % por defecto. | Depende de la categoría de courier vigente; se muestra como estimación y el dueño lo ajusta. |
