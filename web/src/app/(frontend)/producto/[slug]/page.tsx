@@ -1,5 +1,5 @@
 import { RichText } from '@payloadcms/richtext-lexical/react'
-import { Package, RefreshCcw, Store, Truck } from 'lucide-react'
+import { Package, BadgeCheck, Store, Truck } from 'lucide-react'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
@@ -156,22 +156,23 @@ export default async function ProductPage({ params }: Props) {
             </section>
           )}
 
-          <ul className="grid gap-3 sm:grid-cols-2">
-            <li className="flex gap-3 rounded-tarjeta bg-blanco p-4">
-              <Truck className="mt-0.5 size-5 shrink-0" />
-              <span className="text-sm"><b className="block">Envío a todo el Ecuador</b>Por Servientrega, en 1 a 4 días hábiles.</span>
+          {/* Beneficios agrupados con espacio y una línea arriba, sin una caja por cada uno. */}
+          <ul className="grid gap-x-6 gap-y-5 border-t border-hueso-oscuro pt-6 sm:grid-cols-2">
+            <li className="flex gap-3">
+              <Truck className="mt-0.5 size-5 shrink-0 text-acento" />
+              <span className="text-sm text-raton"><b className="block text-tinta">Envío a todo el Ecuador</b>Por Servientrega, en 1 a 4 días hábiles.</span>
             </li>
-            <li className="flex gap-3 rounded-tarjeta bg-blanco p-4">
-              <Store className="mt-0.5 size-5 shrink-0" />
-              <span className="text-sm"><b className="block">Retiro gratis en Quero</b>Pruébatelo antes de llevarlo.</span>
+            <li className="flex gap-3">
+              <Store className="mt-0.5 size-5 shrink-0 text-acento" />
+              <span className="text-sm text-raton"><b className="block text-tinta">Retiro gratis en Quero</b>Pruébatelo antes de llevarlo.</span>
             </li>
-            <li className="flex gap-3 rounded-tarjeta bg-blanco p-4">
-              <Package className="mt-0.5 size-5 shrink-0" />
-              <span className="text-sm"><b className="block">Paga como prefieras</b>Contra entrega, DeUna!, transferencia o en el local.</span>
+            <li className="flex gap-3">
+              <Package className="mt-0.5 size-5 shrink-0 text-acento" />
+              <span className="text-sm text-raton"><b className="block text-tinta">Paga como prefieras</b>Contra entrega, DeUna!, transferencia o en el local.</span>
             </li>
-            <li className="flex gap-3 rounded-tarjeta bg-blanco p-4">
-              <RefreshCcw className="mt-0.5 size-5 shrink-0" />
-              <span className="text-sm"><b className="block">Producto original</b>Traído de tiendas de EE. UU.</span>
+            <li className="flex gap-3">
+              <BadgeCheck className="mt-0.5 size-5 shrink-0 text-acento" />
+              <span className="text-sm text-raton"><b className="block text-tinta">Producto original</b>Traído de tiendas de EE. UU.</span>
             </li>
           </ul>
         </div>

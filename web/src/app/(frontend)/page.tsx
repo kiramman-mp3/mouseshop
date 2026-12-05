@@ -155,24 +155,24 @@ export default async function HomePage() {
             Si lo venden en una tienda de Estados Unidos, lo podemos traer. Te decimos el precio final antes de comprar.
           </p>
         </div>
-        <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {/* Los pasos se agrupan con espacio, sin cajas: el número y el título bastan para separarlos. */}
+        <ol className="grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
           {MIAMI_STEPS.map((s, i) => (
-            <li key={s.title} className="flex flex-col gap-3 rounded-tarjeta border-2 border-tinta bg-blanco p-6">
-              <span className="font-display text-5xl leading-none text-queso [-webkit-text-stroke:2px_var(--color-tinta)]">{i + 1}</span>
-              <h3 className="text-xl">{s.title}</h3>
+            <li key={s.title} className="flex flex-col gap-2">
+              <span className="cifras font-display text-4xl leading-none text-acento">{i + 1}</span>
+              <h3 className="mt-2 text-xl">{s.title}</h3>
               <p className="text-raton">{s.text}</p>
             </li>
           ))}
         </ol>
-        <div className="mt-8 flex flex-wrap gap-3">
+        <div className="mt-12 flex flex-wrap gap-3">
           <ButtonLink href="/miami" size="lg">Cotizar mi pedido</ButtonLink>
           <ButtonLink href="/miami/seguimiento" size="lg" variant="secundario">Seguir un pedido</ButtonLink>
         </div>
       </section>
 
-      <section aria-labelledby="visitanos" className="border-t-2 border-tinta bg-hueso-oscuro">
-        <div className="mx-auto grid max-w-7xl gap-10 px-4 py-20 sm:px-6 lg:grid-cols-[auto_1fr] lg:items-center lg:gap-16">
-          <Image src="/brand/mouseshop-sello.svg" alt="" width={240} height={240} className="hidden lg:block" />
+      <section aria-labelledby="visitanos" className="bg-hueso-oscuro">
+        <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6">
           <div className="flex flex-col gap-6">
             <h2 id="visitanos" className="text-4xl sm:text-5xl">Ven a probártelo</h2>
             <dl className="grid gap-5 sm:grid-cols-2">
