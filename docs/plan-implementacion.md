@@ -14,7 +14,7 @@ Tienda física de ropa, calzado, accesorios y tecnología en Quero (Tungurahua),
 | Análisis del export de WhatsApp (475 fotos) | Hecho | `catalogo/` |
 | Catálogo separado por categorías | Hecho, falta que el dueño confirme stock y precios | `catalogo/catalogo.csv` |
 | Repositorio Git (`main` / `develop`) | Hecho | — |
-| Web, panel y pagos | Por hacer | Fases 1 a 7 de este plan |
+| Web, panel, pagos y pedidos desde Miami | Por hacer | Fases 1 a 8 de este plan |
 
 ### Lo que salió del catálogo
 
@@ -23,6 +23,7 @@ Tienda física de ropa, calzado, accesorios y tecnología en Quero (Tungurahua),
 - Las publicaciones van de julio a diciembre de 2026, así que buena parte ya se vendió.
 - Algunas fotos muestran varios productos (por ejemplo, 6 gorras o 3 colores de chompa): al importarlas se separan en productos o variantes.
 - La tecnología se vende nueva, sellada, open box o usada, con datos propios: capacidad, % de batería, ciclos de carga, chip físico o virtual y estado físico.
+- La tienda ya ofrece **pedidos por encargo desde Miami** (afiche "Ordena ya — estamos comprando en Miami"), hoy gestionados a mano por WhatsApp.
 
 ---
 
@@ -34,6 +35,7 @@ Tienda física de ropa, calzado, accesorios y tecnología en Quero (Tungurahua),
 | Pagos, versión 1 | Contra entrega, DeUna! y transferencia (con subida de comprobante). Efectivo en el local. |
 | Pagos, fase posterior | Pasarela de tarjeta (PayPhone o Kushki). Requiere RUC y cuenta del dueño en la pasarela. |
 | Envíos | Servientrega a todo el país, con tarifa por zona. Retiro gratis en el local de Quero. |
+| Pedidos desde Miami | Sección propia en la web con formulario de solicitud, cotización desde el panel, pago de anticipo y seguimiento por código. Entra en la versión 1. |
 | Animaciones | Three.js (con React Three Fiber) y GSAP ScrollTrigger, con versión liviana en celulares. |
 | Flujo de trabajo | Git con `main`, `develop` y ramas `feature/*`, `fix/*`, `refactor/*`, `chore/*`, `docs/*`. Commits pequeños con Conventional Commits. |
 
@@ -60,6 +62,10 @@ graph TD
   P --> IMG[Cloudinary / R2]
   W --> WA[WhatsApp con mensaje prellenado]
   P --> MAIL[Correo de avisos]
+  C --> M[Formulario Pedidos desde Miami]
+  M --> P
+  A --> Q[Cotización en el panel]
+  Q --> MAIL
 ```
 
 ### Modelo de datos (colecciones de Payload)
@@ -73,7 +79,8 @@ graph TD
 | Pedidos | cliente, productos y variantes, total, método de pago, comprobante, estado, envío (zona, guía de Servientrega) |
 | Clientes | nombre, cédula o RUC (para facturar), teléfono, correo, dirección, provincia y ciudad |
 | Cupones | código, % o monto, vigencia, categorías excluidas (por ejemplo, tecnología) |
-| Configuración | tarifas de Servientrega por zona, datos de DeUna y cuentas bancarias, horario, redes, textos legales |
+| Solicitudes Miami | código de seguimiento, cliente, enlace o foto del producto, tienda de origen, talla, color, cantidad, notas, cotización (desglose), anticipo, comprobantes, estado, historial de estados |
+| Configuración | tarifas de Servientrega por zona, datos de DeUna y cuentas bancarias, horario, redes, textos legales, parámetros de cotización Miami (tarifa del courier por libra, margen, % de impuestos estimado, % de anticipo, tiempo estimado de entrega) |
 | Usuarios del panel | roles: dueño (todo) y vendedor (pedidos y stock) |
 
 ---
@@ -130,12 +137,57 @@ Ramas: `feature/orders`, `feature/payment-v1`, `feature/admin-dashboard`, `featu
 4. Panel para el dueño: ventas del día y del mes, productos más vistos, alertas de stock bajo, cupones (como el 20% de Black Friday sin tecnología).
 5. Avisos por correo al cliente y al dueño, y enlace a WhatsApp con el resumen del pedido.
 
-### Fase 6 — Pasarela de tarjeta (1–2 semanas, cuando el dueño tenga la cuenta)
+### Fase 6 — Pedidos desde Miami (1–1,5 semanas)
 
-Rama: `feature/card-payments`.
+Ramas: `feature/miami-orders-page`, `feature/miami-orders-admin`, `feature/miami-orders-tracking`.
 
-1. Integrar PayPhone o Kushki con confirmación automática del pago.
-2. Evaluar la facturación electrónica del SRI si el volumen lo pide.
+Hoy el dueño recibe estos pedidos por WhatsApp y los cotiza a mano. La sección los ordena en un flujo con estados, para que nada se pierda y el cliente sepa en qué va su pedido.
+
+#### Página pública "Pedidos desde Miami"
+
+1. Explicación en tres pasos: "Nos mandas el producto → te cotizamos → lo traemos".
+2. Formulario de solicitud:
+   - Enlace del producto (Amazon, Nike, Adidas, tiendas de EE. UU.) o foto y descripción si no hay enlace.
+   - Talla, color, cantidad y notas.
+   - Nombre, teléfono de WhatsApp, correo y ciudad.
+   - Casilla de aceptación de las condiciones del servicio.
+3. Al enviar, el cliente recibe un **código de seguimiento** y un enlace a WhatsApp con el resumen.
+4. Preguntas frecuentes: tiempos de entrega, qué productos no se pueden traer, cómo se calcula el precio, política de anticipo.
+5. Página de seguimiento: con el código y el teléfono, el cliente ve el estado de su pedido.
+
+#### Flujo y estados
+
+| Estado | Quién lo mueve | Qué pasa |
+|---|---|---|
+| Solicitado | Cliente | Llega la solicitud al panel y un aviso al dueño |
+| Cotizado | Dueño | Arma la cotización y el cliente la recibe por correo o WhatsApp |
+| Aceptado | Cliente | Acepta desde el enlace de la cotización |
+| Anticipo pagado | Dueño | Confirma el comprobante (DeUna! o transferencia) |
+| Comprado en EE. UU. | Dueño | Registra la compra y adjunta el comprobante de la tienda |
+| En tránsito | Dueño | Registra la guía del courier |
+| En Ecuador | Dueño | El paquete llegó al país |
+| Listo para entrega | Dueño | Se cobra el saldo y se envía por Servientrega o se retira en el local |
+| Entregado | Dueño | Cierra el pedido |
+| Rechazado o cancelado | Cualquiera | Con motivo registrado |
+
+#### Cotización desde el panel
+
+1. Calculadora con desglose: precio en la tienda de EE. UU. + impuesto de venta de EE. UU. + envío a Miami + flete del courier por peso + impuestos estimados de importación + margen de la tienda = total.
+2. Los valores por defecto (tarifa por libra, margen, % de impuestos, % de anticipo) se editan en Configuración, sin tocar código.
+3. La cotización tiene vigencia (por ejemplo, 48 horas), porque los precios de las tiendas cambian.
+4. Botón para enviar la cotización por correo y por WhatsApp con un enlace para aceptarla.
+
+#### Reglas que hay que definir con el dueño antes de construir
+
+- **Límites y costos del courier:** con qué courier trabaja, tarifa por libra y tiempos. Los límites de peso y valor por paquete y los impuestos dependen de la categoría de importación vigente en Ecuador; hay que confirmarlos con el courier, porque cambian.
+- **Productos restringidos:** celulares y otros equipos pueden necesitar homologación o registro para funcionar en Ecuador. Confirmar antes de aceptar pedidos de tecnología.
+- **Anticipo:** qué porcentaje (por ejemplo, 50%) y si se devuelve cuando el pedido ya se compró.
+- **Devoluciones y garantía:** qué pasa si el producto llega con fallas o en otra talla.
+
+#### Pruebas de esta fase
+
+- Cálculo de la cotización con distintos parámetros (pruebas unitarias).
+- Flujo completo de punta a punta: solicitud → cotización → aceptación → cambio de estados → seguimiento (Playwright).
 
 ### Fase 7 — Lanzamiento (1 semana)
 
@@ -144,7 +196,14 @@ Ramas: `feature/seo`, `chore/deploy`.
 1. SEO local ("ropa original Quero", "Ambato", "Tungurahua"), metadatos y Open Graph para que los enlaces se vean bien al compartir.
 2. Google Business Profile, catálogo de Meta (Facebook e Instagram) y píxel de TikTok.
 3. Dominio propio, despliegue en Vercel desde `main` y analítica.
-4. Capacitación corta al dueño para usar el panel.
+4. Capacitación corta al dueño para usar el panel, incluida la cotización de pedidos desde Miami.
+
+### Fase 8 — Pasarela de tarjeta (1–2 semanas, cuando el dueño tenga la cuenta)
+
+Rama: `feature/card-payments`.
+
+1. Integrar PayPhone o Kushki con confirmación automática del pago, en la tienda y en los anticipos de pedidos desde Miami.
+2. Evaluar la facturación electrónica del SRI si el volumen lo pide.
 
 ---
 
@@ -156,8 +215,9 @@ Ramas: `feature/seo`, `chore/deploy`.
 | 2 | Fase 2: importar catálogo (y revisión del dueño en paralelo) |
 | 3–4 | Fase 3: tienda pública, con la fase 4 en paralelo |
 | 5–6 | Fase 5: pedidos, pagos y panel |
-| 7 | Fase 7: lanzamiento de la versión 1 |
-| Después | Fase 6: pasarela de tarjeta |
+| 7–8 | Fase 6: pedidos desde Miami |
+| 8 | Fase 7: lanzamiento de la versión 1 |
+| Después | Fase 8: pasarela de tarjeta |
 
 ---
 
@@ -183,3 +243,4 @@ Son valores de referencia que hay que confirmar al contratar.
 - RUC y si va a emitir factura electrónica.
 - Garantía de los productos de tecnología usados y política de cambios y devoluciones.
 - Horario de atención y dominio que prefiere.
+- Pedidos desde Miami: courier que usa, tarifa por libra, tiempos de entrega, margen, % de anticipo, productos que no acepta y política de devoluciones.
