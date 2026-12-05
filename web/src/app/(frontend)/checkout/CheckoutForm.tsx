@@ -43,11 +43,14 @@ export function CheckoutForm({
   freeShippingFrom,
   storeAddress,
   cardEnabled = false,
+  deunaApiEnabled = false,
 }: {
   provinces: string[]
   freeShippingFrom: number | null
   storeAddress: string
   cardEnabled?: boolean
+  /** Con la API de DeUna! el cobro se abre en la app y se confirma solo, sin comprobante. */
+  deunaApiEnabled?: boolean
 }) {
   const router = useRouter()
   const { items } = useCart()
@@ -209,7 +212,7 @@ export function CheckoutForm({
                 <p.icon className="mt-0.5 size-5 shrink-0" />
                 <span>
                   <b className="block">{p.label}</b>
-                  <span className="text-sm text-raton">{p.hint}</span>
+                  <span className="text-sm text-raton">{p.value === 'deuna' && deunaApiEnabled ? 'Pagas en la app DeUna! y se confirma solo.' : p.hint}</span>
                 </span>
               </button>
             ))}
