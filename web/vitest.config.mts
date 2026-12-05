@@ -8,5 +8,7 @@ export default defineConfig({
     environment: 'jsdom',
     setupFiles: ['./vitest.setup.ts'],
     include: ['tests/int/**/*.int.spec.ts'],
+    // Las pruebas comparten la base de Postgres: en paralelo chocan al sincronizar el esquema.
+    fileParallelism: false,
   },
 })
