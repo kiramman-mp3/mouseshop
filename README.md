@@ -5,7 +5,7 @@
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.7-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org)
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17-4169E1?style=flat-square&logo=postgresql&logoColor=white)](https://www.postgresql.org)
 [![Node.js](https://img.shields.io/badge/Node.js-22.23%2B-5FA04E?style=flat-square&logo=nodedotjs&logoColor=white)](https://nodejs.org)
-[![Vercel](https://img.shields.io/badge/Despliegue-Vercel_(pendiente)-000000?style=flat-square&logo=vercel)](https://vercel.com)
+[![Vercel](https://img.shields.io/badge/Despliegue-Vercel_(listo,_sin_publicar)-000000?style=flat-square&logo=vercel)](https://vercel.com)
 
 **Mouse Shop** es la tienda en línea y el panel de administración de una tienda de ropa, calzado, accesorios y tecnología de Quero (Tungurahua, Ecuador). Los clientes ven el catálogo, compran sin crear cuenta con envío a todo el país y piden productos por encargo desde Miami. El dueño administra productos, stock, pedidos y cotizaciones desde un panel en español.
 
@@ -34,7 +34,7 @@ La tienda vende por un grupo de WhatsApp. Los productos se pierden entre mensaje
 3. El dueño revisa el catálogo en el panel: pone precio y stock a muchos productos a la vez en la revisión rápida, separa las fotos con varios productos y publica.
 4. El cliente navega la tienda: inicio con una escena 3D, catálogo con filtros y búsqueda, y ficha de cada producto con selector de talla.
 5. Compra sin cuenta: el servidor recalcula precio, cupón y envío, reserva el stock y crea el pedido con un número propio (`MS-261204-7KQ3`).
-6. En la página de su pedido, el cliente ve el estado y cómo pagar (QR de DeUna! o cuentas) y sube la foto del comprobante.
+6. En la página de su pedido, el cliente ve el estado y cómo pagar: con tarjeta en la página de PayPhone (se confirma sola) o con el QR de DeUna! o una transferencia, subiendo la foto del comprobante.
 7. Las solicitudes desde Miami se hacen desde la web, reciben un código `MIA-XXXXXX` y se siguen con ese código y el celular.
 8. El dueño ve en el inicio del panel lo que tiene que atender: pedidos, comprobantes, solicitudes de Miami y productos sin precio.
 9. Cada vez que cambia el estado de un pedido, el cliente recibe un correo (si dejó su correo) y el dueño puede avisarle por WhatsApp con el mensaje ya escrito.
@@ -74,6 +74,8 @@ Para el dueño y los vendedores de la tienda, que administran todo desde el pane
 - **Seguimiento sin cuenta**: el pedido se abre con un enlace secreto; los pedidos de Miami, con código y celular.
 - **Inicio del panel**: ventas del día y del mes, pedidos por atender, comprobantes por revisar, solicitudes de Miami, productos sin precio, stock bajo (con el límite en Configuración) y los productos más vistos.
 - **Revisión rápida del catálogo**: en `/admin/revision`, una fila por producto con foto, precio, oferta, stock por talla y estado; se guarda con Enter. Filtra sin precio, con tallas agotadas o borradores, y muestra primero los más vistos.
+- **Pago con tarjeta (PayPhone)**: el cliente paga en la página segura de PayPhone y la web confirma el pago al volver; el pedido pasa solo a "Pagado" si el monto coincide. La opción aparece cuando se configura el token de la tienda.
+- **Lista para producción**: fotos en un bucket compatible con S3 (Cloudflare R2), migraciones probadas en una base vacía, scripts para copiar la base y las fotos, fotos achicadas en el navegador antes de subirse y cabeceras de seguridad.
 - **Avisos de pedidos**: correo al cliente cuando pide y en cada cambio de estado (con la guía de Servientrega al enviar), correo a la tienda por cada pedido o solicitud de Miami, y un botón "Avisar por WhatsApp" en el panel con el mismo texto.
 - **Visitas por producto**: se cuentan una vez por sesión del navegador, sin contar recargas ni buscadores.
 - **Marca propia**: colores, tipografías y logos de `brand/` convertidos en tokens de Tailwind y componentes (botón, precio, etiquetas, tallas, tarjeta de producto).
@@ -88,7 +90,8 @@ Para el dueño y los vendedores de la tienda, que administran todo desde el pane
 - **Base de datos**: PostgreSQL 17 (en Docker para desarrollo) con migraciones de Payload.
 - **Pruebas**: Vitest 4 con Testing Library (lógica, componentes y pruebas contra la base) y Playwright 1.63 (flujos en el navegador).
 - **Herramientas del catálogo**: Python 3 (solo biblioteca estándar).
-- **Despliegue**: Vercel, pendiente (ver la sección Despliegue).
+- **Pagos**: PayPhone (botón de pago por redirección) para tarjetas.
+- **Despliegue**: preparado para Vercel, Neon y Cloudflare R2 con `@payloadcms/storage-s3`; sin publicar (ver la sección Despliegue).
 
 ---
 
@@ -133,13 +136,15 @@ mouseshop/
 ├── DECISIONES.md               # Registro de cada decisión del proyecto y su motivo
 ├── docs/
 │   ├── capturas/               # Imágenes de este README
+│   ├── despliegue.md           # Guía para publicar: Vercel, Neon, R2, dominio y PayPhone
 │   └── plan-implementacion.md  # Plan por fases, decisiones y pendientes
 └── web/                        # Aplicación Next.js + Payload
     ├── docker-compose.yml      # PostgreSQL local
+    ├── scripts/db-to-production.sh # Copia la base local a una base de producción vacía
     ├── .env.example            # Variables de entorno de ejemplo
     ├── src/
     │   ├── access/             # Reglas de acceso por rol (dueño, vendedor)
-    │   ├── app/(frontend)/     # Tienda: inicio, catalogo, producto, checkout, pedido, miami, tienda, envios, sitemap
+    │   ├── app/(frontend)/     # Tienda: inicio, catalogo, producto, checkout, pedido, pago (PayPhone), miami, tienda, envios, sitemap
     │   ├── app/(payload)/      # Panel /admin, API y estilos del panel (custom.scss)
     │   ├── app/robots.ts       # robots.txt
     │   ├── collections/        # Productos, categorías, marcas, fotos, clientes, pedidos, cupones, Miami, usuarios
@@ -151,16 +156,16 @@ mouseshop/
     │   ├── components/ui/      # Botón, logo, precio, etiquetas, tallas, tarjeta de producto
     │   ├── fields/slug.ts      # Slug automático y único
     │   ├── globals/Settings.ts # Configuración de la tienda
-    │   ├── lib/                # Envío y cupones, stock, tallas, cotización Miami, avisos, revisión, códigos, WhatsApp, formato
+    │   ├── lib/                # Envío y cupones, stock, tallas, cotización Miami, avisos, revisión, PayPhone, fotos en la nube, códigos, WhatsApp, formato
     │   ├── lib/cart/           # Carrito: reglas y estado guardado en el navegador
-    │   ├── lib/store/          # Consultas de la tienda, pedidos y solicitudes de Miami
+    │   ├── lib/store/          # Consultas de la tienda, pedidos, pago con tarjeta y solicitudes de Miami
     │   ├── migrations/         # Migraciones de la base para producción
-    │   ├── scripts/            # importCatalog.ts y seedDemo.ts
+    │   ├── scripts/            # importCatalog.ts, seedDemo.ts y uploadMedia.ts (fotos al bucket)
     │   └── payload.config.ts   # Configuración de Payload
     └── tests/
         ├── int/                # Pruebas de Vitest (reglas puras y contra la base)
-        ├── e2e/                # Playwright: inicio, compra completa, Miami, filtros y panel
-        └── helpers/            # Usuario y producto de prueba que se crean y se borran solos
+        ├── e2e/                # Playwright: inicio, compra completa, tarjeta, Miami, filtros, revisión y panel
+        └── helpers/            # Usuario y producto de prueba que se borran solos, y PayPhone simulado
 ```
 
 ---
@@ -268,17 +273,28 @@ Todos se corren desde `web/`.
 | `npm run generate:types` | Regenera `src/payload-types.ts` después de cambiar colecciones |
 | `npm run generate:importmap` | Regenera el mapa de componentes del panel |
 | `npm run payload -- migrate:create <nombre>` | Crea una migración nueva |
+| `npm run media:upload` | Sube `web/media` al bucket de producción (lee `.env.production`; `DRY_RUN=1` solo cuenta) |
+| `bash scripts/db-to-production.sh` | Copia la base local a una base de producción vacía (`PROD_DATABASE_URL`) |
+| `PAYPHONE_E2E=1 npm run test:e2e` | Incluye la prueba del pago con tarjeta; el servidor debe arrancar con `PAYPHONE_TOKEN=TOKEN-PRUEBA` y `PAYPHONE_API_URL=http://localhost:9200/api/button` |
 
 ---
 
 ## ☁️ Despliegue
 
-Todavía no está publicado. El plan es desplegar en Vercel desde la rama `main`, con una base PostgreSQL administrada y las fotos en Cloudinary o Cloudflare R2 (hoy se guardan en `web/media`, que no sirve en Vercel).
+El código está listo para publicar, pero todavía no se publicó: faltan las cuentas del dueño. La guía paso a paso está en `docs/despliegue.md`. El stack recomendado es Vercel Pro (el plan gratis no permite uso comercial), Neon para PostgreSQL y Cloudflare R2 para las fotos.
 
-Variables que hay que definir en la plataforma:
+| Variable | Obligatoria | Valor |
+|---|---|---|
+| `DATABASE_URL` | Sí | Conexión a la base de producción (con pooling) |
+| `PAYLOAD_SECRET` | Sí | Clave aleatoria distinta a la de desarrollo |
+| `NEXT_PUBLIC_SITE_URL` | Sí | Dominio de la tienda, por ejemplo `https://mouseshop.ec` |
+| `S3_BUCKET`, `S3_ENDPOINT`, `S3_REGION`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `S3_PUBLIC_URL` | Sí | Bucket de fotos y su dominio público |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` | No | Cuenta de correo para los avisos |
+| `PAYPHONE_TOKEN`, `PAYPHONE_STORE_ID` | No | Cobro con tarjeta |
 
-| Variable | Valor |
-|---|---|
+Las migraciones se aplican solas al arrancar. Para llevar lo hecho en local: `scripts/db-to-production.sh` copia la base y `npm run media:upload` sube las fotos.
+
+---|---|
 | `DATABASE_URL` | Conexión a la base de producción |
 | `PAYLOAD_SECRET` | Clave aleatoria distinta a la de desarrollo |
 | `NEXT_PUBLIC_SITE_URL` | Dominio de la tienda, por ejemplo `https://mouseshop.ec` |
@@ -312,7 +328,8 @@ Al conectar el almacenamiento de imágenes se sumarán sus credenciales.
 | Stock | Se resta al crear el pedido, en la misma transacción; vuelve solo si el pedido se cancela |
 | Envío | Retiro en Quero gratis; Servientrega según la zona de la provincia; gratis desde el monto configurado; provincia sin zona: "a coordinar" |
 | Cupones | % o monto fijo, vigencia por día en hora de Ecuador, compra mínima y categorías excluidas |
-| Pagos | Contra entrega solo con envío; en el local solo con retiro |
+| Pagos | Contra entrega solo con envío; en el local solo con retiro; tarjeta solo si PayPhone está configurado |
+| Tarjeta | Se confirma con PayPhone al volver; pasa a "Pagado" solo si el estado es aprobado y el monto y el id del intento coinciden |
 | Datos | Celular de Ecuador de 10 dígitos; dirección obligatoria si hay envío |
 
 ---
@@ -392,7 +409,7 @@ Los impuestos de importación son una estimación. El valor real depende de la c
 
 ### Lo que queda por confirmar
 
-El detalle está en `docs/plan-implementacion.md` y en `DECISIONES.md`. Lo principal: precios y stock real (hoy hay stock 1 por talla como demostración), datos de DeUna! y cuentas bancarias, tarifas de Servientrega, horario, política de cambios de talla, RUC y facturación, garantía de la tecnología usada, condiciones del courier para Miami, la cuenta de correo para los avisos y la licencia del código. Los valores de ejemplo dicen "POR CONFIRMAR" y se cambian en Configuración.
+El detalle está en `docs/plan-implementacion.md` y en `DECISIONES.md`. Lo principal: precios y stock real (hoy hay stock 1 por talla como demostración), datos de DeUna! y cuentas bancarias, tarifas de Servientrega, horario, política de cambios de talla, RUC y facturación, garantía de la tecnología usada, condiciones del courier para Miami, la cuenta de correo para los avisos, la cuenta de comercio de PayPhone, si conviene separar el IVA en los cobros con tarjeta y la licencia del código. Los valores de ejemplo dicen "POR CONFIRMAR" y se cambian en Configuración.
 
 ---
 
@@ -413,8 +430,10 @@ El detalle está en `docs/plan-implementacion.md` y en `DECISIONES.md`. Lo princ
 - [x] Pantalla de revisión rápida del catálogo en el panel
 - [ ] Revisión del catálogo por el dueño (stock, precios, fotos con varios productos)
 - [x] Avisos automáticos por correo y botón de aviso por WhatsApp al cambiar el estado de un pedido
-- [ ] Fase 7: lanzamiento (dominio, almacenamiento de fotos, base administrada, despliegue)
-- [ ] Fase 8: pasarela de tarjeta (PayPhone o Kushki)
+- [x] Fase 7: preparación del lanzamiento (fotos en R2, migraciones probadas, scripts de copia, guía de despliegue)
+- [ ] Fase 7: publicar (cuentas de Vercel, Neon, R2 y dominio del dueño)
+- [x] Fase 8: pago con tarjeta por PayPhone (probado con un PayPhone simulado)
+- [ ] Fase 8: activar PayPhone con la cuenta de comercio y probar en su entorno de pruebas
 
 ---
 
@@ -422,7 +441,7 @@ El detalle está en `docs/plan-implementacion.md` y en `DECISIONES.md`. Lo princ
 
 | Nombre | Commits |
 |---|---|
-| Johan Rodríguez | 171 |
+| Johan Rodríguez | 197 |
 
 ---
 
