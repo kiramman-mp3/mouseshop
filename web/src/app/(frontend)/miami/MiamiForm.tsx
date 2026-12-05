@@ -10,7 +10,7 @@ import { shrinkInputFile } from '@/lib/image/shrink'
 import { type MiamiFormState, requestMiami } from './actions'
 
 const input =
-  'h-12 w-full rounded-xl border-2 border-hueso-oscuro bg-blanco px-4 outline-none transition focus:border-tinta aria-[invalid=true]:border-oferta'
+  'h-12 w-full rounded-interior border-2 border-hueso-oscuro bg-blanco px-4 outline-none transition focus:border-tinta aria-[invalid=true]:border-oferta'
 
 function Field({ label, error, hint, children, className = '' }: { label: string; error?: string; hint?: string; children: React.ReactNode; className?: string }) {
   return (
@@ -31,11 +31,11 @@ export function MiamiForm() {
   if (state?.ok) {
     const href = `/miami/seguimiento?codigo=${state.trackingCode}&celular=${state.phone}`
     return (
-      <div className="flex flex-col items-start gap-4 rounded-tarjeta bg-blanco p-8" role="status">
+      <div className="flex flex-col items-start gap-4 panel bg-blanco" role="status">
         <CheckCircle2 className="size-10 text-tinta" />
         <h2 className="text-3xl">Recibimos tu pedido</h2>
         <p className="text-raton">Te escribimos por WhatsApp con la cotización. Guarda tu código para ver cómo va:</p>
-        <p className="rounded-xl bg-queso px-5 py-3 font-display text-3xl tracking-wide">{state.trackingCode}</p>
+        <p className="rounded-interior bg-queso px-5 py-3 font-display text-3xl tracking-wide">{state.trackingCode}</p>
         <Link href={href} className={buttonClasses({ variant: 'secundario' })}>Ver el estado de mi pedido</Link>
       </div>
     )
@@ -47,7 +47,7 @@ export function MiamiForm() {
   const formKey = state && !state.ok ? JSON.stringify(v) : 'nuevo'
 
   return (
-    <form key={formKey} action={action} noValidate className="flex flex-col gap-8 rounded-tarjeta bg-blanco p-6 sm:p-8">
+    <form key={formKey} action={action} noValidate className="flex flex-col gap-8 panel bg-blanco">
       <fieldset className="grid gap-4 sm:grid-cols-2">
         <legend className="mb-4 font-display text-2xl">¿Qué quieres traer?</legend>
         <Field label="Enlace del producto" error={err.productUrl} hint="Cópialo desde la app o la página de la tienda." className="sm:col-span-2">
@@ -70,7 +70,7 @@ export function MiamiForm() {
             <input name="quantity" type="number" min={1} max={20} defaultValue={v.quantity ?? '1'} className={input} aria-invalid={!!err.quantity} />
           </Field>
         </div>
-        <label className="flex cursor-pointer items-center gap-3 rounded-xl border-2 border-dashed border-hueso-oscuro p-4 hover:border-tinta has-[:focus-visible]:border-tinta sm:col-span-2">
+        <label className="flex cursor-pointer items-center gap-3 rounded-interior border-2 border-dashed border-hueso-oscuro p-4 hover:border-tinta has-[:focus-visible]:border-tinta sm:col-span-2">
           <ImagePlus className="size-6 shrink-0" />
           <span className="text-sm">
             <b className="block">{photoName ? 'Foto lista' : 'Foto o captura (opcional)'}</b>
@@ -109,7 +109,7 @@ export function MiamiForm() {
       </fieldset>
 
       {state && !state.ok && (
-        <p role="alert" className="rounded-xl bg-oferta p-3 text-sm font-semibold text-tinta">{state.error}</p>
+        <p role="alert" className="rounded-interior bg-oferta p-3 text-sm font-semibold text-tinta">{state.error}</p>
       )}
       <Button type="submit" size="lg" disabled={pending || preparing} className="self-start">
         {preparing ? (

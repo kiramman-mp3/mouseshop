@@ -89,7 +89,7 @@ export default async function HomePage() {
                 <span className="absolute inset-x-0 bottom-0 h-2/3 bg-linear-to-t from-tinta/90 to-transparent" />
                 <span className="relative mt-auto flex w-full items-end justify-between gap-2 p-4 sm:p-5">
                   <span className={`font-display leading-none ${i === 0 ? 'text-4xl sm:text-6xl' : 'text-2xl sm:text-3xl'}`}>{t.name}</span>
-                  <span className="shrink-0 rounded-full bg-hueso/15 px-2.5 py-1 text-xs font-semibold backdrop-blur">{t.count}</span>
+                  <span className="shrink-0 cifras rounded-full bg-hueso/15 px-2.5 py-1 text-xs font-semibold backdrop-blur">{t.count}</span>
                 </span>
               </Link>
             </li>

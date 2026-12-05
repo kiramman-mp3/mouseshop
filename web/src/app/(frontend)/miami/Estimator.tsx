@@ -7,7 +7,7 @@ import { calculateMiamiQuote } from '@/lib/miamiQuote'
 
 type Defaults = { usTaxPct: number; courierRatePerLb: number; importTaxPct: number; marginPct: number; minMargin: number; depositPct: number }
 
-const input = 'h-12 w-full rounded-xl border-2 border-white/20 bg-white/10 px-4 text-hueso outline-none focus:border-queso'
+const input = 'h-12 w-full rounded-interior border-2 border-white/20 bg-white/10 px-4 text-hueso outline-none focus:border-queso'
 
 /** Calculadora orientativa: usa las tarifas de Configuración. La cotización real la hace la tienda. */
 export function Estimator({ defaults }: { defaults: Defaults }) {
@@ -26,7 +26,7 @@ export function Estimator({ defaults }: { defaults: Defaults }) {
   }
 
   return (
-    <section aria-labelledby="estimado" className="flex flex-col gap-5 rounded-tarjeta bg-tinta p-6 text-hueso">
+    <section aria-labelledby="estimado" className="cifras flex flex-col gap-5 panel bg-tinta text-hueso">
       <div>
         <h2 id="estimado" className="text-2xl">Calcula un estimado</h2>
         <p className="mt-1 text-sm text-hueso/70">Una idea rápida del precio final. La cotización exacta te la enviamos nosotros.</p>
