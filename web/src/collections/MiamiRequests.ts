@@ -3,6 +3,7 @@ import type { CollectionConfig } from 'payload'
 import { isOwner, isStaff } from '../access/roles'
 import { miamiTrackingCode } from '../lib/codes'
 import { calculateMiamiQuote } from '../lib/miamiQuote'
+import { notifyMiamiChange } from '../lib/notify'
 
 export const MIAMI_STATUSES = [
   { label: 'Solicitado', value: 'solicitado' },
@@ -71,6 +72,7 @@ export const MiamiRequests: CollectionConfig = {
         return data
       },
     ],
+    afterChange: [notifyMiamiChange],
   },
   fields: [
     { name: 'trackingCode', label: 'Código de seguimiento', type: 'text', unique: true, index: true, admin: { readOnly: true } },
