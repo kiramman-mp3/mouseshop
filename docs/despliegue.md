@@ -93,9 +93,19 @@ Funcionan con las mismas variables; esta guía detalla Vercel.
 | `S3_BUCKET`, `S3_ENDPOINT`, `S3_REGION`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` | Sí | Los del bucket de R2 |
 | `S3_PUBLIC_URL` | Sí | `https://fotos.mouseshop.ec` (o la dirección `r2.dev` pública del bucket). Sin ella las fotos se quedan en el disco, que en Vercel se borra. |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` | No | Cuenta de correo para los avisos |
-| `PAYPHONE_TOKEN`, `PAYPHONE_STORE_ID` | No | Para cobrar con tarjeta (ver la sección de PayPhone en el README) |
+| `PAYPHONE_TOKEN`, `PAYPHONE_STORE_ID` | No | Para cobrar con tarjeta (sección siguiente). Sin token, la opción "Tarjeta" no aparece. |
 
 `NEXT_PUBLIC_SITE_URL` y `S3_PUBLIC_URL` se leen al compilar: si se cambian, hay que volver a desplegar.
+
+## Pago con tarjeta (PayPhone)
+
+1. El dueño crea su cuenta de comercio en PayPhone Business y entra a PayPhone Developer.
+2. Crea una aplicación de tipo **WEB** con el dominio de la tienda (`https://mouseshop.ec`) y la URL de respuesta
+   `https://mouseshop.ec/pago/payphone`. PayPhone rechaza los pagos que vienen de otro dominio.
+3. Copia el **token** y el **Store ID** a `PAYPHONE_TOKEN` y `PAYPHONE_STORE_ID` en Vercel y vuelve a desplegar.
+4. Primero en el entorno de pruebas de PayPhone (ahí todo se aprueba y no se cobra): haz un pedido con "Tarjeta", págalo
+   y revisa que en el panel quede "Pagado" con la autorización y los últimos 4 dígitos. Luego pasa la aplicación a producción.
+5. No hace falta abrir nada más: la web confirma cada pago al instante (PayPhone reversa los que no se confirman en 5 minutos).
 
 ## Lo que el código ya resuelve para producción
 
