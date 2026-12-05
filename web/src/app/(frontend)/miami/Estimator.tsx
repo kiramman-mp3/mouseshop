@@ -7,7 +7,7 @@ import { calculateMiamiQuote } from '@/lib/miamiQuote'
 
 type Defaults = { usTaxPct: number; courierRatePerLb: number; importTaxPct: number; marginPct: number; minMargin: number; depositPct: number }
 
-const input = 'h-12 w-full rounded-xl border-2 border-white/20 bg-white/10 px-4 text-hueso outline-none focus:border-queso'
+const input = 'h-12 w-full rounded-interior border-2 border-white/20 bg-white/10 px-4 text-hueso outline-none focus:border-queso'
 
 /** Calculadora orientativa: usa las tarifas de Configuración. La cotización real la hace la tienda. */
 export function Estimator({ defaults }: { defaults: Defaults }) {
@@ -26,10 +26,10 @@ export function Estimator({ defaults }: { defaults: Defaults }) {
   }
 
   return (
-    <section aria-labelledby="estimado" className="flex flex-col gap-5 rounded-tarjeta bg-tinta p-6 text-hueso">
+    <section aria-labelledby="estimado" className="cifras flex flex-col gap-5 panel bg-tinta text-hueso">
       <div>
         <h2 id="estimado" className="text-2xl">Calcula un estimado</h2>
-        <p className="mt-1 text-sm text-hueso/60">Una idea rápida del precio final. La cotización exacta te la enviamos nosotros.</p>
+        <p className="mt-1 text-sm text-hueso/70">Una idea rápida del precio final. La cotización exacta te la enviamos nosotros.</p>
       </div>
       <div className="grid grid-cols-2 gap-3">
         <label className="flex flex-col gap-1.5 text-sm font-semibold">
@@ -41,7 +41,7 @@ export function Estimator({ defaults }: { defaults: Defaults }) {
           <input value={weight} onChange={(e) => setWeight(e.target.value)} inputMode="decimal" className={input} />
         </label>
       </div>
-      <p className="-mt-2 text-xs text-hueso/50">Zapatillas con caja: 2 a 3 lb. Una prenda: menos de 1 lb. Un celular: 1 lb.</p>
+      <p className="-mt-2 text-xs text-hueso/70">Zapatillas con caja: 2 a 3 lb. Una prenda: menos de 1 lb. Un celular: 1 lb.</p>
       {quote ? (
         <dl className="flex flex-col gap-2 border-t border-white/10 pt-4 text-sm" aria-live="polite">
           <div className="flex justify-between"><dt className="text-hueso/70">Producto con impuesto de EE. UU.</dt><dd>{formatUSD(quote.productCost + quote.usTax)}</dd></div>
@@ -52,10 +52,10 @@ export function Estimator({ defaults }: { defaults: Defaults }) {
             <dt className="font-semibold">Total estimado</dt>
             <dd className="text-3xl font-bold text-queso">{formatUSD(quote.total)}</dd>
           </div>
-          <p className="text-hueso/60">Anticipo para comprarlo: {formatUSD(quote.deposit)}. El resto, al recibirlo.</p>
+          <p className="text-hueso/70">Anticipo para comprarlo: {formatUSD(quote.deposit)}. El resto, al recibirlo.</p>
         </dl>
       ) : (
-        <p className="text-sm text-hueso/60">Escribe el precio y el peso para ver el estimado.</p>
+        <p className="text-sm text-hueso/70">Escribe el precio y el peso para ver el estimado.</p>
       )}
     </section>
   )

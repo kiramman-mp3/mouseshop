@@ -8,13 +8,20 @@
   --color-queso: #f6c343;
   --color-queso-oscuro: #dca82a;
   --color-oferta: #e5482f;
-  --color-raton: #5e5d58;
+  /* Gris para texto secundario: 7:1 sobre hueso (antes #5e5d58, 5,7:1). */
+  --color-raton: #4a4945;
   --color-blanco: #ffffff;
+  /* Acento para texto y enlaces sobre fondos claros: el queso no llega a 4,5:1 sobre hueso. */
+  --color-acento: #8a5700;
+  --color-whatsapp: #25d366;
 
   --font-display: var(--font-alfa), 'Rockwell', Georgia, serif;
   --font-sans: var(--font-inter), system-ui, -apple-system, 'Segoe UI', sans-serif;
 
   --radius-tarjeta: 1rem;
+  /* Paneles con controles adentro: el radio interior es el exterior menos el padding (ver .panel). */
+  --radius-panel: 1.75rem;
+  --spacing-panel: 1.25rem;
   --shadow-tarjeta: 0 1px 2px rgb(18 18 18 / 0.06), 0 8px 24px -12px rgb(18 18 18 / 0.18);
 
   --ease-salto: cubic-bezier(0.34, 1.56, 0.64, 1);
@@ -38,6 +45,14 @@
     font-family: var(--font-display);
     letter-spacing: 0.01em;
     line-height: 1.05;
+    /* Corta los titulares en líneas parejas, sin una palabra sola al final. */
+    text-wrap: balance;
+  }
+
+  p,
+  dd,
+  li {
+    text-wrap: pretty;
   }
 
   :focus-visible {
@@ -54,6 +69,54 @@
       scroll-behavior: auto !important;
     }
   }
+}
+
+/* Panel con controles adentro: los hijos usan rounded-interior para que las curvas sean concéntricas. */
+@utility panel {
+  border-radius: var(--radius-panel);
+  padding: var(--spacing-panel);
+}
+
+@utility rounded-interior {
+  border-radius: calc(var(--radius-panel) - var(--spacing-panel));
+}
+
+/* Alineación óptica: las letras grandes de Alfa Slab traen aire a la izquierda; se compensa en em. */
+@utility optico {
+  margin-inline-start: -0.045em;
+}
+
+/* Precios y cantidades: cifras del mismo ancho para que no bailen al cambiar. */
+@utility cifras {
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes pop {
+  0% { transform: scale(0.6); opacity: 0; }
+  60% { transform: scale(1.15); opacity: 1; }
+  100% { transform: scale(1); }
+}
+
+@keyframes subir {
+  from { transform: translateY(16px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20%, 60% { transform: translateX(-6px); }
+  40%, 80% { transform: translateX(6px); }
+}
+
+@keyframes shimmer {
+  from { background-position: 150% 0; }
+  to { background-position: -50% 0; }
+}
+
+/* Esqueleto de carga con un brillo que recorre la forma. */
+@utility esqueleto {
+  background: linear-gradient(90deg, var(--color-hueso-oscuro) 30%, #efe9dc 50%, var(--color-hueso-oscuro) 70%) 0 0 / 200% 100%;
+  animation: shimmer 1.4s linear infinite;
 }
 
 @keyframes bump {

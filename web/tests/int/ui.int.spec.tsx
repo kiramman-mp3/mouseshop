@@ -29,12 +29,17 @@ describe('Price', () => {
 })
 
 describe('ProductCard', () => {
-  it('muestra marca, nombre, precio y enlace', () => {
+  it('muestra nombre, precio y enlace, sin repetir la marca que ya dice el nombre', () => {
     render(<ProductCard {...card} />)
     expect(screen.getByRole('link').getAttribute('href')).toBe('/producto/samba')
-    expect(screen.getByText('Adidas')).toBeTruthy()
     expect(screen.getByRole('heading', { name: 'Adidas Samba' })).toBeTruthy()
+    expect(screen.queryByText('Adidas')).toBeNull()
     expect(screen.getByText('$125,00')).toBeTruthy()
+  })
+
+  it('muestra la marca cuando el nombre no la dice', () => {
+    render(<ProductCard {...card} name="Zapatilla Samba" />)
+    expect(screen.getByText('Adidas')).toBeTruthy()
   })
 
   it('muestra el % de descuento y "Última unidad"', () => {

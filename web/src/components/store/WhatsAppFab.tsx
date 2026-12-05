@@ -12,7 +12,7 @@ export async function WhatsAppFab() {
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Escríbenos por WhatsApp"
-      className="fixed bottom-5 right-5 z-30 grid size-14 place-items-center rounded-full bg-[#25D366] text-tinta shadow-lg transition hover:scale-105"
+      className="fixed bottom-5 right-5 z-30 grid size-14 place-items-center rounded-full bg-whatsapp text-tinta shadow-lg transition hover:scale-105"
     >
       <MessageCircle className="size-6" />
     </a>
