@@ -97,7 +97,7 @@ export async function Dashboard({ payload, user }: ServerProps) {
       label: 'Productos sin precio',
       value: String(noPrice),
       hint: soldOut ? `${soldOut} publicados sin stock` : 'Se muestran como "Consultar precio"',
-      href: `/admin/collections/products${q({ 'where[price][exists]': 'false', 'where[status][equals]': 'publicado' })}`,
+      href: '/admin/revision',
     },
   ]
 
@@ -110,6 +110,7 @@ export async function Dashboard({ payload, user }: ServerProps) {
         </div>
         <nav className="ms-dash__actions" aria-label="Acciones rápidas">
           <Link className="ms-btn ms-btn--primary" href="/admin/collections/products/create">Agregar producto</Link>
+          <Link className="ms-btn" href="/admin/revision">Revisión rápida</Link>
           <Link className="ms-btn" href="/admin/collections/coupons/create">Crear cupón</Link>
           <Link className="ms-btn" href="/admin/globals/settings">Configuración</Link>
           <a className="ms-btn" href="/" target="_blank" rel="noopener noreferrer">Ver la tienda</a>
