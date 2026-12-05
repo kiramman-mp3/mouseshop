@@ -26,6 +26,7 @@ test.describe('Pedido completo', () => {
 
   test('compra con DeUna!, sube el comprobante y al cancelar vuelve el stock', async ({ page }) => {
     await page.goto(`http://localhost:3000/producto/${fixture.product.slug}`)
+    await page.waitForLoadState('networkidle') // los botones responden cuando React ya activó la página
     await page.getByRole('button', { name: '41 EUR' }).click()
     await page.getByRole('button', { name: 'Agregar al carrito' }).click()
     await page.getByRole('dialog', { name: /Tu carrito/ }).getByRole('link', { name: 'Continuar con la compra' }).click()
