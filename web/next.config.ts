@@ -7,6 +7,10 @@ const __filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(__filename)
 
 const nextConfig: NextConfig = {
+  // Los comprobantes de pago se suben desde el celular: una foto pesa más que el límite de 1 MB.
+  experimental: {
+    serverActions: { bodySizeLimit: '7mb' },
+  },
   images: {
     localPatterns: [
       {
