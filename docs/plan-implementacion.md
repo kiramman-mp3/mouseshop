@@ -14,7 +14,8 @@ Tienda física de ropa, calzado, accesorios y tecnología en Quero (Tungurahua),
 | Análisis del export de WhatsApp (475 fotos) | Hecho | `catalogo/` |
 | Catálogo separado por categorías | Hecho, falta que el dueño confirme stock y precios | `catalogo/catalogo.csv` |
 | Repositorio Git (`main` / `develop`) | Hecho | — |
-| Web, panel, pagos y pedidos desde Miami | Por hacer | Fases 1 a 8 de este plan |
+| Fase 1: base técnica (Next.js, Payload, Postgres, marca en la web) | Hecha | `web/` |
+| Tienda, pagos y pedidos desde Miami | Por hacer | Fases 2 a 8 de este plan |
 
 ### Lo que salió del catálogo
 
@@ -97,6 +98,14 @@ Ramas: `chore/project-setup`, `feature/payload-admin`, `feature/design-tokens`.
 2. Instalar Payload CMS con PostgreSQL local (Docker) y crear las colecciones del modelo de datos.
 3. Pasar los colores, tipografías y logos de `brand/` a variables de Tailwind y componentes base (botón, tarjeta de producto, etiqueta de talla, badge de oferta).
 4. Configurar pruebas (Vitest para lógica y Playwright para flujos) y el archivo `.env.example`.
+
+**Estado: hecha (4 de diciembre de 2026).**
+
+- Next.js 16, Payload 3.94, PostgreSQL 17 en Docker y Tailwind CSS 4.
+- Colecciones: productos (con variantes y ficha técnica), categorías, marcas, fotos, clientes, pedidos, cupones, pedidos desde Miami (con cotización e historial) y usuarios con roles dueño y vendedor. Configuración general con pagos, envíos y valores de cotización de Miami.
+- Migración inicial lista para producción.
+- Página temporal "Muy pronto" con WhatsApp y página `/estilos` con los componentes base.
+- 22 pruebas de Vitest y 5 de Playwright.
 
 ### Fase 2 — Importar el catálogo (3–4 días)
 
