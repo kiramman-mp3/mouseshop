@@ -30,11 +30,12 @@ export default defineConfig({
   projects: [
     {
       name: 'chromium',
-      use: { ...devices['Desktop Chrome'], channel: 'chromium' },
+      // PW_CHANNEL=chrome usa el Chrome instalado si no se puede descargar el Chromium de Playwright.
+      use: { ...devices['Desktop Chrome'], channel: process.env.PW_CHANNEL || 'chromium' },
     },
   ],
   webServer: {
-    command: 'pnpm dev',
+    command: 'npm run dev',
     reuseExistingServer: true,
     url: 'http://localhost:3000',
   },
