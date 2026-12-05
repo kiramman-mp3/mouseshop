@@ -15,6 +15,7 @@ import { Orders } from './collections/Orders'
 import { Coupons } from './collections/Coupons'
 import { MiamiRequests } from './collections/MiamiRequests'
 import { Settings } from './globals/Settings'
+import { migrations } from './migrations'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -38,6 +39,8 @@ export default buildConfig({
     pool: {
       connectionString: process.env.DATABASE_URL || '',
     },
+    // En producción aplica las migraciones al arrancar; en desarrollo el esquema se sincroniza solo.
+    prodMigrations: migrations,
   }),
   sharp,
   plugins: [],
