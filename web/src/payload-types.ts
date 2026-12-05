@@ -974,6 +974,10 @@ export interface Setting {
   address?: string | null;
   hours?: string | null;
   /**
+   * Aquí llega un aviso por cada pedido nuevo y cada solicitud de Miami. Déjalo vacío para no recibirlos.
+   */
+  notifyEmail?: string | null;
+  /**
    * El inicio del panel avisa cuando a un producto le quedan estas unidades o menos, sumando todas sus tallas.
    */
   lowStockThreshold?: number | null;
@@ -1061,6 +1065,7 @@ export interface SettingsSelect<T extends boolean = true> {
   whatsapp?: T;
   address?: T;
   hours?: T;
+  notifyEmail?: T;
   lowStockThreshold?: T;
   social?:
     | T

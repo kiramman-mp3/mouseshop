@@ -1,4 +1,5 @@
 import { postgresAdapter } from '@payloadcms/db-postgres'
+import { nodemailerAdapter } from '@payloadcms/email-nodemailer'
 import { lexicalEditor } from '@payloadcms/richtext-lexical'
 import path from 'path'
 import { es } from '@payloadcms/translations/languages/es'
@@ -39,6 +40,19 @@ export default buildConfig({
   collections: [Orders, MiamiRequests, Customers, Coupons, Products, Categories, Brands, Media, Users],
   globals: [Settings],
   editor: lexicalEditor(),
+  // Correo real solo si hay servidor SMTP configurado; si no, Payload escribe los correos en la consola.
+  email: process.env.SMTP_HOST
+    ? nodemailerAdapter({
+        defaultFromAddress: process.env.SMTP_FROM || 'avisos@mouseshop.ec',
+        defaultFromName: 'Mouse Shop',
+        transportOptions: {
+          host: process.env.SMTP_HOST,
+          port: Number(process.env.SMTP_PORT || 587),
+          secure: Number(process.env.SMTP_PORT) === 465,
+          auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS },
+        },
+      })
+    : undefined,
   i18n: {
     supportedLanguages: { es },
     fallbackLanguage: 'es',
