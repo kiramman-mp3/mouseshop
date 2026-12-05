@@ -3,6 +3,7 @@ import type { CollectionConfig } from 'payload'
 import { isOwner, isStaff } from '../access/roles'
 import { orderNumber } from '../lib/codes'
 import { provinciaOptions } from '../lib/ecuador'
+import { notifyOrderChange } from '../lib/notify'
 import { adjustStock } from '../lib/stock'
 
 export const ORDER_STATUSES = [
@@ -49,6 +50,7 @@ export const Orders: CollectionConfig = {
         return data
       },
     ],
+    afterChange: [notifyOrderChange],
   },
   fields: [
     { name: 'orderNumber', label: 'N.º de pedido', type: 'text', unique: true, index: true, admin: { readOnly: true } },
@@ -139,6 +141,12 @@ export const Orders: CollectionConfig = {
           admin: { condition: (_, siblingData) => siblingData?.method === 'servientrega' },
         },
       ],
+    },
+    {
+      name: 'notifyWhatsApp',
+      label: 'Avisar al cliente',
+      type: 'ui',
+      admin: { position: 'sidebar', components: { Field: '/components/admin/NotifyWhatsApp#NotifyWhatsApp' } },
     },
     {
       name: 'status',
