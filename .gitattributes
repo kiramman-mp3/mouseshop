@@ -1,3 +1,4 @@
 # Archivos que genera Payload con finales de línea LF: se guardan igual para que no aparezcan como modificados.
 web/src/payload-types.ts text eol=lf
 web/src/app/(payload)/admin/importMap.js text eol=lf
+*.sh text eol=lf
