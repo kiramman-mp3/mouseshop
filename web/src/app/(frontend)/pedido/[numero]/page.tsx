@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 
 import { buttonClasses } from '@/components/ui/Button'
+import { deunaEnabled } from '@/lib/deuna'
 import { formatUSD } from '@/lib/format'
 import { mediaUrl } from '@/lib/store/media'
 import { getOrderForCustomer } from '@/lib/store/order'
@@ -14,6 +15,7 @@ import { whatsappLink } from '@/lib/whatsapp'
 import type { Customer, Media, Product } from '@/payload-types'
 
 import { CardPayForm } from './CardPayForm'
+import { DeunaPay } from './DeunaPay'
 import { ProofForm } from './ProofForm'
 
 export const metadata: Metadata = { title: 'Tu pedido', robots: { index: false } }
@@ -54,7 +56,18 @@ export default async function PedidoPage({ params, searchParams }: Props) {
   const stepIndex = STEPS.findIndex((s) => s.value === order.status)
   const needsCard = order.paymentMethod === 'tarjeta' && order.status === 'pendiente'
   const paymentResult = pago ? PAYMENT_RESULT[pago] : undefined
-  const needsProof = ['deuna', 'transferencia'].includes(order.paymentMethod) && ['pendiente', 'por-confirmar'].includes(order.status)
+  // Con la API de DeUna! activa, el cobro se confirma solo; el comprobante queda para transferencias
+  // (y para un pedido de DeUna que ya mandó comprobante antes de activar la API).
+  const deunaApi = order.paymentMethod === 'deuna' && deunaEnabled()
+  const needsDeuna = deunaApi && order.status === 'pendiente'
+  const paidWithDeuna = order.paymentMethod === 'deuna' && Boolean(order.deunaPay?.paidAt)
+  const needsProof =
+    ((order.paymentMethod === 'transferencia' || (order.paymentMethod === 'deuna' && !deunaApi)) && ['pendiente', 'por-confirmar'].includes(order.status)) ||
+    (order.paymentMethod === 'deuna' && order.status === 'por-confirmar')
+  const deunaCharge =
+    order.deunaPay?.transactionId && order.deunaPay.expiresAt && !order.deunaPay.paidAt
+      ? { deeplink: order.deunaPay.deeplink ?? null, qr: order.deunaPay.qr ?? null, numericCode: order.deunaPay.numericCode ?? null, expiresAt: order.deunaPay.expiresAt }
+      : null
   const qr = mediaUrl(settings.deuna?.qr as Media | undefined, 'card')
   const phone = settings.whatsapp || '0996440430'
 
@@ -111,6 +124,20 @@ export default async function PedidoPage({ params, searchParams }: Props) {
                 {order.card.brand ?? 'Tarjeta'} terminada en {order.card.lastDigits}
                 {order.card.authorizationCode ? ` · Autorización ${order.card.authorizationCode}` : ''}
               </p>
+            </section>
+          )}
+
+          {needsDeuna && (
+            <section className="rounded-tarjeta bg-blanco p-6">
+              <h2 className="mb-2 text-2xl">Paga con DeUna!</h2>
+              <p className="mb-5 text-raton">Tu pedido queda confirmado apenas DeUna! aprueba el pago.</p>
+              <DeunaPay orderNumber={order.orderNumber!} token={t!} total={formatUSD(order.total ?? 0)} initialCharge={deunaCharge} />
+            </section>
+          )}
+          {paidWithDeuna && !needsDeuna && (
+            <section className="rounded-tarjeta bg-blanco p-6">
+              <h2 className="mb-2 text-2xl">Pagado con DeUna!</h2>
+              <p className="text-raton">{order.deunaPay?.transferNumber ? `Transferencia ${order.deunaPay.transferNumber}` : 'DeUna! aprobó el pago.'}</p>
             </section>
           )}
 
