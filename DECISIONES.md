@@ -174,3 +174,21 @@ El usuario pidió las fases 7 y 8. Se dejó todo listo para publicar, pero no se
 | No se usa la "notificación externa" (webhook) de PayPhone. | PayPhone la activa a pedido tras una revisión de 3 a 5 días hábiles. Sin ella, si el cliente cierra la pestaña antes de volver, el pago queda sin confirmar y PayPhone lo reversa: el cliente no pierde dinero y el pedido sigue pendiente. |
 | Las devoluciones se hacen desde PayPhone Business, no desde el panel. | Solo se pueden reversar el mismo día, y es una operación rara que conviene hacer con cuidado. |
 | Para probar sin cuenta: `PAYPHONE_API_URL` apunta a un PayPhone simulado (`tests/helpers/fakePayphone.ts`), y la prueba `tarjeta.e2e.spec.ts` corre con `PAYPHONE_E2E=1`. | El flujo completo en el navegador (cancelar, reintentar, aprobar) se probó sin cobrar nada. Falta probarlo en el entorno de pruebas real de PayPhone con el token de la tienda. |
+
+### Pulido de diseño (5 de diciembre de 2026)
+
+| Decisión | Por qué |
+|---|---|
+| Se quita la insignia "Nuevo" de las tarjetas. | Los 472 productos se importaron la misma semana y todos la mostraban: no distinguía nada. Quedan solo "Agotado" y el descuento. |
+| La marca no se repite en la tarjeta si el nombre ya la dice ("Zapatilla Skechers para niña"). Con una sola talla, el título "Talla" no la repite. | Etiquetas redundantes que alargaban cada tarjeta sin dar información. |
+| Titular de portada: "Zapatillas Nike, Skechers y iPhone originales." en tres líneas fijas, cada una una frase completa. | Es más concreto que "Ropa, calzado y tecnología original" y nombra lo que más se busca. Las líneas no se parten en pantallas medianas. |
+| Una sola acción principal en la portada: "Ver el catálogo" en tamaño grande; WhatsApp pasa a enlace secundario. | Dos botones igual de llamativos competían entre sí. |
+| La portada muestra un producto real con foto y precio, tomado del catálogo (el primero con precio y en stock). | La zapatilla 3D es marca; la tarjeta enseña lo que de verdad se vende. |
+| Nuevos tokens: `acento` (#8A5700) para texto sobre fondos claros, `whatsapp`, y `raton` más oscuro (#4A4945). Texto secundario sobre tinta al 70 % o más. | El queso no llega a 4,5:1 sobre hueso, y el gris anterior quedaba justo. |
+| Paneles con `panel` y sus hijos con `rounded-interior` (radio del panel menos su padding). | Las esquinas de adentro siguen la curva de afuera. |
+| Precios, cantidades y totales con cifras tabulares (`cifras`). | Los números no bailan al cambiar la cantidad o el total. |
+| Pasos de Miami y beneficios del producto sin cajas: se agrupan con espacio. Se quita el sello repetido de "Ven a probártelo" (ya está en el pie). | Menos adornos; el espacio separa igual de bien. |
+| Esqueletos de carga en catálogo y producto, y "Buscando…" al filtrar. | Antes la pantalla quedaba quieta mientras llegaban los datos. |
+| Animaciones de respuesta: sacudida si falta la talla, ✓ al agregar, pulso en la cantidad del carrito y en el cupón aplicado. Respetan "reducir movimiento". | Confirman lo que pasó sin texto extra. |
+| No había cursivas ni tipografía mono en la tienda, así que no hubo nada que quitar. | — |
+| Las reglas quedan escritas en `/estilos`. | Para que los cambios futuros sigan el mismo sistema. |
