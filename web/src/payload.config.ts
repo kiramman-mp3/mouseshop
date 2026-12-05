@@ -24,7 +24,14 @@ const dirname = path.dirname(filename)
 export default buildConfig({
   admin: {
     user: Users.slug,
-    meta: { titleSuffix: ' · Mouse Shop' },
+    meta: { titleSuffix: ' · Mouse Shop', icons: [{ rel: 'icon', type: 'image/svg+xml', url: '/brand/mouseshop-sello-negativo-fondo.svg' }] },
+    components: {
+      graphics: {
+        Logo: '/components/admin/Graphics#AdminLogo',
+        Icon: '/components/admin/Graphics#AdminIcon',
+      },
+      beforeDashboard: ['/components/admin/Dashboard#Dashboard'],
+    },
     importMap: {
       baseDir: path.resolve(dirname),
     },

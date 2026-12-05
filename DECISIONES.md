@@ -95,3 +95,14 @@ Se agregan a medida que se toman.
 | `/tienda` con dirección, horario, cómo llegar y botones para Google Maps, Waze y "Apartar por WhatsApp". No se incrusta un mapa. | Un mapa incrustado carga scripts de Google en cada visita; un enlace abre la app de mapas del celular, que es lo que la gente usa para llegar. |
 | `/envios` arma la tabla de tarifas desde Configuración (zonas y provincias) y muestra el envío gratis si está configurado. | El dueño cambia una tarifa y la página, el checkout y el pedido quedan iguales. |
 | Preguntas frecuentes con una política de cambio de talla propuesta (sin uso, con etiquetas, envío del cambio a cargo del cliente). **POR CONFIRMAR con el dueño.** | Es la pregunta más común antes de comprar calzado en línea; el texto está en `web/src/app/(frontend)/envios/page.tsx`. |
+
+### Panel de administración
+
+| Decisión | Motivo |
+|---|---|
+| Inicio del panel con cuatro indicadores (vendido hoy y en el mes, pedidos por atender, solicitudes de Miami por cotizar, productos sin precio) y la lista de pedidos a atender. Cada indicador abre la lista ya filtrada. | El dueño entra a ver qué tiene que hacer, no a buscar en menús. |
+| Los pedidos con comprobante subido se marcan "Revisar comprobante". | Es el paso que más se demora y del que depende enviar. |
+| Botones rápidos: agregar producto, crear cupón, configuración y ver la tienda. | Las cuatro tareas más frecuentes a un clic. |
+| Lista de productos con miniatura de la foto y 25 por página. | Con 472 productos, la foto es la forma más rápida de reconocerlos. |
+| Logo y favicon de la marca en el panel. Los estilos del panel usan las variables de Payload. | Que se sienta parte de Mouse Shop y se vea bien en modo claro y oscuro. |
+| Las capturas del panel se hacen con un usuario temporal que se borra al terminar; la cuenta del dueño no se toca. | No mezclar datos de prueba con la cuenta real. |
