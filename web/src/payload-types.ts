@@ -308,6 +308,8 @@ export interface Product {
     photoId?: number | null;
     publishedAt?: string | null;
     caption?: string | null;
+    sizes?: string | null;
+    notes?: string | null;
   };
   updatedAt: string;
   createdAt: string;
@@ -799,6 +801,8 @@ export interface ProductsSelect<T extends boolean = true> {
         photoId?: T;
         publishedAt?: T;
         caption?: T;
+        sizes?: T;
+        notes?: T;
       };
   updatedAt?: T;
   createdAt?: T;

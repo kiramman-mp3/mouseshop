@@ -184,6 +184,8 @@ export const Products: CollectionConfig = {
         { name: 'photoId', label: 'N.º de foto', type: 'number', index: true },
         { name: 'publishedAt', label: 'Publicado en WhatsApp', type: 'text' },
         { name: 'caption', label: 'Texto original', type: 'textarea' },
+        { name: 'sizes', label: 'Tallas publicadas', type: 'text' },
+        { name: 'notes', label: 'Notas de la foto', type: 'textarea' },
       ],
     },
   ],
