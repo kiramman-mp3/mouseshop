@@ -69,8 +69,8 @@ export function Hero({ products, spotlight, whatsappHref }: Props) {
         <div className="relative z-10 flex max-w-xl flex-col justify-center gap-7 pb-14 pt-2 lg:min-h-[calc(100svh-4rem)] lg:py-20">
           {/* Cada línea es una frase completa: el corte no parte "Nike, Skechers" ni deja "original" suelto. */}
           <h1 id="hero-titulo" className="optico text-[clamp(2.25rem,4.2vw,4rem)] leading-[0.95] sm:[&_[data-hero-line]]:whitespace-nowrap">
-            <span className="block overflow-hidden pb-1"><span data-hero-line className="block">Zapatillas Nike,</span></span>
-            <span className="block overflow-hidden pb-1"><span data-hero-line className="block">Skechers y iPhone</span></span>
+            <span className="block overflow-hidden pb-1"><span data-hero-line className="block">Zapatillas Nike,</span></span>{' '}
+            <span className="block overflow-hidden pb-1"><span data-hero-line className="block">Skechers y iPhone</span></span>{' '}
             <span className="block overflow-hidden pb-1"><span data-hero-line className="block text-queso">originales.</span></span>
           </h1>
           <p data-hero-fade className="max-w-md text-lg text-hueso/80">
