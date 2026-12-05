@@ -10,9 +10,10 @@ export const Products: CollectionConfig = {
   labels: { singular: 'Producto', plural: 'Productos' },
   admin: {
     useAsTitle: 'name',
-    defaultColumns: ['name', 'brand', 'category', 'price', 'status'],
+    defaultColumns: ['thumbnail', 'name', 'brand', 'category', 'price', 'status'],
+    pagination: { defaultLimit: 25 },
     group: 'Catálogo',
-    listSearchableFields: ['name', 'sku'],
+    listSearchableFields: ['name'],
   },
   access: {
     // El público solo ve productos publicados o agotados; el personal ve todo.
@@ -22,6 +23,13 @@ export const Products: CollectionConfig = {
     delete: isOwner,
   },
   fields: [
+    {
+      // Solo para la lista del panel: muestra la primera foto.
+      name: 'thumbnail',
+      label: 'Foto',
+      type: 'ui',
+      admin: { components: { Cell: '/components/admin/ProductThumbCell#ProductThumbCell', Field: false } },
+    },
     { name: 'name', label: 'Nombre', type: 'text', required: true },
     slugField(),
     {
