@@ -311,6 +311,10 @@ export interface Product {
   };
   status: 'borrador' | 'publicado' | 'agotado' | 'archivado';
   featured?: boolean | null;
+  /**
+   * Veces que se abrió la ficha en la web (una por persona y sesión).
+   */
+  views?: number | null;
   source?: {
     photoId?: number | null;
     publishedAt?: string | null;
@@ -806,6 +810,7 @@ export interface ProductsSelect<T extends boolean = true> {
       };
   status?: T;
   featured?: T;
+  views?: T;
   source?:
     | T
     | {
