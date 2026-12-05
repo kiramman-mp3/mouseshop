@@ -4,6 +4,7 @@ import { createLocalReq, type Payload, type PayloadRequest } from 'payload'
 import type { Order, Product } from '@/payload-types'
 
 import { applyCoupon, normalizeEcuadorMobile, quoteShipping, type ShippingZone } from '../checkout'
+import { payphoneEnabled } from '../payphone'
 import { PROVINCIAS } from '../ecuador'
 import { adjustStock, StockError } from '../stock'
 import { effectivePrice } from './products'
@@ -180,7 +181,7 @@ export type CheckoutInput = {
   province?: string
   city?: string
   address?: string
-  paymentMethod: 'contra-entrega' | 'deuna' | 'transferencia' | 'local'
+  paymentMethod: 'contra-entrega' | 'deuna' | 'transferencia' | 'local' | 'tarjeta'
   couponCode?: string
   notes?: string
   lines: CartLineInput[]
@@ -190,7 +191,7 @@ export type CheckoutResult =
   | { ok: true; orderNumber: string; accessToken: string }
   | { ok: false; error: string; fieldErrors?: Record<string, string> }
 
-const PAYMENT_METHODS = ['contra-entrega', 'deuna', 'transferencia', 'local'] as const
+const PAYMENT_METHODS = ['contra-entrega', 'deuna', 'transferencia', 'local', 'tarjeta'] as const
 
 export function validateCheckout(input: CheckoutInput): Record<string, string> {
   const e: Record<string, string> = {}
@@ -205,6 +206,7 @@ export function validateCheckout(input: CheckoutInput): Record<string, string> {
   }
   if (!(PAYMENT_METHODS as readonly string[]).includes(input.paymentMethod)) e.paymentMethod = 'Elige cómo vas a pagar.'
   if (input.paymentMethod === 'local' && input.method !== 'retiro') e.paymentMethod = 'El pago en el local es solo para retiro en la tienda.'
+  if (input.paymentMethod === 'tarjeta' && !payphoneEnabled()) e.paymentMethod = 'El pago con tarjeta no está disponible por ahora.'
   return e
 }
 
