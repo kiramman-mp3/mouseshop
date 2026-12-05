@@ -143,3 +143,34 @@ Se agregan a medida que se toman.
 | Una fila cambiada sin guardar se resalta en amarillo. | Que no se pierdan cambios por olvido. |
 | Enlace en el menú lateral, en las acciones rápidas del inicio y en la tarjeta "Productos sin precio". | Se encuentra desde donde el dueño ya mira. |
 | La prueba en el navegador usa un producto de prueba propio y lo borra al terminar. | No alterar los productos de la demo. |
+
+### Fase 7: preparación del lanzamiento (5 de diciembre de 2026)
+
+El usuario pidió las fases 7 y 8. Se dejó todo listo para publicar, pero no se publicó nada: faltan las cuentas del dueño (hosting, base, bucket y dominio). La guía paso a paso está en `docs/despliegue.md`.
+
+| Decisión | Motivo |
+|---|---|
+| Stack recomendado: Vercel Pro, Neon (PostgreSQL) y Cloudflare R2, todo en la zona este de EE. UU. | Es el camino con menos mantenimiento para Next.js + Payload. El plan gratis de Vercel no permite uso comercial; se mencionan Railway, Render y Coolify como alternativas más baratas. |
+| Fotos en un bucket compatible con S3 (adaptador oficial de Payload), solo si están `S3_BUCKET`, las claves y `S3_PUBLIC_URL`. Sin ellas, siguen en `web/media`. | En Vercel el disco se borra. R2 no cobra las descargas, que es lo que más consume una tienda con fotos. |
+| `S3_PUBLIC_URL` es obligatoria y las fotos se sirven directo desde el bucket. | En la prueba, servirlas a través de Next (`/api/media/file`) devolvía 200 con el cuerpo vacío. El mismo código fuera de Next funcionaba. Servirlas directo además es más rápido y no gasta tiempo de servidor. |
+| El plugin de almacenamiento se registra siempre (apagado en local) y con `alwaysInsertFields`. Migración `media_storage_fields`. | Encendido, el plugin agrega columnas (`prefix`, `_objectkey`) que las migraciones no tenían: en producción cada consulta de fotos habría fallado. Así el esquema y el mapa de componentes del panel son iguales en local y en producción. |
+| Fotos del panel: subida directa al bucket (`clientUploads`). Comprobantes y fotos de Miami: se achican en el navegador a 1800 px en JPEG. | En Vercel una petición no puede pasar de 4,5 MB. Una foto de 10 MB queda en unos 500 KB, y se sube más rápido por datos móviles. |
+| `scripts/db-to-production.sh` copia la base local completa a una base de producción vacía y deja las migraciones registradas. Se niega si la base de destino ya tiene tablas. | Conserva el trabajo hecho en local (precios, stock, configuración, cuenta del dueño). Funciona sin superusuario, como en Neon: se probó con un rol sin privilegios. |
+| `npm run media:upload` sube `web/media` al bucket y no repite lo que ya está. | Se puede volver a correr si se corta. Se probó con las 1449 fotos contra un servidor compatible con S3. |
+| Cabeceras de seguridad (`nosniff`, `Referrer-Policy`, `X-Frame-Options`, `Permissions-Policy` y HSTS en producción). | Protección básica sin romper el panel ni la escena 3D. Se dejó fuera una CSP estricta, porque Three.js y el panel necesitan scripts en línea. |
+| Prueba completa antes de documentar: base nueva con migraciones, copia de datos, build con las variables de producción y `next start` contra esa base. | Así se encontraron los dos problemas de arriba antes de que llegaran a producción. |
+
+### Fase 8: pago con tarjeta por PayPhone (5 de diciembre de 2026)
+
+| Decisión | Motivo |
+|---|---|
+| PayPhone con el "Botón de pago por redirección". | Es ecuatoriano, acepta Visa, Mastercard, Diners y Discover, y los datos de la tarjeta se escriben en su página: la tienda no toca datos de tarjetas (PCI). |
+| La opción "Tarjeta" solo aparece si existe `PAYPHONE_TOKEN`, y el servidor la rechaza si no está configurado. | Sin cuenta de comercio no se muestra una opción que no funciona. |
+| Flujo: el pedido se crea y reserva stock como siempre. En la página del pedido, "Pagar con tarjeta" pide un enlace a PayPhone (Prepare). Al volver, la web confirma (Confirm) en el acto y lleva al cliente a su pedido con el resultado. | PayPhone reversa los pagos que no se confirman en 5 minutos, así que se confirma en la misma petición de regreso. El enlace dura 10 minutos: si vence, el cliente pide uno nuevo con el mismo botón. |
+| Un pedido se marca "Pagado" solo si PayPhone responde aprobado (código 3) y el monto y el id del intento coinciden con el pedido. | Evita aprobar un pedido con el pago de otro, o con un monto distinto. |
+| Cada intento de pago tiene su propio id (`MS-…-XXXX`). Si el cliente vuelve dos veces a la página de regreso, no se confirma dos veces. | Permite cancelar y reintentar, y las recargas no repiten nada. |
+| Todo el monto va como `amountWithoutTax`, porque los precios de la tienda ya son finales. | PayPhone exige que el monto sea la suma de sus partes. POR CONFIRMAR con el contador si conviene separar el IVA. |
+| Se envían a PayPhone el correo, el celular (+593…) y la cédula solo si el cliente los escribió. | PayPhone bloquea los datos inventados o repetidos. |
+| No se usa la "notificación externa" (webhook) de PayPhone. | PayPhone la activa a pedido tras una revisión de 3 a 5 días hábiles. Sin ella, si el cliente cierra la pestaña antes de volver, el pago queda sin confirmar y PayPhone lo reversa: el cliente no pierde dinero y el pedido sigue pendiente. |
+| Las devoluciones se hacen desde PayPhone Business, no desde el panel. | Solo se pueden reversar el mismo día, y es una operación rara que conviene hacer con cuidado. |
+| Para probar sin cuenta: `PAYPHONE_API_URL` apunta a un PayPhone simulado (`tests/helpers/fakePayphone.ts`), y la prueba `tarjeta.e2e.spec.ts` corre con `PAYPHONE_E2E=1`. | El flujo completo en el navegador (cancelar, reintentar, aprobar) se probó sin cobrar nada. Falta probarlo en el entorno de pruebas real de PayPhone con el token de la tienda. |

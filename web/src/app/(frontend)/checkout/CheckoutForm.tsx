@@ -1,6 +1,6 @@
 'use client'
 
-import { Banknote, Loader2, Smartphone, Store, Truck, Wallet } from 'lucide-react'
+import { Banknote, CreditCard, Loader2, Smartphone, Store, Truck, Wallet } from 'lucide-react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
@@ -14,9 +14,10 @@ import { formatUSD } from '@/lib/format'
 import { type CartPreview, previewCart, submitOrder } from './actions'
 
 type Method = 'servientrega' | 'retiro'
-type Payment = 'contra-entrega' | 'deuna' | 'transferencia' | 'local'
+type Payment = 'contra-entrega' | 'deuna' | 'transferencia' | 'local' | 'tarjeta'
 
-const PAYMENTS: { value: Payment; label: string; hint: string; icon: React.ElementType; only?: Method }[] = [
+const PAYMENTS: { value: Payment; label: string; hint: string; icon: React.ElementType; only?: Method; card?: true }[] = [
+  { value: 'tarjeta', label: 'Tarjeta', hint: 'Crédito o débito, en la página segura de PayPhone.', icon: CreditCard, card: true },
   { value: 'contra-entrega', label: 'Contra entrega', hint: 'Pagas en efectivo cuando recibes.', icon: Banknote, only: 'servientrega' },
   { value: 'deuna', label: 'DeUna!', hint: 'Escaneas el QR y nos envías el comprobante.', icon: Smartphone },
   { value: 'transferencia', label: 'Transferencia', hint: 'Te damos los datos de la cuenta.', icon: Wallet },
@@ -37,7 +38,17 @@ function Field({ label, error, children, hint }: { label: string; error?: string
   )
 }
 
-export function CheckoutForm({ provinces, freeShippingFrom, storeAddress }: { provinces: string[]; freeShippingFrom: number | null; storeAddress: string }) {
+export function CheckoutForm({
+  provinces,
+  freeShippingFrom,
+  storeAddress,
+  cardEnabled = false,
+}: {
+  provinces: string[]
+  freeShippingFrom: number | null
+  storeAddress: string
+  cardEnabled?: boolean
+}) {
   const router = useRouter()
   const { items } = useCart()
   const [method, setMethod] = useState<Method>('servientrega')
@@ -186,7 +197,7 @@ export function CheckoutForm({ provinces, freeShippingFrom, storeAddress }: { pr
         <section aria-labelledby="pago" className="rounded-tarjeta bg-blanco p-6">
           <h2 id="pago" className="mb-5 text-2xl">Pago</h2>
           <div role="radiogroup" aria-label="Forma de pago" className="grid gap-3 sm:grid-cols-2">
-            {PAYMENTS.filter((p) => !p.only || p.only === method).map((p) => (
+            {PAYMENTS.filter((p) => (!p.only || p.only === method) && (!p.card || cardEnabled)).map((p) => (
               <button
                 key={p.value}
                 type="button"

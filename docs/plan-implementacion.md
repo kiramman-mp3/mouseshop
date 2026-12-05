@@ -17,8 +17,8 @@ Tienda física de ropa, calzado, accesorios y tecnología en Quero (Tungurahua),
 | Fase 1: base técnica (Next.js, Payload, Postgres, marca en la web) | Hecha | `web/` |
 | Fase 2: catálogo importado al panel como borradores | Hecha (falta la revisión del dueño) | `web/src/scripts/importCatalog.ts` |
 | Fases 3 a 6: tienda, 3D, pedidos y pagos v1, Miami | Hechas en local (5 de diciembre de 2026) | `web/src/app/(frontend)/`, decisiones en `DECISIONES.md` |
-| Fase 7: lanzamiento | SEO básico hecho; despliegue no (por decisión, solo local) | `web/src/app/(frontend)/sitemap.ts` |
-| Fase 8: pasarela de tarjeta | Por hacer | — |
+| Fase 7: lanzamiento | Listo para publicar: fotos en R2, migraciones probadas, scripts de copia y guía. Falta publicar con las cuentas del dueño | `docs/despliegue.md`, `web/src/lib/storage.ts`, `web/scripts/db-to-production.sh` |
+| Fase 8: pasarela de tarjeta | Hecha con PayPhone y probada con un PayPhone simulado. Falta el token de la cuenta de comercio | `web/src/lib/payphone.ts`, `web/src/lib/store/cardPayment.ts`, `web/src/app/(frontend)/pago/` |
 
 ### Lo que salió del catálogo
 

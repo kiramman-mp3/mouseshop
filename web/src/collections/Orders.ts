@@ -110,6 +110,34 @@ export const Orders: CollectionConfig = {
       ],
     },
     {
+      name: 'card',
+      label: 'Pago con tarjeta (PayPhone)',
+      type: 'group',
+      admin: {
+        condition: (data) => data?.paymentMethod === 'tarjeta',
+        description: 'Lo llena la web al confirmar el pago con PayPhone. Para devolver un pago, usa PayPhone Business.',
+      },
+      fields: [
+        {
+          type: 'row',
+          fields: [
+            { name: 'transactionId', label: 'N.º de transacción', type: 'text', admin: { readOnly: true } },
+            { name: 'authorizationCode', label: 'Autorización', type: 'text', admin: { readOnly: true } },
+            { name: 'brand', label: 'Tarjeta', type: 'text', admin: { readOnly: true } },
+            { name: 'lastDigits', label: 'Últimos 4', type: 'text', admin: { readOnly: true } },
+          ],
+        },
+        {
+          name: 'clientTransactionId',
+          label: 'Id del último intento de pago',
+          type: 'text',
+          index: true,
+          admin: { readOnly: true },
+        },
+        { name: 'paidAt', label: 'Pagado el', type: 'date', admin: { readOnly: true, date: { pickerAppearance: 'dayAndTime' } } },
+      ],
+    },
+    {
       name: 'shipping',
       label: 'Entrega',
       type: 'group',

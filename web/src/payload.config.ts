@@ -17,6 +17,7 @@ import { Orders } from './collections/Orders'
 import { Coupons } from './collections/Coupons'
 import { MiamiRequests } from './collections/MiamiRequests'
 import { Settings } from './globals/Settings'
+import { storagePlugins } from './lib/storage'
 import { migrations } from './migrations'
 
 const filename = fileURLToPath(import.meta.url)
@@ -73,5 +74,6 @@ export default buildConfig({
     prodMigrations: migrations,
   }),
   sharp,
-  plugins: [],
+  // Fotos en la nube solo si hay credenciales (producción); en local van a web/media.
+  plugins: [...storagePlugins()],
 })

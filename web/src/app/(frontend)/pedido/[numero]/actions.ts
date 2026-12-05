@@ -1,7 +1,9 @@
 'use server'
 
 import { revalidatePath } from 'next/cache'
+import { redirect } from 'next/navigation'
 
+import { startCardPayment } from '@/lib/store/cardPayment'
 import { getOrderForCustomer } from '@/lib/store/order'
 import { getPayloadClient } from '@/lib/store/payload'
 
@@ -38,4 +40,16 @@ export async function uploadProof(_: ProofState, formData: FormData): Promise<Pr
   })
   revalidatePath(`/pedido/${orderNumber}`)
   return { ok: true, message: 'Recibimos tu comprobante. Te confirmamos el pago por WhatsApp.' }
+}
+
+export type CardPayState = { error: string } | null
+
+/** Abre el pago con tarjeta en PayPhone (en la misma pestaña, como pide PayPhone). */
+export async function payWithCard(_: CardPayState, formData: FormData): Promise<CardPayState> {
+  const orderNumber = String(formData.get('orderNumber') ?? '')
+  const token = String(formData.get('token') ?? '')
+  const payload = await getPayloadClient()
+  const result = await startCardPayment(payload, orderNumber, token)
+  if (!result.ok) return { error: result.error }
+  redirect(result.url)
 }

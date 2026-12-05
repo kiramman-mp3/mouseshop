@@ -13,6 +13,7 @@ import { getSettings } from '@/lib/store/queries'
 import { whatsappLink } from '@/lib/whatsapp'
 import type { Customer, Media, Product } from '@/payload-types'
 
+import { CardPayForm } from './CardPayForm'
 import { ProofForm } from './ProofForm'
 
 export const metadata: Metadata = { title: 'Tu pedido', robots: { index: false } }
@@ -34,10 +35,16 @@ const PAYMENT_LABELS: Record<string, string> = {
   tarjeta: 'Tarjeta',
 }
 
-type Props = { params: Promise<{ numero: string }>; searchParams: Promise<{ t?: string }> }
+type Props = { params: Promise<{ numero: string }>; searchParams: Promise<{ t?: string; pago?: string }> }
+
+const PAYMENT_RESULT: Record<string, { text: string; tone: 'ok' | 'warn' }> = {
+  aprobado: { text: '¡Pago aprobado! Ya estamos preparando tu pedido.', tone: 'ok' },
+  cancelado: { text: 'Cancelaste el pago. Tu pedido sigue reservado: puedes pagar otra vez cuando quieras.', tone: 'warn' },
+  error: { text: 'No pudimos confirmar el pago. Si te cobraron, escríbenos por WhatsApp y lo revisamos.', tone: 'warn' },
+}
 
 export default async function PedidoPage({ params, searchParams }: Props) {
-  const [{ numero }, { t }] = await Promise.all([params, searchParams])
+  const [{ numero }, { t, pago }] = await Promise.all([params, searchParams])
   const payload = await getPayloadClient()
   const order = await getOrderForCustomer(payload, numero, t)
   if (!order) notFound()
@@ -45,6 +52,8 @@ export default async function PedidoPage({ params, searchParams }: Props) {
   const customer = order.customer as Customer
   const cancelled = order.status === 'cancelado'
   const stepIndex = STEPS.findIndex((s) => s.value === order.status)
+  const needsCard = order.paymentMethod === 'tarjeta' && order.status === 'pendiente'
+  const paymentResult = pago ? PAYMENT_RESULT[pago] : undefined
   const needsProof = ['deuna', 'transferencia'].includes(order.paymentMethod) && ['pendiente', 'por-confirmar'].includes(order.status)
   const qr = mediaUrl(settings.deuna?.qr as Media | undefined, 'card')
   const phone = settings.whatsapp || '0996440430'
@@ -62,6 +71,11 @@ export default async function PedidoPage({ params, searchParams }: Props) {
         <p className="font-semibold text-raton">Pedido {order.orderNumber}</p>
         <h1 className="text-4xl sm:text-5xl">{cancelled ? 'Este pedido fue cancelado' : `¡Gracias, ${customer?.name?.split(' ')[0] ?? ''}!`}</h1>
         {!cancelled && <p className="text-lg text-raton">Reservamos tus productos. Guarda esta página para ver cómo va tu pedido.</p>}
+        {paymentResult && (
+          <p role="status" className={`rounded-xl p-4 font-semibold ${paymentResult.tone === 'ok' ? 'bg-queso text-tinta' : 'bg-hueso-oscuro text-tinta'}`}>
+            {paymentResult.text}
+          </p>
+        )}
       </div>
 
       {!cancelled && (
@@ -83,6 +97,23 @@ export default async function PedidoPage({ params, searchParams }: Props) {
 
       <div className="grid gap-6 md:grid-cols-[1fr_320px]">
         <div className="flex flex-col gap-6">
+          {needsCard && (
+            <section className="rounded-tarjeta bg-blanco p-6">
+              <h2 className="mb-2 text-2xl">Paga con tarjeta</h2>
+              <p className="mb-5 text-raton">Tu pedido queda confirmado apenas PayPhone aprueba el pago.</p>
+              <CardPayForm orderNumber={order.orderNumber!} token={t!} total={formatUSD(order.total ?? 0)} />
+            </section>
+          )}
+          {order.paymentMethod === 'tarjeta' && order.card?.lastDigits && !needsCard && (
+            <section className="rounded-tarjeta bg-blanco p-6">
+              <h2 className="mb-2 text-2xl">Pagado con tarjeta</h2>
+              <p className="text-raton">
+                {order.card.brand ?? 'Tarjeta'} terminada en {order.card.lastDigits}
+                {order.card.authorizationCode ? ` · Autorización ${order.card.authorizationCode}` : ''}
+              </p>
+            </section>
+          )}
+
           {needsProof && (
             <section className="rounded-tarjeta bg-blanco p-6">
               <h2 className="mb-4 text-2xl">Cómo pagar</h2>
