@@ -1,0 +1,22 @@
+# Base de datos local para desarrollo.
+# Uso: docker compose up -d   (la app se corre aparte con `npm run dev`)
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: mouseshop
+      POSTGRES_PASSWORD: mouseshop
+      POSTGRES_DB: mouseshop
+    ports:
+      - '5432:5432'
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U mouseshop -d mouseshop']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  pgdata:
