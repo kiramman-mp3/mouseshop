@@ -10,6 +10,8 @@
  */
 
 export const PAYPHONE_API = 'https://pay.payphonetodoesposible.com/api/button'
+/** Solo para pruebas locales: permite apuntar a un PayPhone simulado. En producción no se define. */
+const apiBase = () => process.env.PAYPHONE_API_URL || PAYPHONE_API
 
 type Env = Record<string, string | undefined>
 
@@ -107,7 +109,7 @@ export function interpretConfirm(res: ConfirmResponse, expected: { total: number
 type Fetch = typeof fetch
 
 async function call<T>(path: string, body: unknown, opts: { token: string; site: string; fetchImpl?: Fetch }): Promise<T> {
-  const res = await (opts.fetchImpl ?? fetch)(`${PAYPHONE_API}${path}`, {
+  const res = await (opts.fetchImpl ?? fetch)(`${apiBase()}${path}`, {
     method: 'POST',
     headers: {
       Authorization: `Bearer ${opts.token}`,
