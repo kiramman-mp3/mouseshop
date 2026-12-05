@@ -35,6 +35,7 @@ export type ProductFilters = {
   audience?: string
   q?: string
   priced?: boolean
+  featured?: boolean
   sort?: 'nuevos' | 'precio-asc' | 'precio-desc' | 'nombre'
   page?: number
   limit?: number
@@ -62,6 +63,7 @@ export async function getProducts(filters: ProductFilters = {}) {
   if (filters.brand) and.push({ 'brand.slug': { equals: filters.brand } })
   if (filters.audience) and.push({ audience: { equals: filters.audience } })
   if (filters.priced) and.push({ price: { exists: true } })
+  if (filters.featured) and.push({ featured: { equals: true } })
   if (filters.q?.trim()) {
     const words = filters.q.trim().split(/\s+/).slice(0, 5)
     for (const w of words) and.push({ or: [{ name: { like: w } }, { 'brand.name': { like: w } }] })

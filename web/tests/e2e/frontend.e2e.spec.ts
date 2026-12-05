@@ -8,7 +8,7 @@ test.describe('Frontend', () => {
     await expect(page.locator('html')).toHaveAttribute('lang', 'es-EC')
     await expect(page.getByRole('heading', { level: 1 })).toContainText('Ropa, calzado')
 
-    const whatsapp = page.getByRole('link', { name: 'Escríbenos por WhatsApp' })
+    const whatsapp = page.getByRole('link', { name: 'Escríbenos por WhatsApp' }).first()
     await expect(whatsapp).toHaveAttribute('href', /wa\.me\/593996440430/)
   })
 
