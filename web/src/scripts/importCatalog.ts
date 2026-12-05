@@ -63,21 +63,27 @@ async function importProduct(payload: Payload, p: MappedProduct): Promise<'cread
 
   const media = await payload.create({ collection: 'media', data: { alt: p.name }, filePath: photo })
 
-  await payload.create({
-    collection: 'products',
-    data: {
-      name: p.name,
-      category: subId,
-      brand: brandId,
-      audience: p.audience ?? undefined,
-      kind: p.kind,
-      images: [media.id],
-      price: p.price ?? undefined,
-      tech: p.tech ?? undefined,
-      status: 'borrador',
-      source: p.source,
-    },
-  })
+  try {
+    await payload.create({
+      collection: 'products',
+      data: {
+        name: p.name,
+        category: subId,
+        brand: brandId,
+        audience: p.audience ?? undefined,
+        kind: p.kind,
+        images: [media.id],
+        price: p.price ?? undefined,
+        tech: p.tech ?? undefined,
+        status: 'borrador',
+        source: p.source,
+      },
+    })
+  } catch (error) {
+    // Si el producto falla, no dejar la foto huérfana.
+    await payload.delete({ collection: 'media', id: media.id }).catch(() => undefined)
+    throw error
+  }
   return 'creado'
 }
 
