@@ -10,7 +10,7 @@ const base =
 const variants: Record<Variant, string> = {
   primario: 'bg-queso text-tinta hover:bg-queso-oscuro hover:-translate-y-0.5',
   secundario: 'bg-tinta text-hueso hover:bg-black hover:-translate-y-0.5',
-  whatsapp: 'bg-[#25D366] text-tinta hover:brightness-95 hover:-translate-y-0.5',
+  whatsapp: 'bg-whatsapp text-tinta hover:brightness-95 hover:-translate-y-0.5',
   fantasma: 'border-2 border-tinta text-tinta hover:bg-tinta hover:text-hueso',
 }
 

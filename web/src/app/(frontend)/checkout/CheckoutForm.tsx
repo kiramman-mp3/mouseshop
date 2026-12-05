@@ -234,7 +234,7 @@ export function CheckoutForm({
               </div>
               <div className="min-w-0 flex-1 text-sm">
                 <p className="line-clamp-2 font-semibold">{i.name}</p>
-                {i.size && <p className="text-hueso/60">Talla {i.size}</p>}
+                {i.size && <p className="text-hueso/70">Talla {i.size}</p>}
               </div>
               <span className="text-sm font-semibold">{formatUSD(i.unitPrice * i.quantity)}</span>
             </li>
@@ -254,7 +254,7 @@ export function CheckoutForm({
             onChange={(e) => setCoupon(e.target.value.toUpperCase())}
             placeholder="Código de cupón"
             aria-label="Código de cupón"
-            className="h-11 min-w-0 flex-1 rounded-full bg-white/10 px-4 text-sm uppercase placeholder:normal-case placeholder:text-hueso/50 outline-none focus:bg-white/15"
+            className="h-11 min-w-0 flex-1 rounded-full bg-white/10 px-4 text-sm uppercase placeholder:normal-case placeholder:text-hueso/70 outline-none focus:bg-white/15"
           />
           <button type="button" onClick={() => setAppliedCoupon(coupon.trim())} className="rounded-full border-2 border-white/30 px-4 text-sm font-semibold hover:border-queso hover:text-queso">
             Aplicar
@@ -283,7 +283,7 @@ export function CheckoutForm({
                       : formatUSD(preview?.shippingCost ?? 0)}
             </dd>
           </div>
-          {preview?.shippingDays && method === 'servientrega' && <p className="text-xs text-hueso/50">Llega en {preview.shippingDays} hábiles.</p>}
+          {preview?.shippingDays && method === 'servientrega' && <p className="text-xs text-hueso/70">Llega en {preview.shippingDays} hábiles.</p>}
           {missingForFree > 0 && missingForFree < 60 && (
             <p className="text-xs text-queso">Te faltan {formatUSD(missingForFree)} para el envío gratis.</p>
           )}
@@ -305,7 +305,7 @@ export function CheckoutForm({
             'Hacer el pedido'
           )}
         </Button>
-        <p className="text-center text-xs text-hueso/50">Al hacer el pedido reservamos tus productos. Te escribimos para confirmar.</p>
+        <p className="text-center text-xs text-hueso/70">Al hacer el pedido reservamos tus productos. Te escribimos para confirmar.</p>
       </aside>
     </form>
   )

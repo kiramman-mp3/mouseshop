@@ -20,13 +20,13 @@ export async function Footer() {
         <div className="flex flex-col gap-5">
           <Image src="/brand/mouseshop-sello-negativo-fondo.svg" alt="Mouse Shop" width={120} height={120} unoptimized className="rounded-full" />
           <p className="max-w-xs text-hueso/70">Ropa, calzado, accesorios y tecnología originales, en Quero y con envío a todo el Ecuador.</p>
-          <a href={whatsappLink(phone, 'Hola Mouse Shop')} target="_blank" rel="noopener noreferrer" className="w-fit rounded-full bg-[#25D366] px-5 py-2.5 text-sm font-semibold text-tinta hover:brightness-95">
+          <a href={whatsappLink(phone, 'Hola Mouse Shop')} target="_blank" rel="noopener noreferrer" className="w-fit rounded-full bg-whatsapp px-5 py-2.5 text-sm font-semibold text-tinta hover:brightness-95">
             WhatsApp {phone.replace(/\s*\(.*\)/, '')}
           </a>
         </div>
 
         <div>
-          <h2 className="mb-4 font-sans text-sm font-semibold text-hueso/60">Comprar</h2>
+          <h2 className="mb-4 font-sans text-sm font-semibold text-hueso/70">Comprar</h2>
           <ul className="flex flex-col gap-2.5">
             {tree.map((c) => (
               <li key={c.id}>
@@ -37,7 +37,7 @@ export async function Footer() {
         </div>
 
         <div>
-          <h2 className="mb-4 font-sans text-sm font-semibold text-hueso/60">Ayuda</h2>
+          <h2 className="mb-4 font-sans text-sm font-semibold text-hueso/70">Ayuda</h2>
           <ul className="flex flex-col gap-2.5">
             <li><Link href="/miami" className="hover:text-queso">Pedidos desde Miami</Link></li>
             <li><Link href="/miami/seguimiento" className="hover:text-queso">Seguir mi pedido de Miami</Link></li>
@@ -47,7 +47,7 @@ export async function Footer() {
         </div>
 
         <div className="flex flex-col gap-4 text-sm text-hueso/80">
-          <h2 className="font-sans text-sm font-semibold text-hueso/60">La tienda</h2>
+          <h2 className="font-sans text-sm font-semibold text-hueso/70">La tienda</h2>
           <p className="flex gap-3"><MapPin className="size-4 shrink-0 text-queso" />{settings.address}</p>
           {settings.hours && <p className="flex gap-3"><Clock className="size-4 shrink-0 text-queso" />{settings.hours}</p>}
           <p className="flex gap-3"><Truck className="size-4 shrink-0 text-queso" />Envíos a todo el país por Servientrega</p>
@@ -65,7 +65,7 @@ export async function Footer() {
         </div>
       </div>
       <div className="border-t border-white/10">
-        <p className="mx-auto max-w-7xl px-4 py-5 text-xs text-hueso/50 sm:px-6">© {new Date().getFullYear()} Mouse Shop, Quero, Tungurahua.</p>
+        <p className="mx-auto max-w-7xl px-4 py-5 text-xs text-hueso/70 sm:px-6">© {new Date().getFullYear()} Mouse Shop, Quero, Tungurahua.</p>
       </div>
     </footer>
   )

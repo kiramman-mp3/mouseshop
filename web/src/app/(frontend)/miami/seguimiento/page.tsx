@@ -116,7 +116,7 @@ export default async function SeguimientoPage({ searchParams }: Props) {
                 {q!.deposit != null && <div className="flex justify-between"><dt className="text-hueso/70">Anticipo</dt><dd>{formatUSD(q!.deposit)}</dd></div>}
                 {q!.balance != null && <div className="flex justify-between"><dt className="text-hueso/70">Saldo al recibir</dt><dd>{formatUSD(q!.balance)}</dd></div>}
                 {q!.validUntil && req.status === 'cotizado' && (
-                  <p className="text-hueso/60">Válida hasta el {new Date(q!.validUntil).toLocaleDateString('es-EC', { day: 'numeric', month: 'long', timeZone: 'America/Guayaquil' })}.</p>
+                  <p className="text-hueso/70">Válida hasta el {new Date(q!.validUntil).toLocaleDateString('es-EC', { day: 'numeric', month: 'long', timeZone: 'America/Guayaquil' })}.</p>
                 )}
               </dl>
               {req.status === 'cotizado' && (

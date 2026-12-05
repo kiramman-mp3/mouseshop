@@ -141,7 +141,7 @@ export default async function ProductPage({ params }: Props) {
               <dl className="grid grid-cols-2 gap-x-4 gap-y-4">
                 {techRows.map(([k, v]) => (
                   <div key={k} className="pr-4">
-                    <dt className="text-sm text-hueso/60">{k}</dt>
+                    <dt className="text-sm text-hueso/70">{k}</dt>
                     <dd className="font-semibold">{v}</dd>
                   </div>
                 ))}

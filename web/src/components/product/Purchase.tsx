@@ -108,7 +108,7 @@ export function Purchase({ product, price, variants, whatsapp, soldOut }: Props)
         href={whatsappLink(whatsapp, message)}
         target="_blank"
         rel="noopener noreferrer"
-        className={`inline-flex h-13 w-full items-center justify-center gap-2 rounded-full font-semibold transition hover:-translate-y-0.5 ${price == null || soldOut ? 'bg-[#25D366] text-tinta' : 'border-2 border-tinta text-tinta hover:bg-tinta hover:text-hueso'}`}
+        className={`inline-flex h-13 w-full items-center justify-center gap-2 rounded-full font-semibold transition hover:-translate-y-0.5 ${price == null || soldOut ? 'bg-whatsapp text-tinta' : 'border-2 border-tinta text-tinta hover:bg-tinta hover:text-hueso'}`}
       >
         <MessageCircle className="size-5" /> Preguntar por WhatsApp
       </a>
