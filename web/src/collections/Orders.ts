@@ -3,6 +3,7 @@ import type { CollectionConfig } from 'payload'
 import { isOwner, isStaff } from '../access/roles'
 import { orderNumber } from '../lib/codes'
 import { provinciaOptions } from '../lib/ecuador'
+import { adjustStock } from '../lib/stock'
 
 export const ORDER_STATUSES = [
   { label: 'Pendiente de pago', value: 'pendiente' },
@@ -25,8 +26,20 @@ export const Orders: CollectionConfig = {
   access: { read: isStaff, create: isStaff, update: isStaff, delete: isOwner },
   hooks: {
     beforeChange: [
-      ({ data, operation }) => {
+      async ({ data, operation, originalDoc, req }) => {
         if (operation === 'create' && !data.orderNumber) data.orderNumber = orderNumber()
+
+        // Al cancelar un pedido que tenía stock reservado, se devuelve el stock.
+        if (operation === 'update' && data.status === 'cancelado' && originalDoc?.status !== 'cancelado' && originalDoc?.stockReserved) {
+          const lines = (originalDoc.items ?? []).map((i: { product: number | { id: number }; variantId?: string; quantity: number }) => ({
+            productId: typeof i.product === 'object' ? i.product.id : i.product,
+            variantId: i.variantId,
+            quantity: i.quantity,
+          }))
+          await adjustStock(req.payload, req, lines, 1)
+          data.stockReserved = false
+        }
+
         const subtotal = (data.items ?? []).reduce(
           (sum: number, i: { quantity?: number; unitPrice?: number }) => sum + (i.quantity ?? 0) * (i.unitPrice ?? 0),
           0,
@@ -52,6 +65,7 @@ export const Orders: CollectionConfig = {
           fields: [
             { name: 'product', label: 'Producto', type: 'relationship', relationTo: 'products', required: true },
             { name: 'variant', label: 'Talla / color', type: 'text' },
+            { name: 'variantId', type: 'text', admin: { hidden: true } },
             { name: 'quantity', label: 'Cantidad', type: 'number', required: true, min: 1, defaultValue: 1 },
             { name: 'unitPrice', label: 'Precio unitario', type: 'number', required: true, min: 0 },
           ],
@@ -67,7 +81,13 @@ export const Orders: CollectionConfig = {
         { name: 'total', label: 'Total', type: 'number', admin: { readOnly: true } },
       ],
     },
-    { name: 'coupon', label: 'Cupón', type: 'relationship', relationTo: 'coupons' },
+    {
+      type: 'row',
+      fields: [
+        { name: 'coupon', label: 'Cupón', type: 'relationship', relationTo: 'coupons' },
+        { name: 'couponCode', label: 'Código usado', type: 'text', admin: { readOnly: true } },
+      ],
+    },
     {
       type: 'row',
       fields: [
@@ -131,5 +151,23 @@ export const Orders: CollectionConfig = {
       admin: { position: 'sidebar' },
     },
     { name: 'notes', label: 'Notas', type: 'textarea', admin: { position: 'sidebar' } },
+    {
+      name: 'stockReserved',
+      label: 'Stock reservado',
+      type: 'checkbox',
+      defaultValue: false,
+      admin: {
+        position: 'sidebar',
+        readOnly: true,
+        description: 'Se marca al comprar en la web. Si cancelas el pedido, el stock vuelve solo.',
+      },
+    },
+    {
+      name: 'accessToken',
+      type: 'text',
+      index: true,
+      access: { read: ({ req }) => Boolean(req.user) },
+      admin: { hidden: true },
+    },
   ],
 }
