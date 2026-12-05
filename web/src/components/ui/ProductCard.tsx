@@ -40,7 +40,7 @@ export function ProductCard({ href, name, brand, image, price, salePrice, isNew,
         </div>
       </div>
       <div className="flex flex-1 flex-col gap-1 p-4">
-        {brand && <span className="text-xs font-semibold uppercase tracking-wider text-raton">{brand}</span>}
+        {brand && <span className="text-sm font-semibold text-raton">{brand}</span>}
         <h3 className="font-sans text-base font-semibold leading-snug">{name}</h3>
         <div className="mt-auto flex items-end justify-between gap-2 pt-2">
           <Price price={price} salePrice={salePrice} />
