@@ -34,7 +34,7 @@ La tienda vende por un grupo de WhatsApp. Los productos se pierden entre mensaje
 3. El dueño revisa el catálogo en el panel: pone precio y stock a muchos productos a la vez en la revisión rápida, separa las fotos con varios productos y publica.
 4. El cliente navega la tienda: inicio con una escena 3D, catálogo con filtros y búsqueda, y ficha de cada producto con selector de talla.
 5. Compra sin cuenta: el servidor recalcula precio, cupón y envío, reserva el stock y crea el pedido con un número propio (`MS-261204-7KQ3`).
-6. En la página de su pedido, el cliente ve el estado y cómo pagar: con tarjeta en la página de PayPhone (se confirma sola) o con el QR de DeUna! o una transferencia, subiendo la foto del comprobante.
+6. En la página de su pedido, el cliente ve el estado y cómo pagar: con tarjeta en la página de PayPhone o en la app DeUna! (las dos se confirman solas), o con una transferencia, subiendo la foto del comprobante.
 7. Las solicitudes desde Miami se hacen desde la web, reciben un código `MIA-XXXXXX` y se siguen con ese código y el celular.
 8. El dueño ve en el inicio del panel lo que tiene que atender: pedidos, comprobantes, solicitudes de Miami y productos sin precio.
 9. Cada vez que cambia el estado de un pedido, el cliente recibe un correo (si dejó su correo) y el dueño puede avisarle por WhatsApp con el mensaje ya escrito.
@@ -75,6 +75,7 @@ Para el dueño y los vendedores de la tienda, que administran todo desde el pane
 - **Inicio del panel**: ventas del día y del mes, pedidos por atender, comprobantes por revisar, solicitudes de Miami, productos sin precio, stock bajo (con el límite en Configuración) y los productos más vistos.
 - **Revisión rápida del catálogo**: en `/admin/revision`, una fila por producto con foto, precio, oferta, stock por talla y estado; se guarda con Enter. Filtra sin precio, con tallas agotadas o borradores, y muestra primero los más vistos.
 - **Pago con tarjeta (PayPhone)**: el cliente paga en la página segura de PayPhone y la web confirma el pago al volver; el pedido pasa solo a "Pagado" si el monto coincide. La opción aparece cuando se configura el token de la tienda.
+- **Cobro directo con DeUna!**: en el celular, un botón abre la app DeUna! con el monto listo; en la computadora se muestra el QR y un código. La web consulta el estado y el pedido pasa solo a "Pagado" con el número de transferencia. Sin las credenciales de DeUna Negocios, sigue el QR fijo con comprobante.
 - **Lista para producción**: fotos en un bucket compatible con S3 (Cloudflare R2), migraciones probadas en una base vacía, scripts para copiar la base y las fotos, fotos achicadas en el navegador antes de subirse y cabeceras de seguridad.
 - **Avisos de pedidos**: correo al cliente cuando pide y en cada cambio de estado (con la guía de Servientrega al enviar), correo a la tienda por cada pedido o solicitud de Miami, y un botón "Avisar por WhatsApp" en el panel con el mismo texto.
 - **Visitas por producto**: se cuentan una vez por sesión del navegador, sin contar recargas ni buscadores.
@@ -90,7 +91,7 @@ Para el dueño y los vendedores de la tienda, que administran todo desde el pane
 - **Base de datos**: PostgreSQL 17 (en Docker para desarrollo) con migraciones de Payload.
 - **Pruebas**: Vitest 4 con Testing Library (lógica, componentes y pruebas contra la base) y Playwright 1.63 (flujos en el navegador).
 - **Herramientas del catálogo**: Python 3 (solo biblioteca estándar).
-- **Pagos**: PayPhone (botón de pago por redirección) para tarjetas.
+- **Pagos**: PayPhone (botón de pago por redirección) para tarjetas y la API de pagos de DeUna Negocios para DeUna!.
 - **Despliegue**: preparado para Vercel, Neon y Cloudflare R2 con `@payloadcms/storage-s3`; sin publicar (ver la sección Despliegue).
 
 ---
@@ -136,7 +137,7 @@ mouseshop/
 ├── DECISIONES.md               # Registro de cada decisión del proyecto y su motivo
 ├── docs/
 │   ├── capturas/               # Imágenes de este README
-│   ├── despliegue.md           # Guía para publicar: Vercel, Neon, R2, dominio y PayPhone
+│   ├── despliegue.md           # Guía para publicar: Vercel, Neon, R2, dominio, PayPhone y DeUna!
 │   └── plan-implementacion.md  # Plan por fases, decisiones y pendientes
 └── web/                        # Aplicación Next.js + Payload
     ├── docker-compose.yml      # PostgreSQL local
@@ -144,7 +145,7 @@ mouseshop/
     ├── .env.example            # Variables de entorno de ejemplo
     ├── src/
     │   ├── access/             # Reglas de acceso por rol (dueño, vendedor)
-    │   ├── app/(frontend)/     # Tienda: inicio, catalogo, producto, checkout, pedido, pago (PayPhone), miami, tienda, envios, sitemap
+    │   ├── app/(frontend)/     # Tienda: inicio, catalogo, producto, checkout, pedido, pago (PayPhone y aviso de DeUna!), miami, tienda, envios, sitemap
     │   ├── app/(payload)/      # Panel /admin, API y estilos del panel (custom.scss)
     │   ├── app/robots.ts       # robots.txt
     │   ├── collections/        # Productos, categorías, marcas, fotos, clientes, pedidos, cupones, Miami, usuarios
@@ -156,16 +157,16 @@ mouseshop/
     │   ├── components/ui/      # Botón, logo, precio, etiquetas, tallas, tarjeta de producto
     │   ├── fields/slug.ts      # Slug automático y único
     │   ├── globals/Settings.ts # Configuración de la tienda
-    │   ├── lib/                # Envío y cupones, stock, tallas, cotización Miami, avisos, revisión, PayPhone, fotos en la nube, códigos, WhatsApp, formato
+    │   ├── lib/                # Envío y cupones, stock, tallas, cotización Miami, avisos, revisión, PayPhone, DeUna!, fotos en la nube, códigos, WhatsApp, formato
     │   ├── lib/cart/           # Carrito: reglas y estado guardado en el navegador
-    │   ├── lib/store/          # Consultas de la tienda, pedidos, pago con tarjeta y solicitudes de Miami
+    │   ├── lib/store/          # Consultas de la tienda, pedidos, pago con tarjeta, cobro con DeUna! y solicitudes de Miami
     │   ├── migrations/         # Migraciones de la base para producción
     │   ├── scripts/            # importCatalog.ts, seedDemo.ts y uploadMedia.ts (fotos al bucket)
     │   └── payload.config.ts   # Configuración de Payload
     └── tests/
         ├── int/                # Pruebas de Vitest (reglas puras y contra la base)
-        ├── e2e/                # Playwright: inicio, compra completa, tarjeta, Miami, filtros, revisión y panel
-        └── helpers/            # Usuario y producto de prueba que se borran solos, y PayPhone simulado
+        ├── e2e/                # Playwright: inicio, compra completa, tarjeta, DeUna!, Miami, filtros, revisión y panel
+        └── helpers/            # Usuario y producto de prueba que se borran solos, y PayPhone y DeUna! simulados
 ```
 
 ---
@@ -276,6 +277,7 @@ Todos se corren desde `web/`.
 | `npm run media:upload` | Sube `web/media` al bucket de producción (lee `.env.production`; `DRY_RUN=1` solo cuenta) |
 | `bash scripts/db-to-production.sh` | Copia la base local a una base de producción vacía (`PROD_DATABASE_URL`) |
 | `PAYPHONE_E2E=1 npm run test:e2e` | Incluye la prueba del pago con tarjeta; el servidor debe arrancar con `PAYPHONE_TOKEN=TOKEN-PRUEBA` y `PAYPHONE_API_URL=http://localhost:9200/api/button` |
+| `DEUNA_E2E=1 npm run test:e2e -- deuna` | Prueba del cobro con DeUna!; el servidor debe arrancar con `DEUNA_API_KEY=KEY-PRUEBA`, `DEUNA_API_SECRET=SECRETO-PRUEBA`, `DEUNA_POS_ID=462` y `DEUNA_API_URL=http://localhost:9300` |
 
 ---
 
@@ -291,6 +293,8 @@ El código está listo para publicar, pero todavía no se publicó: faltan las c
 | `S3_BUCKET`, `S3_ENDPOINT`, `S3_REGION`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `S3_PUBLIC_URL` | Sí | Bucket de fotos y su dominio público |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` | No | Cuenta de correo para los avisos |
 | `PAYPHONE_TOKEN`, `PAYPHONE_STORE_ID` | No | Cobro con tarjeta |
+| `DEUNA_API_KEY`, `DEUNA_API_SECRET`, `DEUNA_POS_ID` | No | Cobro directo con DeUna! |
+| `DEUNA_ENV`, `DEUNA_WEBHOOK_SECRET` | No | `pruebas` para el servidor de pruebas de DeUna; clave secreta de la dirección del aviso |
 
 Las migraciones se aplican solas al arrancar. Para llevar lo hecho en local: `scripts/db-to-production.sh` copia la base y `npm run media:upload` sube las fotos.
 
@@ -328,8 +332,9 @@ Al conectar el almacenamiento de imágenes se sumarán sus credenciales.
 | Stock | Se resta al crear el pedido, en la misma transacción; vuelve solo si el pedido se cancela |
 | Envío | Retiro en Quero gratis; Servientrega según la zona de la provincia; gratis desde el monto configurado; provincia sin zona: "a coordinar" |
 | Cupones | % o monto fijo, vigencia por día en hora de Ecuador, compra mínima y categorías excluidas |
-| Pagos | Contra entrega solo con envío; en el local solo con retiro; tarjeta solo si PayPhone está configurado |
+| Pagos | Contra entrega solo con envío; en el local solo con retiro; tarjeta solo si PayPhone está configurado; DeUna! por la app solo si DeUna Negocios está configurado |
 | Tarjeta | Se confirma con PayPhone al volver; pasa a "Pagado" solo si el estado es aprobado y el monto y el id del intento coinciden |
+| DeUna! | Cobro de 15 minutos que se reutiliza al recargar; se consulta cada 20 s (DeUna permite 3 por minuto) y pasa a "Pagado" solo si DeUna dice APPROVED y el monto y la referencia coinciden. El aviso de DeUna solo dispara esa consulta |
 | Datos | Celular de Ecuador de 10 dígitos; dirección obligatoria si hay envío |
 
 ---
@@ -409,7 +414,7 @@ Los impuestos de importación son una estimación. El valor real depende de la c
 
 ### Lo que queda por confirmar
 
-El detalle está en `docs/plan-implementacion.md` y en `DECISIONES.md`. Lo principal: precios y stock real (hoy hay stock 1 por talla como demostración), datos de DeUna! y cuentas bancarias, tarifas de Servientrega, horario, política de cambios de talla, RUC y facturación, garantía de la tecnología usada, condiciones del courier para Miami, la cuenta de correo para los avisos, la cuenta de comercio de PayPhone, si conviene separar el IVA en los cobros con tarjeta y la licencia del código. Los valores de ejemplo dicen "POR CONFIRMAR" y se cambian en Configuración.
+El detalle está en `docs/plan-implementacion.md` y en `DECISIONES.md`. Lo principal: precios y stock real (hoy hay stock 1 por talla como demostración), datos de DeUna! y cuentas bancarias, tarifas de Servientrega, horario, política de cambios de talla, RUC y facturación, garantía de la tecnología usada, condiciones del courier para Miami, la cuenta de correo para los avisos, la cuenta de comercio de PayPhone, el contrato de DeUna Negocios con su documentación de la API, si conviene separar el IVA en los cobros con tarjeta y la licencia del código. Los valores de ejemplo dicen "POR CONFIRMAR" y se cambian en Configuración.
 
 ---
 
@@ -434,6 +439,8 @@ El detalle está en `docs/plan-implementacion.md` y en `DECISIONES.md`. Lo princ
 - [ ] Fase 7: publicar (cuentas de Vercel, Neon, R2 y dominio del dueño)
 - [x] Fase 8: pago con tarjeta por PayPhone (probado con un PayPhone simulado)
 - [ ] Fase 8: activar PayPhone con la cuenta de comercio y probar en su entorno de pruebas
+- [x] Cobro directo con DeUna! por la app (probado con un DeUna simulado)
+- [ ] Activar DeUna! con las credenciales de DeUna Negocios y probar en su servidor de pruebas
 
 ---
 
@@ -441,7 +448,7 @@ El detalle está en `docs/plan-implementacion.md` y en `DECISIONES.md`. Lo princ
 
 | Nombre | Commits |
 |---|---|
-| Johan Rodríguez | 219 |
+| Johan Rodríguez | 231 |
 
 ---
 
