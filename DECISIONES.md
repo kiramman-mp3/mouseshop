@@ -106,3 +106,17 @@ Se agregan a medida que se toman.
 | Lista de productos con miniatura de la foto y 25 por página. | Con 472 productos, la foto es la forma más rápida de reconocerlos. |
 | Logo y favicon de la marca en el panel. Los estilos del panel usan las variables de Payload. | Que se sienta parte de Mouse Shop y se vea bien en modo claro y oscuro. |
 | Las capturas del panel se hacen con un usuario temporal que se borra al terminar; la cuenta del dueño no se toca. | No mezclar datos de prueba con la cuenta real. |
+
+### Mejoras de la web (5 de diciembre de 2026)
+
+| Decisión | Motivo |
+|---|---|
+| Aviso de stock bajo en el inicio del panel, con el límite editable en Configuración ("Avisar stock bajo desde", 1 unidad por defecto). Suma todas las tallas del producto y dice qué tallas quedan. | Cada tienda decide cuándo reponer; con una unidad por talla, el aviso por talla sola sería ruido. |
+| Filtro por talla en el catálogo, agrupado por sistema (letras, EUR, US, niños, otras) y con cuántos productos tiene cada talla. Solo aparecen tallas con stock en la categoría que se está viendo. | Es lo primero que filtra quien compra calzado; mostrar tallas sin stock frustra. |
+| Una talla doble como "9 US / 42.5 EUR" aparece al filtrar por "9 US" y por "42.5 EUR". | El cliente busca en el sistema que conoce. |
+| El filtro por talla se resuelve en el servidor con las variantes (talla y stock en la misma fila) y después se consulta por id. | La base no puede exigir que talla y stock coincidan en la misma variante; con 472 productos es rápido. |
+| Visitas por producto: se cuentan desde el navegador una vez por sesión y se suman con un UPDATE directo, sin cambiar la fecha de modificación. | No se inflan con recargas ni con buscadores, y el sitemap conserva la fecha real del producto. |
+| "Lo más visto" en el panel marca los productos sin precio con "Ponle precio: se está mirando". | Convierte la estadística en una tarea concreta para vender más. |
+| Orden del inicio del panel: pedidos para atender, stock bajo, lo más visto. | De lo más urgente a lo que puede esperar. |
+| Pruebas nuevas en el navegador: compra completa con DeUna! y comprobante (con su limpieza), pedido desde Miami cotizado y seguimiento, y filtro por talla. Usan un producto de prueba propio, no los de la demo. | Cubren los flujos donde un error cuesta dinero, sin alterar los datos de la tienda. |
+| `.gitattributes` fija finales de línea LF en `payload-types.ts` e `importMap.js`. | Payload los genera con LF y en Windows aparecían como modificados sin cambios reales. |

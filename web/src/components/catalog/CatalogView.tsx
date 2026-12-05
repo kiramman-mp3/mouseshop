@@ -2,7 +2,7 @@ import Link from 'next/link'
 
 import { ProductCard } from '@/components/ui'
 import { audienceLabels, toCard } from '@/lib/store/products'
-import { getBrandsWithCount, getProducts, type CategoryNode } from '@/lib/store/queries'
+import { getBrandsWithCount, getProducts, getSizeOptions, type CategoryNode } from '@/lib/store/queries'
 import { catalogHref, parseCatalogParams, type RawParams } from '@/lib/store/searchParams'
 
 import { FilterBar } from './FilterBar'
@@ -19,7 +19,11 @@ type Props = {
 
 export async function CatalogView({ base, params, title, intro, categorySlug, main, activeSub }: Props) {
   const filters = parseCatalogParams(params)
-  const [result, brands] = await Promise.all([getProducts({ ...filters, category: categorySlug }), getBrandsWithCount()])
+  const [result, brands, sizes] = await Promise.all([
+    getProducts({ ...filters, category: categorySlug }),
+    getBrandsWithCount(),
+    getSizeOptions(categorySlug),
+  ])
   const products = result.docs
 
   const pages = Array.from({ length: result.totalPages }, (_, i) => i + 1).filter(
@@ -78,10 +82,12 @@ export async function CatalogView({ base, params, title, intro, categorySlug, ma
       <FilterBar
         brands={brands.map((b) => ({ value: b.slug, label: `${b.name} (${b.count})` }))}
         audiences={Object.entries(audienceLabels).map(([value, label]) => ({ value, label }))}
+        sizes={sizes}
         current={{
           q: filters.q ?? '',
           marca: filters.brand ?? '',
           publico: filters.audience ?? '',
+          talla: filters.size ?? '',
           orden: filters.sort ?? 'nuevos',
           conprecio: filters.priced ? '1' : '',
         }}

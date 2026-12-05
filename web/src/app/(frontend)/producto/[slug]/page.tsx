@@ -6,6 +6,7 @@ import { notFound } from 'next/navigation'
 
 import { Gallery } from '@/components/product/Gallery'
 import { Purchase } from '@/components/product/Purchase'
+import { ViewTracker } from '@/components/product/ViewTracker'
 import { Badge, Price, ProductCard } from '@/components/ui'
 import { mediaUrl } from '@/lib/store/media'
 import {
@@ -90,6 +91,7 @@ export default async function ProductPage({ params }: Props) {
 
   return (
     <div className="mx-auto max-w-7xl px-4 pb-20 pt-8 sm:px-6">
+      <ViewTracker productId={p.id} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />
       <nav aria-label="Ruta" className="mb-6 text-sm text-raton">
         <Link href="/catalogo" className="hover:text-tinta">Catálogo</Link>

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { parseSizes } from '@/lib/sizes'
+import { compareSizes, hasSizeInStock, parseSizes, sizeGroup, sizeTokens } from '@/lib/sizes'
 
 describe('parseSizes', () => {
   it.each([
@@ -27,5 +27,32 @@ describe('parseSizes', () => {
     ['', []],
   ])('%s', (text, expected) => {
     expect(parseSizes(text)).toEqual(expected)
+  })
+})
+
+describe('filtro por talla', () => {
+  it('separa las tallas dobles', () => {
+    expect(sizeTokens('9 US / 42.5 EUR')).toEqual(['9 US', '42.5 EUR'])
+    expect(sizeTokens('M')).toEqual(['M'])
+    expect(sizeTokens(null)).toEqual([])
+  })
+  it('agrupa por sistema', () => {
+    expect(sizeGroup('XL')).toBe('Letras')
+    expect(sizeGroup('38.5 EUR')).toBe('EUR')
+    expect(sizeGroup('9 US')).toBe('US')
+    expect(sizeGroup('4-5 años')).toBe('Niños')
+    expect(sizeGroup('6Y')).toBe('Niños')
+    expect(sizeGroup('W24-L28')).toBe('Otras')
+  })
+  it('ordena por grupo y dentro del grupo', () => {
+    expect(['9 US', 'XL', '38 EUR', 'S', '36.5 EUR', '4-5 años', '8.5 US'].sort(compareSizes)).toEqual([
+      'S', 'XL', '36.5 EUR', '38 EUR', '8.5 US', '9 US', '4-5 años',
+    ])
+  })
+  it('solo cuenta tallas con stock', () => {
+    const variants = [{ size: '9 US / 42.5 EUR', stock: 1 }, { size: '10 US', stock: 0 }]
+    expect(hasSizeInStock(variants, '42.5 EUR')).toBe(true)
+    expect(hasSizeInStock(variants, '10 US')).toBe(false)
+    expect(hasSizeInStock(variants, '2 US')).toBe(false)
   })
 })

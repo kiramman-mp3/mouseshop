@@ -5,7 +5,8 @@ import { usePathname, useRouter } from 'next/navigation'
 import { useState, useTransition } from 'react'
 
 type Option = { value: string; label: string }
-type Current = { q: string; marca: string; publico: string; orden: string; conprecio: string }
+type Current = { q: string; marca: string; publico: string; talla: string; orden: string; conprecio: string }
+type SizeGroup = { group: string; sizes: { value: string; count: number }[] }
 
 const SORTS: Option[] = [
   { value: 'nuevos', label: 'Más recientes' },
@@ -17,7 +18,7 @@ const SORTS: Option[] = [
 const selectClass =
   'h-11 rounded-full border-2 border-hueso-oscuro bg-blanco px-4 pr-9 text-sm font-semibold outline-none focus:border-tinta'
 
-export function FilterBar({ brands, audiences, current }: { brands: Option[]; audiences: Option[]; current: Current }) {
+export function FilterBar({ brands, audiences, sizes, current }: { brands: Option[]; audiences: Option[]; sizes: SizeGroup[]; current: Current }) {
   const router = useRouter()
   const pathname = usePathname()
   const [pending, startTransition] = useTransition()
@@ -34,6 +35,7 @@ export function FilterBar({ brands, audiences, current }: { brands: Option[]; au
     current.q && { key: 'q' as const, label: `“${current.q}”` },
     current.marca && { key: 'marca' as const, label: brands.find((b) => b.value === current.marca)?.label.replace(/ \(\d+\)$/, '') ?? current.marca },
     current.publico && { key: 'publico' as const, label: audiences.find((a) => a.value === current.publico)?.label ?? current.publico },
+    current.talla && { key: 'talla' as const, label: `Talla ${current.talla}` },
     current.conprecio && { key: 'conprecio' as const, label: 'Con precio' },
   ].filter(Boolean) as { key: keyof Current; label: string }[]
 
@@ -64,6 +66,18 @@ export function FilterBar({ brands, audiences, current }: { brands: Option[]; au
           <option key={a.value} value={a.value}>{a.label}</option>
         ))}
       </select>
+      {sizes.length > 0 && (
+        <select aria-label="Talla" value={current.talla} onChange={(e) => apply({ talla: e.target.value })} className={`${selectClass} max-w-48`}>
+          <option value="">Todas las tallas</option>
+          {sizes.map((g) => (
+            <optgroup key={g.group} label={g.group === 'Niños' ? 'Niños (edad)' : g.group}>
+              {g.sizes.map((s) => (
+                <option key={s.value} value={s.value}>{`${s.value} (${s.count})`}</option>
+              ))}
+            </optgroup>
+          ))}
+        </select>
+      )}
       <select aria-label="Marca" value={current.marca} onChange={(e) => apply({ marca: e.target.value })} className={`${selectClass} max-w-56`}>
         <option value="">Todas las marcas</option>
         {brands.map((b) => (
