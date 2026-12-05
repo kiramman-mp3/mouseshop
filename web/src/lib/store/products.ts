@@ -48,7 +48,6 @@ function ageInDays(p: Pick<Product, 'createdAt' | 'source'>, now = Date.now()): 
 
 export function toCard(p: Product) {
   const image = firstImage(p.images, 'card') ?? { src: '/brand/mouseshop-sello.svg', alt: p.name }
-  const stock = totalStock(p)
   return {
     href: `/producto/${p.slug}`,
     name: p.name,
@@ -57,7 +56,8 @@ export function toCard(p: Product) {
     price: p.price ?? null,
     salePrice: p.salePrice ?? null,
     soldOut: isSoldOut(p),
-    stockLeft: stock,
+    // El aviso de pocas unidades se muestra en la ficha, por talla; en la tarjeta sería ruido.
+    stockLeft: null,
     isNew: ageInDays(p) <= 14,
   }
 }
