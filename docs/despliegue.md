@@ -41,7 +41,8 @@ Funcionan con las mismas variables; esta guía detalla Vercel.
 
 1. En Cloudflare, crea un bucket en R2, por ejemplo `mouseshop-fotos`.
 2. En **Settings → Public access**, conecta un subdominio propio (por ejemplo `fotos.mouseshop.ec`). Ese es el valor de
-   `S3_PUBLIC_URL`. Las fotos se sirven desde ahí, rápido y sin pasar por el servidor.
+   `S3_PUBLIC_URL`, y es obligatorio: las fotos se sirven desde ahí, rápido y sin pasar por el servidor.
+   Mientras no haya dominio propio sirve la dirección pública `https://pub-<id>.r2.dev` que da Cloudflare.
 3. En **Settings → CORS policy**, permite que el panel suba fotos directo al bucket:
 
    ```json
@@ -65,6 +66,7 @@ Funcionan con las mismas variables; esta guía detalla Vercel.
    S3_REGION=auto
    S3_ACCESS_KEY_ID=...
    S3_SECRET_ACCESS_KEY=...
+   S3_PUBLIC_URL=https://fotos.mouseshop.ec
    ```
 
    ```bash
@@ -89,7 +91,7 @@ Funcionan con las mismas variables; esta guía detalla Vercel.
 | `PAYLOAD_SECRET` | Sí | Clave nueva, larga y aleatoria; distinta a la de desarrollo |
 | `NEXT_PUBLIC_SITE_URL` | Sí | `https://mouseshop.ec` (sin barra al final) |
 | `S3_BUCKET`, `S3_ENDPOINT`, `S3_REGION`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` | Sí | Los del bucket de R2 |
-| `S3_PUBLIC_URL` | Recomendada | `https://fotos.mouseshop.ec` |
+| `S3_PUBLIC_URL` | Sí | `https://fotos.mouseshop.ec` (o la dirección `r2.dev` pública del bucket). Sin ella las fotos se quedan en el disco, que en Vercel se borra. |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` | No | Cuenta de correo para los avisos |
 | `PAYPHONE_TOKEN`, `PAYPHONE_STORE_ID` | No | Para cobrar con tarjeta (ver la sección de PayPhone en el README) |
 
