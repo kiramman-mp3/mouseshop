@@ -1,6 +1,6 @@
 import type { CollectionConfig } from 'payload'
 
-import { isOwner, isOwnerField, isStaff } from '../access/roles'
+import { hasRole, isOwner, isOwnerField, isStaff } from '../access/roles'
 
 export const Users: CollectionConfig = {
   slug: 'users',
@@ -16,7 +16,7 @@ export const Users: CollectionConfig = {
     create: isOwner,
     update: ({ req, id }) => req.user?.role === 'dueno' || req.user?.id === id,
     delete: isOwner,
-    admin: isStaff,
+    admin: ({ req }) => hasRole(req.user, 'dueno', 'vendedor'),
   },
   fields: [
     { name: 'name', label: 'Nombre', type: 'text', required: true },
