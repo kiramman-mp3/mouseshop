@@ -8,7 +8,7 @@ export type ReviewStatus = (typeof REVIEW_STATUSES)[number]
 
 export const REVIEW_FILTERS = [
   { value: 'sin-precio', label: 'Sin precio' },
-  { value: 'sin-stock', label: 'Sin stock' },
+  { value: 'sin-stock', label: 'Con tallas agotadas' },
   { value: 'borradores', label: 'Borradores' },
   { value: 'todos', label: 'Todos' },
 ] as const
