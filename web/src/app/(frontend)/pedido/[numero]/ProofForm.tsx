@@ -4,12 +4,14 @@ import { Upload } from 'lucide-react'
 import { useActionState, useState } from 'react'
 
 import { Button } from '@/components/ui/Button'
+import { shrinkInputFile } from '@/lib/image/shrink'
 
 import { uploadProof, type ProofState } from './actions'
 
 export function ProofForm({ orderNumber, token }: { orderNumber: string; token: string }) {
   const [state, action, pending] = useActionState<ProofState, FormData>(uploadProof, null)
   const [fileName, setFileName] = useState('')
+  const [preparing, setPreparing] = useState(false)
   if (state?.ok) return <p className="rounded-xl bg-queso p-4 font-semibold">{state.message}</p>
   return (
     <form action={action} className="flex flex-col gap-3">
@@ -25,11 +27,19 @@ export function ProofForm({ orderNumber, token }: { orderNumber: string; token: 
           accept="image/*"
           required
           className="sr-only"
-          onChange={(e) => setFileName(e.target.files?.[0]?.name ?? '')}
+          onChange={async (e) => {
+            const input = e.currentTarget
+            setPreparing(true)
+            const file = await shrinkInputFile(input)
+            setFileName(file?.name ?? '')
+            setPreparing(false)
+          }}
         />
       </label>
       {state && !state.ok && <p role="alert" className="text-sm font-semibold text-oferta">{state.message}</p>}
-      <Button type="submit" variant="secundario" disabled={pending}>{pending ? 'Subiendo…' : 'Enviar comprobante'}</Button>
+      <Button type="submit" variant="secundario" disabled={pending || preparing}>
+        {preparing ? 'Preparando foto…' : pending ? 'Subiendo…' : 'Enviar comprobante'}
+      </Button>
     </form>
   )
 }

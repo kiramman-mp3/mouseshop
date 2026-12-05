@@ -5,6 +5,7 @@ import Link from 'next/link'
 import React, { useActionState, useState } from 'react'
 
 import { Button, buttonClasses } from '@/components/ui/Button'
+import { shrinkInputFile } from '@/lib/image/shrink'
 
 import { type MiamiFormState, requestMiami } from './actions'
 
@@ -25,6 +26,7 @@ function Field({ label, error, hint, children, className = '' }: { label: string
 export function MiamiForm() {
   const [state, action, pending] = useActionState<MiamiFormState, FormData>(requestMiami, null)
   const [photoName, setPhotoName] = useState('')
+  const [preparing, setPreparing] = useState(false)
 
   if (state?.ok) {
     const href = `/miami/seguimiento?codigo=${state.trackingCode}&celular=${state.phone}`
@@ -74,7 +76,14 @@ export function MiamiForm() {
             <b className="block">{photoName ? 'Foto lista' : 'Foto o captura (opcional)'}</b>
             <span className="text-raton">{photoName || 'Si no tienes el enlace, una captura nos sirve.'}</span>
           </span>
-          <input type="file" name="photo" accept="image/*" className="sr-only" onChange={(e) => setPhotoName(e.target.files?.[0]?.name ?? '')} />
+          <input type="file" name="photo" accept="image/*" className="sr-only" onChange={async (e) => {
+              const input = e.currentTarget
+              setPreparing(true)
+              const file = await shrinkInputFile(input)
+              setPhotoName(file?.name ?? '')
+              setPreparing(false)
+            }}
+          />
         </label>
         {err.photo && <p className="text-sm font-semibold text-oferta sm:col-span-2">{err.photo}</p>}
       </fieldset>
@@ -102,8 +111,12 @@ export function MiamiForm() {
       {state && !state.ok && (
         <p role="alert" className="rounded-xl bg-oferta p-3 text-sm font-semibold text-tinta">{state.error}</p>
       )}
-      <Button type="submit" size="lg" disabled={pending} className="self-start">
-        {pending ? (
+      <Button type="submit" size="lg" disabled={pending || preparing} className="self-start">
+        {preparing ? (
+          <>
+            <Loader2 className="size-5 animate-spin" /> Preparando foto…
+          </>
+        ) : pending ? (
           <>
             <Loader2 className="size-5 animate-spin" /> Enviando…
           </>
