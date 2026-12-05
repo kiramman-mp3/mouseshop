@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest'
 
-import { toSlug } from '@/fields/slug'
+import { toSlug, uniqueSlug } from '@/fields/slug'
+
+describe('uniqueSlug', () => {
+  it('agrega un número si el slug está ocupado', async () => {
+    const taken = new Set(['zapatilla-puma', 'zapatilla-puma-2'])
+    expect(await uniqueSlug('zapatilla-puma', async (s) => taken.has(s))).toBe('zapatilla-puma-3')
+    expect(await uniqueSlug('pupo-nike', async (s) => taken.has(s))).toBe('pupo-nike')
+  })
+})
 
 describe('toSlug', () => {
   it('quita tildes, eñes y símbolos', () => {
