@@ -27,6 +27,14 @@ export const Settings: GlobalConfig = {
             },
             { name: 'hours', label: 'Horario', type: 'text' },
             {
+              name: 'notifyEmail',
+              label: 'Correo para avisos de la tienda',
+              type: 'email',
+              // La configuración es pública (la web la lee); este correo no.
+              access: { read: ({ req }) => Boolean(req.user) },
+              admin: { description: 'Aquí llega un aviso por cada pedido nuevo y cada solicitud de Miami. Déjalo vacío para no recibirlos.' },
+            },
+            {
               name: 'lowStockThreshold',
               label: 'Avisar stock bajo desde (unidades)',
               type: 'number',
