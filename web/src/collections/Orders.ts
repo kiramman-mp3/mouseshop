@@ -138,6 +138,35 @@ export const Orders: CollectionConfig = {
       ],
     },
     {
+      name: 'deunaPay',
+      label: 'Cobro con DeUna! (API)',
+      type: 'group',
+      admin: {
+        condition: (data) => data?.paymentMethod === 'deuna' && Boolean(data?.deunaPay?.transactionId),
+        description: 'Lo llena la web cuando el cliente paga desde el botón de DeUna!. Las devoluciones se hacen en DeUna Negocios.',
+      },
+      fields: [
+        {
+          type: 'row',
+          fields: [
+            { name: 'transactionId', label: 'Id de DeUna', type: 'text', index: true, admin: { readOnly: true } },
+            { name: 'reference', label: 'Referencia', type: 'text', index: true, admin: { readOnly: true } },
+            { name: 'transferNumber', label: 'N.º de transferencia', type: 'text', admin: { readOnly: true } },
+          ],
+        },
+        { name: 'deeplink', label: 'Enlace de pago', type: 'text', admin: { readOnly: true } },
+        { name: 'qr', type: 'textarea', admin: { hidden: true } },
+        { name: 'numericCode', label: 'Código numérico', type: 'text', admin: { readOnly: true } },
+        {
+          type: 'row',
+          fields: [
+            { name: 'expiresAt', label: 'Vence', type: 'date', admin: { readOnly: true, date: { pickerAppearance: 'dayAndTime' } } },
+            { name: 'paidAt', label: 'Pagado el', type: 'date', admin: { readOnly: true, date: { pickerAppearance: 'dayAndTime' } } },
+          ],
+        },
+      ],
+    },
+    {
       name: 'shipping',
       label: 'Entrega',
       type: 'group',
