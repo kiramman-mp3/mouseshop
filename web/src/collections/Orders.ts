@@ -143,6 +143,12 @@ export const Orders: CollectionConfig = {
       ],
     },
     {
+      name: 'notifyWhatsApp',
+      label: 'Avisar al cliente',
+      type: 'ui',
+      admin: { position: 'sidebar', components: { Field: '/components/admin/NotifyWhatsApp#NotifyWhatsApp' } },
+    },
+    {
       name: 'status',
       label: 'Estado',
       type: 'select',
