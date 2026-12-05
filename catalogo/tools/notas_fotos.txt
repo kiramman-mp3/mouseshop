@@ -1,0 +1,122 @@
+id|nota (lo que agrega la imagen)
+1|Perfume VICTORIA'S SECRET XO Victoria 50ml dama; etiqueta precio 45.00
+2|Perfume HUGO BOSS Woman 90ml dama; etiqueta precio 70.00
+5|etiqueta de precio visible pequeña (revisar zoom)
+7|Buso COLUMBIA azul marino caballero Talla M
+13|Capucha GAP roja caballero Talla M
+16|TECNOLOGIA celular iPhone 16 Pro Max 256GB bateria 87% chip virtual
+17|TECNOLOGIA celular iPhone 15 Pro 256GB bateria 85% chip virtual
+18|TECNOLOGIA celular Samsung Galaxy S23 Ultra 512GB
+21|Precio oferta
+22|Precio oferta
+28|Gorra ADIDAS blanca
+34|Camisa manga larga azul caballero Talla XXL
+37|TECNOLOGIA accesorio: cubo cargador Apple USB-C 20W + cable USB-C 60W 1m; etiquetas de precio (revisar zoom)
+42|Jogger negro caballero Talla M (serie Aeropostale)
+46|Polo amarillo STORAGE caballero Talla S
+64|TECNOLOGIA celular iPhone 17 Pro Max 256GB bateria 100% naranja, incluye caja y cable; "Precio BOMBA"
+68|etiqueta precio 120.00
+71|Zapatilla ADIDAS Superstar dama Talla 36EUR
+72|TECNOLOGIA celular Samsung Galaxy S25 FE sellado 512GB negro
+76|Jean HOLLISTER caballero Talla 32-30
+78|Jean HOLLISTER mujer estilo FLARE Talla 00R-24W
+82|Zapatilla NIKE Blazer Mid blanca; etiqueta precio visible (revisar zoom)
+85|Jean negro HOLLISTER niña; etiqueta precio visible (revisar zoom)
+93|TECNOLOGIA celular iPhone 12 Pro 128GB bateria 100% chip fisico
+98|TECNOLOGIA celular iPhone 14 Pro Max 256GB bateria 81% chip fisico
+105|NO PRODUCTO: afiche "Estamos atendiendo con normalidad" (usar como referencia de marca / descartar)
+122|etiqueta precio visible en caja Invicta (revisar zoom)
+135|Reloj NINE WEST dama oro rosa
+139|Zapatilla HURLEY unisex niño Talla 32EUR (descripcion era promo temporada escolar)
+141|Perfume JUST (arabe) dama; etiqueta precio aprox 60.00 (revisar zoom)
+142|Perfume CALVIN KLEIN ck IN2U dama 100ml
+154|Camiseta GAP niño Talla 8-10 años
+158|Chaqueta acolchada verde caballero Talla L (serie Templary)
+160|Camisa manga corta rosa STORAGE caballero Talla S-M-L
+166|Bolso dama verde claro
+170|Zapatilla NEW BALANCE 515 caballero tallas 8.5US-8US-7US
+176|etiqueta precio visible (revisar zoom)
+179|TECNOLOGIA celular iPhone 15 Pro Max 256GB bateria 86% chip virtual
+180|Buso polar COLUMBIA caballero Talla S y M
+181|(ver hoja 21)
+181|Buso polar COLUMBIA caballero celeste Talla M
+188|Top deportivo NAUTICA dama tallas M, L, XL
+198|TECNOLOGIA celular Samsung Galaxy S23 Ultra 256GB blanco estado 10/10
+199|TECNOLOGIA smartwatch Apple Watch SE (gen 2); "Excelente precio"
+200|TECNOLOGIA smartwatch Samsung Galaxy Watch
+201|TECNOLOGIA celular iPhone 15 128GB bateria 87% chip virtual negro
+202|TECNOLOGIA laptop ASUS VivoBook 16 Ryzen 5 3300W, Radeon 820M, 16GB RAM, 512GB (afiche)
+203|TECNOLOGIA consola PlayStation 5 version disco, incluye control DualSense, cables y 1 juego; "Precio especial" (afiche)
+204|Chaqueta acolchada gamuza cafe caballero Talla M (serie Nautica)
+205|TECNOLOGIA tablet Samsung Galaxy Tab A7 plateada estado 10/10
+206|TECNOLOGIA tablet Samsung Galaxy Tab A7 negra
+211|etiquetas de precio visibles en zapatillas 211-215 (revisar zoom)
+218|Chaqueta MICHAEL KORS dama negra y beige, todas las tallas
+225|Perfume LATTAFA Berry on Top (Give me Gourmand) dama
+226|Perfume LATTAFA YARA dama
+230|Zapatilla PUMA dama celeste Talla 35.5EUR
+234|Zapatilla PUMA dama blanca/celeste tallas 36-37EUR
+236|Chompas CALVIN KLEIN caballero beige/negra/verde tallas S-M-L
+239|Zapatilla PUMA dama tallas 35.5-37.5EUR
+246|Pupo ADIDAS F50 Hyperfast League tallas 7-8.5US
+251|TECNOLOGIA laptop HP VICTUS 16 Intel Core i7-11800H, 16GB RAM, SSD 512GB, NVIDIA RTX (revisar zoom), pantalla 16.1 FHD 144Hz (afiche)
+261|TECNOLOGIA Amazon Fire TV Stick 4K Select; etiqueta precio 45.00 (descripcion: "Disponible. Ultima unidad")
+270|etiqueta precio 65.00 (zapatilla Adidas niña)
+290|Perfume CAROLINA HERRERA 212 Men Sexy caballero; etiqueta precio 120.00
+291|Perfume CALVIN KLEIN ck IN2U 100ml
+294|Termo STANLEY IceFlow Bottle 1.1L verde
+295|Reloj dorado cronografo caballero (Montres Prestige)
+306|Splash VICTORIA'S SECRET Love Spell 250ml
+307|Cuidado personal: THE ORDINARY Acido Hialuronico 2% + B5 30ml; etiqueta precio 18 (USD)
+310|Gorras BASS PRO SHOPS varios colores (descripcion vacia)
+325|TECNOLOGIA celular iPhone 17 Pro Max naranja, bateria 100%, 104 ciclos de carga, con caja y cargador original
+333|etiqueta precio visible (revisar zoom)
+336|Perfume HOLLISTER Canyon Rush caballero 100ml; etiqueta precio 60.00
+337|TECNOLOGIA celular iPhone 15 Pro Max 256GB bateria 84% chip virtual azul
+338|TECNOLOGIA laptop HP 14 Open Box Intel Core i5-8265U, 16GB RAM, 128GB, Windows 11 (afiche)
+349|Perfume HUGO BOSS Woman 90ml; etiqueta precio 70.00
+351|Conjunto deportivo ADIDAS caballero negro
+361|etiqueta precio 65.00 (zapatilla Adidas niña)
+362|Balon de BASQUET GOLEX Supreme Grip numero 5 (no futbol)
+368|Suplemento NEOCELL Collagen Peptides 180 tabletas; etiqueta precio 45.00
+377|Perfume HOLLISTER Canyon Sky dama 100ml; etiqueta precio 60.00
+383|etiqueta manuscrita en zapatilla (revisar zoom)
+384|etiqueta precio aprox 125.00 (pupo Puma, revisar zoom)
+386|TECNOLOGIA celular iPhone 17 Pro Max 256GB bateria 100% 131 ciclos chip virtual naranja, incluye caja cable y estuche; estado impecable
+387|TECNOLOGIA celular iPhone 15 Pro Max 256GB bateria 84% chip virtual
+388|TECNOLOGIA celular iPhone 14 Pro 128GB bateria 83% chip virtual morado
+389|TECNOLOGIA celular iPhone 15 128GB bateria 87% chip virtual negro
+394|TECNOLOGIA celular iPhone 16 128GB bateria 97% chip virtual azul estado 10/10
+395|TECNOLOGIA celular iPhone 17 Pro Max 256GB bateria 100% 181 ciclos chip virtual plata
+399|Guantes de arquero ORBIT niño talla 4 (con estuche)
+398|Guantes de arquero ADIDAS Predator niño talla 6
+400|etiqueta precio visible en pupillo Nike (revisar zoom)
+404|NO PRODUCTO: afiche Black Friday 13-30 nov, 20% descuento excepto tecnologia; pagos en efectivo y transferencia. Categorias del afiche: ropa, computadoras, tablets, videojuegos, celulares
+413|Botin NINE WEST dama negro Talla 35EUR
+417|TECNOLOGIA celular iPhone 18 Pro Max sellado; "Excelente precio"
+423|etiqueta precio visible (revisar zoom)
+426|Reloj INVICTA deportivo caballero; etiqueta precio visible (revisar zoom)
+427|Perfume VERSACE Eros Pour Femme 100ml dama
+432|NO PRODUCTO: afiche "Ordena ya - estamos comprando en Miami" (servicio de pedidos por encargo)
+5|PRECIO 85.00
+37|etiquetas de precio ilegibles (cubo y cable)
+82|PRECIO 99.00
+122|PRECIO 60.00
+141|PRECIO 60.00
+176|PRECIO 125.00
+211|PRECIO 95.00
+212|PRECIO 95.00
+213|PRECIO 95.00
+215|PRECIO 110.00
+251|GPU NVIDIA GeForce RTX 3060 6GB; modelo Victus by HP 16-d0xxx
+333|PRECIO 100.00
+383|PRECIO 80.00 (etiqueta escrita a mano)
+384|PRECIO 135.00
+400|PRECIO 95.00
+423|PRECIO 110.00
+426|PRECIO 60.00
+50|PRECIO 75.00? (etiqueta escrita a mano, verificar)
+30|Zapatilla ADIDAS Samba unisex Talla 38EUR
+214|Zapatilla ADIDAS Response Runner caballero gris tallas 7-9.5US
+406|Jean HOLLISTER mujer estilo BAGGY talla 00-24
+444|Zapatilla JORDAN caballero Talla 10US o 44EUR
