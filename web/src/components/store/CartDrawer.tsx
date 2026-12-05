@@ -73,7 +73,7 @@ export function CartDrawer() {
                           <button type="button" tabIndex={open ? 0 : -1} aria-label={`Quitar uno de ${i.name}`} onClick={() => cart.setQuantity(key, i.quantity - 1)} className="grid size-8 place-items-center rounded-full hover:bg-hueso">
                             <Minus className="size-3.5" />
                           </button>
-                          <span className="w-7 text-center text-sm font-semibold" aria-live="polite">{i.quantity}</span>
+                          <span key={i.quantity} className="w-7 animate-[pop_.3s_var(--ease-salto)] text-center text-sm font-semibold" aria-live="polite">{i.quantity}</span>
                           <button type="button" tabIndex={open ? 0 : -1} aria-label={`Agregar uno de ${i.name}`} onClick={() => cart.setQuantity(key, i.quantity + 1)} disabled={i.quantity >= i.maxStock} className="grid size-8 place-items-center rounded-full hover:bg-hueso disabled:opacity-30">
                             <Plus className="size-3.5" />
                           </button>

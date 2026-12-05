@@ -15,10 +15,11 @@ const variants: Record<Variant, string> = {
 }
 
 const sizes: Record<Size, string> = {
-  md: 'h-11 px-5 text-sm',
-  lg: 'h-13 px-7 text-base',
+  // Con ícono al inicio o al final, ese lado lleva menos padding: el ícono tiene aire propio y así se ve centrado.
+  md: 'h-11 px-5 text-sm has-[>svg:first-child]:ps-4 has-[>svg:last-child]:pe-4',
+  lg: 'h-13 px-7 text-base has-[>svg:first-child]:ps-6 has-[>svg:last-child]:pe-6',
   // Solo para la acción principal de una pantalla.
-  xl: 'h-15 px-9 text-lg',
+  xl: 'h-15 px-9 text-lg has-[>svg:first-child]:ps-8 has-[>svg:last-child]:pe-8',
 }
 
 type Common = { variant?: Variant; size?: Size; className?: string; children: React.ReactNode }

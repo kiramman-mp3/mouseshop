@@ -261,7 +261,7 @@ export function CheckoutForm({
           </button>
         </div>
         {preview?.couponMessage && (
-          <p className={`text-sm ${preview.couponApplied ? 'text-queso' : 'text-hueso/70'}`} aria-live="polite">{preview.couponMessage}</p>
+          <p key={`${preview.couponApplied}`} className={`text-sm ${preview.couponApplied ? 'animate-[pop_.4s_var(--ease-salto)] text-queso' : 'text-hueso/70'}`} aria-live="polite">{preview.couponMessage}</p>
         )}
 
         <dl className={`flex flex-col gap-2 border-t border-white/10 pt-4 text-sm transition-opacity ${loadingPreview ? 'opacity-60' : ''}`}>
