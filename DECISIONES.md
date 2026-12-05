@@ -120,3 +120,14 @@ Se agregan a medida que se toman.
 | Orden del inicio del panel: pedidos para atender, stock bajo, lo más visto. | De lo más urgente a lo que puede esperar. |
 | Pruebas nuevas en el navegador: compra completa con DeUna! y comprobante (con su limpieza), pedido desde Miami cotizado y seguimiento, y filtro por talla. Usan un producto de prueba propio, no los de la demo. | Cubren los flujos donde un error cuesta dinero, sin alterar los datos de la tienda. |
 | `.gitattributes` fija finales de línea LF en `payload-types.ts` e `importMap.js`. | Payload los genera con LF y en Windows aparecían como modificados sin cambios reales. |
+
+### Avisos al cliente y a la tienda (5 de diciembre de 2026)
+
+| Decisión | Motivo |
+|---|---|
+| Correo automático al cliente cuando hace un pedido o cuando cambia su estado (pagado, enviado con la guía, entregado...), y lo mismo para los pedidos desde Miami. Editar el pedido sin cambiar el estado no manda nada. | El cliente sabe en qué va su compra sin tener que preguntar. |
+| Aviso a la tienda por cada pedido nuevo y cada solicitud de Miami, al correo de Configuración "Correo para avisos de la tienda" (vacío = sin avisos). Ese correo no se muestra en la web. | El dueño se entera aunque no esté mirando el panel. |
+| El correo sale por SMTP (`SMTP_HOST`, `SMTP_USER`...) con el adaptador oficial de Payload. Sin SMTP configurado, los correos se escriben en la consola. Sirve Gmail con contraseña de aplicación, Brevo, Resend o Zoho. | No ata la tienda a un proveedor ni obliga a crear una cuenta para trabajar en local. POR CONFIRMAR: qué cuenta de correo usará la tienda. |
+| El correo se manda sin esperar la respuesta y, si falla, solo queda en el registro. | Un problema con el correo nunca debe impedir que se guarde un pedido. |
+| Botón "Avisar por WhatsApp" en cada pedido y solicitud de Miami del panel, con el aviso del estado guardado ya escrito. | La mayoría de clientes da su WhatsApp y no su correo; el dueño avisa con un toque. |
+| El correo y el WhatsApp usan los mismos textos (`src/lib/notifications.ts`), cortos y en tuteo, con el nombre del cliente y un enlace a su pedido. El correo lleva los colores de la marca, con tablas y estilos en línea. | Un solo lugar para cambiar lo que se le dice al cliente; las tablas se ven bien en Gmail y Outlook. |
