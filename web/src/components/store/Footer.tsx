@@ -48,9 +48,9 @@ export async function Footer() {
 
         <div className="flex flex-col gap-4 text-sm text-hueso/80">
           <h2 className="font-sans text-sm font-semibold text-hueso/70">La tienda</h2>
-          <p className="flex gap-3"><MapPin className="size-4 shrink-0 text-queso" />{settings.address}</p>
-          {settings.hours && <p className="flex gap-3"><Clock className="size-4 shrink-0 text-queso" />{settings.hours}</p>}
-          <p className="flex gap-3"><Truck className="size-4 shrink-0 text-queso" />Envíos a todo el país por Servientrega</p>
+          <p className="flex gap-3"><MapPin className="mt-0.5 size-4 shrink-0 text-queso" />{settings.address}</p>
+          {settings.hours && <p className="flex gap-3"><Clock className="mt-0.5 size-4 shrink-0 text-queso" />{settings.hours}</p>}
+          <p className="flex gap-3"><Truck className="mt-0.5 size-4 shrink-0 text-queso" />Envíos a todo el país por Servientrega</p>
           {social.length > 0 && (
             <ul className="flex gap-3 pt-2">
               {social.map((s) => (
