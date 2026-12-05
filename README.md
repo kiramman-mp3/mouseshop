@@ -66,11 +66,12 @@ Para el dueño y los vendedores de la tienda, que administran todo desde el pane
 - **Roles**: el dueño administra todo; el vendedor ve pedidos, stock y solicitudes, pero no cambia la configuración ni los usuarios.
 - **Configuración sin tocar código**: datos de DeUna!, cuentas bancarias, tarifas de Servientrega por zona y valores por defecto de la cotización de Miami.
 - **Escena 3D en el inicio**: una zapatilla modelada a mano con formas de Three.js, la moneda con el sello de la tienda y fotos de productos que abren su ficha. Se carga después del texto, se detiene fuera de pantalla y respeta "reducir movimiento".
-- **Catálogo con filtros**: por categoría y subcategoría, marca, público, solo con precio y orden; búsqueda por nombre o marca; paginación.
+- **Catálogo con filtros**: por categoría y subcategoría, talla (solo las que tienen stock, agrupadas por sistema), marca, público, solo con precio y orden; búsqueda por nombre o marca; paginación.
 - **Ficha de producto**: galería con zoom, selector de talla con stock, ficha técnica para tecnología, productos relacionados y datos estructurados para Google.
 - **Carrito y checkout sin cuenta**: el carrito vive en el navegador; el servidor recalcula todo, aplica cupones y la tarifa de envío por provincia, y reserva el stock en una transacción.
 - **Seguimiento sin cuenta**: el pedido se abre con un enlace secreto; los pedidos de Miami, con código y celular.
-- **Inicio del panel**: ventas del día y del mes, pedidos por atender, comprobantes por revisar, solicitudes de Miami y productos sin precio, cada uno con su lista filtrada.
+- **Inicio del panel**: ventas del día y del mes, pedidos por atender, comprobantes por revisar, solicitudes de Miami, productos sin precio, stock bajo (con el límite en Configuración) y los productos más vistos.
+- **Visitas por producto**: se cuentan una vez por sesión del navegador, sin contar recargas ni buscadores.
 - **Marca propia**: colores, tipografías y logos de `brand/` convertidos en tokens de Tailwind y componentes (botón, precio, etiquetas, tallas, tarjeta de producto).
 
 ---
@@ -124,6 +125,7 @@ mouseshop/
 │   ├── catalogo.json           # Lo mismo en JSON, lo usa el importador
 │   ├── fotos/                  # Fotos por categoría (no se sube a git: se regenera)
 │   └── tools/                  # parse_chat.py, build_catalog.py, gen_html.py y notas de cada foto
+├── .gitattributes              # Finales de línea LF para los archivos que genera Payload
 ├── DECISIONES.md               # Registro de cada decisión del proyecto y su motivo
 ├── docs/
 │   ├── capturas/               # Imágenes de este README
@@ -152,8 +154,9 @@ mouseshop/
     │   ├── scripts/            # importCatalog.ts y seedDemo.ts
     │   └── payload.config.ts   # Configuración de Payload
     └── tests/
-        ├── int/                # Pruebas de Vitest
-        └── e2e/                # Pruebas de Playwright
+        ├── int/                # Pruebas de Vitest (reglas puras y contra la base)
+        ├── e2e/                # Playwright: inicio, compra completa, Miami, filtros y panel
+        └── helpers/            # Usuario y producto de prueba que se crean y se borran solos
 ```
 
 ---
@@ -282,7 +285,7 @@ Al conectar el almacenamiento de imágenes se sumarán sus credenciales.
 | Ruta | Qué hay |
 |---|---|
 | `/` | Inicio con la escena 3D, categorías, recién llegados, marcas, tecnología, Miami y cómo llegar |
-| `/catalogo` y `/catalogo/<categoría>` | Catálogo con filtros, búsqueda y paginación |
+| `/catalogo` y `/catalogo/<categoría>` | Catálogo con filtros (`?talla=`, `?marca=`, `?publico=`, `?conprecio=1`, `?orden=`), búsqueda (`?q=`) y paginación |
 | `/producto/<slug>` | Ficha del producto |
 | `/checkout` | Finalizar compra (sin cuenta) |
 | `/pedido/<número>?t=<token>` | Estado del pedido, cómo pagar y subida del comprobante |
@@ -388,6 +391,7 @@ El detalle está en `docs/plan-implementacion.md` y en `DECISIONES.md`. Lo princ
 - [x] Fase 6: página pública de pedidos desde Miami con seguimiento
 - [x] Inicio del panel con tareas del día y miniaturas de productos
 - [x] SEO básico: metadatos, datos estructurados, sitemap y robots
+- [x] Filtro por talla, aviso de stock bajo y productos más vistos
 - [ ] Revisión del catálogo por el dueño (stock, precios, fotos con varios productos)
 - [ ] Avisos automáticos por correo o WhatsApp al cambiar el estado de un pedido
 - [ ] Fase 7: lanzamiento (dominio, almacenamiento de fotos, base administrada, despliegue)
@@ -399,7 +403,7 @@ El detalle está en `docs/plan-implementacion.md` y en `DECISIONES.md`. Lo princ
 
 | Nombre | Commits |
 |---|---|
-| Johan Rodríguez | 136 |
+| Johan Rodríguez | 153 |
 
 ---
 
