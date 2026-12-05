@@ -5,6 +5,7 @@ import { fileURLToPath } from 'url'
 
 const __filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(__filename)
+const photosHost = process.env.S3_PUBLIC_URL ? new URL(process.env.S3_PUBLIC_URL).hostname : null
 
 const nextConfig: NextConfig = {
   // Los comprobantes de pago se suben desde el celular: una foto pesa más que el límite de 1 MB.
@@ -17,6 +18,8 @@ const nextConfig: NextConfig = {
         pathname: '/api/media/file/**',
       },
     ],
+    // En producción las fotos pueden venir directo del bucket (S3_PUBLIC_URL).
+    remotePatterns: photosHost ? [{ protocol: 'https', hostname: photosHost }] : [],
   },
   webpack: (webpackConfig) => {
     webpackConfig.resolve.extensionAlias = {
