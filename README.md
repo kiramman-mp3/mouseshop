@@ -31,7 +31,7 @@ La tienda vende por un grupo de WhatsApp. Los productos se pierden entre mensaje
 
 1. Lee el export del grupo de WhatsApp, junta cada foto con su texto y la clasifica por categoría, marca, público, talla y precio (`catalogo/`).
 2. Importa ese catálogo al panel como productos en borrador, con sus fotos redimensionadas y la ficha técnica de los productos de tecnología.
-3. El dueño revisa cada producto en el panel: confirma stock y precio, separa las fotos con varios productos y publica.
+3. El dueño revisa el catálogo en el panel: pone precio y stock a muchos productos a la vez en la revisión rápida, separa las fotos con varios productos y publica.
 4. El cliente navega la tienda: inicio con una escena 3D, catálogo con filtros y búsqueda, y ficha de cada producto con selector de talla.
 5. Compra sin cuenta: el servidor recalcula precio, cupón y envío, reserva el stock y crea el pedido con un número propio (`MS-261204-7KQ3`).
 6. En la página de su pedido, el cliente ve el estado y cómo pagar (QR de DeUna! o cuentas) y sube la foto del comprobante.
@@ -53,6 +53,7 @@ Para el dueño y los vendedores de la tienda, que administran todo desde el pane
 | <img width="420" src="docs/capturas/producto.png" alt="Ficha de un iPhone"><br><sub>Ficha de producto con ficha técnica y botón de WhatsApp cuando no hay precio.</sub> | <img width="420" src="docs/capturas/checkout.png" alt="Checkout"><br><sub>Checkout sin cuenta: datos, entrega, pago y resumen con el total en vivo.</sub> |
 | <img width="420" src="docs/capturas/pedido.png" alt="Página del pedido"><br><sub>Página del pedido: estado, instrucciones de DeUna! y subida del comprobante.</sub> | <img width="420" src="docs/capturas/miami.png" alt="Pedidos desde Miami"><br><sub>Pedidos desde Miami: formulario y calculadora de estimado.</sub> |
 | <img width="420" src="docs/capturas/panel.png" alt="Inicio del panel"><br><sub>Inicio del panel con lo que hay que atender hoy (usuario de prueba).</sub> | <img width="420" src="docs/capturas/panel-productos.png" alt="Lista de productos en el panel"><br><sub>Lista de productos con miniaturas.</sub> |
+| <img width="420" src="docs/capturas/panel-revision.png" alt="Revisión rápida del catálogo"><br><sub>Revisión rápida: precio, oferta, stock por talla y estado de muchos productos en una pantalla. La fila amarilla tiene cambios sin guardar.</sub> | <img width="420" src="docs/capturas/panel-avisar-whatsapp.png" alt="Pedido con botón de aviso por WhatsApp"><br><sub>Pedido en el panel con el botón "Avisar por WhatsApp" (datos de prueba).</sub> |
 
 ---
 
@@ -72,6 +73,7 @@ Para el dueño y los vendedores de la tienda, que administran todo desde el pane
 - **Carrito y checkout sin cuenta**: el carrito vive en el navegador; el servidor recalcula todo, aplica cupones y la tarifa de envío por provincia, y reserva el stock en una transacción.
 - **Seguimiento sin cuenta**: el pedido se abre con un enlace secreto; los pedidos de Miami, con código y celular.
 - **Inicio del panel**: ventas del día y del mes, pedidos por atender, comprobantes por revisar, solicitudes de Miami, productos sin precio, stock bajo (con el límite en Configuración) y los productos más vistos.
+- **Revisión rápida del catálogo**: en `/admin/revision`, una fila por producto con foto, precio, oferta, stock por talla y estado; se guarda con Enter. Filtra sin precio, con tallas agotadas o borradores, y muestra primero los más vistos.
 - **Avisos de pedidos**: correo al cliente cuando pide y en cada cambio de estado (con la guía de Servientrega al enviar), correo a la tienda por cada pedido o solicitud de Miami, y un botón "Avisar por WhatsApp" en el panel con el mismo texto.
 - **Visitas por producto**: se cuentan una vez por sesión del navegador, sin contar recargas ni buscadores.
 - **Marca propia**: colores, tipografías y logos de `brand/` convertidos en tokens de Tailwind y componentes (botón, precio, etiquetas, tallas, tarjeta de producto).
@@ -141,7 +143,7 @@ mouseshop/
     │   ├── app/(payload)/      # Panel /admin, API y estilos del panel (custom.scss)
     │   ├── app/robots.ts       # robots.txt
     │   ├── collections/        # Productos, categorías, marcas, fotos, clientes, pedidos, cupones, Miami, usuarios
-    │   ├── components/admin/   # Inicio del panel, logo, miniaturas y botón de aviso por WhatsApp
+    │   ├── components/admin/   # Inicio del panel, logo, miniaturas, aviso por WhatsApp y revisión rápida (review/)
     │   ├── components/catalog/ # Vista de catálogo y barra de filtros
     │   ├── components/home/    # Hero, escena 3D, zapatilla procedural y cinta de marcas
     │   ├── components/product/ # Galería y caja de compra
@@ -149,7 +151,7 @@ mouseshop/
     │   ├── components/ui/      # Botón, logo, precio, etiquetas, tallas, tarjeta de producto
     │   ├── fields/slug.ts      # Slug automático y único
     │   ├── globals/Settings.ts # Configuración de la tienda
-    │   ├── lib/                # Envío y cupones, stock, tallas, cotización Miami, avisos, códigos, WhatsApp, formato
+    │   ├── lib/                # Envío y cupones, stock, tallas, cotización Miami, avisos, revisión, códigos, WhatsApp, formato
     │   ├── lib/cart/           # Carrito: reglas y estado guardado en el navegador
     │   ├── lib/store/          # Consultas de la tienda, pedidos y solicitudes de Miami
     │   ├── migrations/         # Migraciones de la base para producción
@@ -408,6 +410,7 @@ El detalle está en `docs/plan-implementacion.md` y en `DECISIONES.md`. Lo princ
 - [x] Inicio del panel con tareas del día y miniaturas de productos
 - [x] SEO básico: metadatos, datos estructurados, sitemap y robots
 - [x] Filtro por talla, aviso de stock bajo y productos más vistos
+- [x] Pantalla de revisión rápida del catálogo en el panel
 - [ ] Revisión del catálogo por el dueño (stock, precios, fotos con varios productos)
 - [x] Avisos automáticos por correo y botón de aviso por WhatsApp al cambiar el estado de un pedido
 - [ ] Fase 7: lanzamiento (dominio, almacenamiento de fotos, base administrada, despliegue)
@@ -419,7 +422,7 @@ El detalle está en `docs/plan-implementacion.md` y en `DECISIONES.md`. Lo princ
 
 | Nombre | Commits |
 |---|---|
-| Johan Rodríguez | 162 |
+| Johan Rodríguez | 171 |
 
 ---
 
