@@ -15,7 +15,8 @@ Tienda física de ropa, calzado, accesorios y tecnología en Quero (Tungurahua),
 | Catálogo separado por categorías | Hecho, falta que el dueño confirme stock y precios | `catalogo/catalogo.csv` |
 | Repositorio Git (`main` / `develop`) | Hecho | — |
 | Fase 1: base técnica (Next.js, Payload, Postgres, marca en la web) | Hecha | `web/` |
-| Tienda, pagos y pedidos desde Miami | Por hacer | Fases 2 a 8 de este plan |
+| Fase 2: catálogo importado al panel como borradores | Hecha (falta la revisión del dueño) | `web/src/scripts/importCatalog.ts` |
+| Tienda, pagos y pedidos desde Miami | Por hacer | Fases 3 a 8 de este plan |
 
 ### Lo que salió del catálogo
 
@@ -114,6 +115,14 @@ Rama: `feature/catalog-import`.
 1. Script que lee `catalogo/catalogo.json` y crea los productos como **borradores**, con sus fotos subidas al almacenamiento de imágenes.
 2. Separar las fotos que tienen varios productos en productos o variantes.
 3. El dueño revisa en el panel: confirma stock, pone precios, archiva lo vendido y publica.
+
+**Estado: hecha (4 de diciembre de 2026), salvo la revisión del dueño.**
+
+- `npm run import:catalog` creó 472 productos en borrador (las 475 fotos menos 3 afiches), con 90 marcas, 40 categorías y subcategorías y sus fotos.
+- 28 productos tienen precio; 29 son de tecnología, con capacidad, batería, chip y condición leídos de las notas de cada foto.
+- Las tallas publicadas quedaron como texto en cada producto: las variantes con stock las arma el dueño al revisar.
+- El panel quedó en español.
+- Las fotos se guardan por ahora en `web/media`; al desplegar se pasan a Cloudinary o R2.
 
 ### Fase 3 — Tienda pública (2 semanas)
 
