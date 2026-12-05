@@ -23,7 +23,7 @@ export function ProductCard({ href, name, brand, image, price, salePrice, isNew,
   return (
     <Link
       href={href}
-      className="group flex flex-col overflow-hidden rounded-tarjeta bg-blanco shadow-tarjeta transition duration-300 ease-salto hover:-translate-y-1"
+      className="group flex flex-col overflow-hidden rounded-tarjeta bg-blanco text-tinta shadow-tarjeta transition duration-300 ease-salto hover:-translate-y-1"
     >
       <div className="relative aspect-square overflow-hidden bg-hueso-oscuro">
         <Image
