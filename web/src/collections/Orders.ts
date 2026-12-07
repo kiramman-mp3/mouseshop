@@ -106,7 +106,7 @@ export const Orders: CollectionConfig = {
             { label: 'Tarjeta (pasarela)', value: 'tarjeta' },
           ],
         },
-        { name: 'paymentProof', label: 'Comprobante', type: 'upload', relationTo: 'media' },
+        { name: 'paymentProof', label: 'Comprobante', type: 'upload', relationTo: 'payment-proofs' },
       ],
     },
     {

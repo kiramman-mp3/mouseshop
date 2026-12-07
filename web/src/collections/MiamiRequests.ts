@@ -99,7 +99,7 @@ export const MiamiRequests: CollectionConfig = {
       fields: [
         { name: 'productUrl', label: 'Enlace del producto', type: 'text' },
         { name: 'productDescription', label: 'Descripción', type: 'textarea', required: true },
-        { name: 'productPhoto', label: 'Foto de referencia', type: 'upload', relationTo: 'media' },
+        { name: 'productPhoto', label: 'Foto de referencia', type: 'upload', relationTo: 'payment-proofs' },
         {
           type: 'row',
           fields: [
@@ -180,7 +180,7 @@ export const MiamiRequests: CollectionConfig = {
               ],
             },
             { name: 'amount', label: 'Monto', type: 'number', required: true, min: 0 },
-            { name: 'proof', label: 'Comprobante', type: 'upload', relationTo: 'media' },
+            { name: 'proof', label: 'Comprobante', type: 'upload', relationTo: 'payment-proofs' },
           ],
         },
       ],

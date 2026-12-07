@@ -16,6 +16,7 @@ import { Customers } from './collections/Customers'
 import { Orders } from './collections/Orders'
 import { Coupons } from './collections/Coupons'
 import { MiamiRequests } from './collections/MiamiRequests'
+import { PaymentProofs } from './collections/PaymentProofs'
 import { Settings } from './globals/Settings'
 import { storagePlugins } from './lib/storage'
 import { migrations } from './migrations'
@@ -55,7 +56,7 @@ export default buildConfig({
       baseDir: path.resolve(dirname),
     },
   },
-  collections: [Orders, MiamiRequests, Customers, Coupons, Products, Categories, Brands, Media, Users],
+  collections: [Orders, MiamiRequests, Customers, Coupons, PaymentProofs, Products, Categories, Brands, Media, Users],
   globals: [Settings],
   editor: lexicalEditor(),
   // Correo real solo si hay servidor SMTP configurado; si no, Payload escribe los correos en la consola.
