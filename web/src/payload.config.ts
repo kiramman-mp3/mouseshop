@@ -23,7 +23,20 @@ import { migrations } from './migrations'
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
 
+const rawSecret = process.env.PAYLOAD_SECRET?.trim() || ''
+if (
+  process.env.NODE_ENV === 'production' &&
+  process.env.NEXT_PHASE !== 'phase-production-build' &&
+  (!rawSecret || rawSecret === 'CAMBIAR_POR_UNA_CLAVE_ALEATORIA')
+) {
+  throw new Error('Define una clave aleatoria en PAYLOAD_SECRET antes de arrancar en producción.')
+}
+
 export default buildConfig({
+  graphQL: {
+    disable: true,
+    disablePlaygroundInProduction: true,
+  },
   admin: {
     user: Users.slug,
     meta: { titleSuffix: ' · Mouse Shop', icons: [{ rel: 'icon', type: 'image/svg+xml', url: '/brand/mouseshop-sello-negativo-fondo.svg' }] },
@@ -62,7 +75,7 @@ export default buildConfig({
     supportedLanguages: { es },
     fallbackLanguage: 'es',
   },
-  secret: process.env.PAYLOAD_SECRET || '',
+  secret: rawSecret,
   typescript: {
     outputFile: path.resolve(dirname, 'payload-types.ts'),
   },

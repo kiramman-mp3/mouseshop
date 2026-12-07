@@ -1,6 +1,6 @@
 import type { CollectionConfig } from 'payload'
 
-import { isOwner, isStaff } from '../access/roles'
+import { hasRole, isOwner, isStaff, isStaffField, neverField } from '../access/roles'
 import { slugField } from '../fields/slug'
 
 const isTech = (data: Record<string, unknown> | undefined) => data?.kind === 'tecnologia'
@@ -17,7 +17,7 @@ export const Products: CollectionConfig = {
   },
   access: {
     // El público solo ve productos publicados o agotados; el personal ve todo.
-    read: ({ req }) => (req.user ? true : { status: { in: ['publicado', 'agotado'] } }),
+    read: ({ req }) => (hasRole(req.user, 'dueno', 'vendedor') ? true : { status: { in: ['publicado', 'agotado'] } }),
     create: isStaff,
     update: isStaff,
     delete: isOwner,
@@ -115,7 +115,7 @@ export const Products: CollectionConfig = {
             { name: 'size', label: 'Talla', type: 'text', admin: { placeholder: '42 EUR, 9 US, M…' } },
             { name: 'color', label: 'Color', type: 'text' },
             { name: 'stock', label: 'Stock', type: 'number', required: true, min: 0, defaultValue: 1 },
-            { name: 'sku', label: 'SKU', type: 'text' },
+            { name: 'sku', label: 'SKU', type: 'text', access: { read: isStaffField } },
           ],
         },
       ],
@@ -189,6 +189,7 @@ export const Products: CollectionConfig = {
       type: 'number',
       defaultValue: 0,
       index: true,
+      access: { read: isStaffField, update: neverField },
       admin: { position: 'sidebar', readOnly: true, description: 'Veces que se abrió la ficha en la web (una por persona y sesión).' },
     },
     {
@@ -197,11 +198,11 @@ export const Products: CollectionConfig = {
       type: 'group',
       admin: { position: 'sidebar', readOnly: true, condition: (data) => Boolean(data?.source?.photoId) },
       fields: [
-        { name: 'photoId', label: 'N.º de foto', type: 'number', index: true },
-        { name: 'publishedAt', label: 'Publicado en WhatsApp', type: 'text' },
-        { name: 'caption', label: 'Texto original', type: 'textarea' },
-        { name: 'sizes', label: 'Tallas publicadas', type: 'text' },
-        { name: 'notes', label: 'Notas de la foto', type: 'textarea' },
+        { name: 'photoId', label: 'N.º de foto', type: 'number', index: true, access: { update: neverField } },
+        { name: 'publishedAt', label: 'Publicado en WhatsApp', type: 'text', access: { read: isStaffField, update: neverField } },
+        { name: 'caption', label: 'Texto original', type: 'textarea', access: { read: isStaffField, update: neverField } },
+        { name: 'sizes', label: 'Tallas publicadas', type: 'text', access: { read: isStaffField, update: neverField } },
+        { name: 'notes', label: 'Notas de la foto', type: 'textarea', access: { read: isStaffField, update: neverField } },
       ],
     },
   ],
