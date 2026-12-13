@@ -6,6 +6,8 @@ import * as migration_20261205_051922_product_views from './20261205_051922_prod
 import * as migration_20261205_161220_settings_notify_email from './20261205_161220_settings_notify_email';
 import * as migration_20261205_171505_media_storage_fields from './20261205_171505_media_storage_fields';
 import * as migration_20261205_172529_order_card_payment from './20261205_172529_order_card_payment';
+import * as migration_20261205_204714_order_deuna_payment from './20261205_204714_order_deuna_payment';
+import * as migration_20261207_142223_payment_proofs_collection from './20261207_142223_payment_proofs_collection';
 
 export const migrations = [
   {
@@ -46,6 +48,16 @@ export const migrations = [
   {
     up: migration_20261205_172529_order_card_payment.up,
     down: migration_20261205_172529_order_card_payment.down,
-    name: '20261205_172529_order_card_payment'
+    name: '20261205_172529_order_card_payment',
+  },
+  {
+    up: migration_20261205_204714_order_deuna_payment.up,
+    down: migration_20261205_204714_order_deuna_payment.down,
+    name: '20261205_204714_order_deuna_payment',
+  },
+  {
+    up: migration_20261207_142223_payment_proofs_collection.up,
+    down: migration_20261207_142223_payment_proofs_collection.down,
+    name: '20261207_142223_payment_proofs_collection'
   },
 ];

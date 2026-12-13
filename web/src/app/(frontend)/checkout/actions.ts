@@ -1,5 +1,6 @@
 'use server'
 
+import { CACHE_TAGS, revalidateStore } from '@/lib/store/cache'
 import { getPayloadClient } from '@/lib/store/payload'
 import { type CheckoutInput, placeOrder, priceCart, sanitizeLines } from '@/lib/store/order'
 
@@ -57,7 +58,7 @@ export async function submitOrder(raw: Omit<CheckoutInput, 'lines'> & { lines: u
   if (raw.website) return { ok: false as const, error: 'No pudimos registrar tu pedido.' }
   const payload = await getPayloadClient()
   const clip = (s: string | undefined, n: number) => (typeof s === 'string' ? s.slice(0, n) : undefined)
-  return placeOrder(payload, {
+  const result = await placeOrder(payload, {
     name: clip(raw.name, 120) ?? '',
     phone: clip(raw.phone, 30) ?? '',
     email: clip(raw.email, 120),
@@ -71,4 +72,6 @@ export async function submitOrder(raw: Omit<CheckoutInput, 'lines'> & { lines: u
     notes: clip(raw.notes, 500),
     lines: sanitizeLines(raw.lines),
   })
+  if (result.ok) revalidateStore(CACHE_TAGS.products)
+  return result
 }

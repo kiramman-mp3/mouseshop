@@ -15,4 +15,9 @@ export const isStaff: Access = ({ req }) => hasRole(req.user as WithRole, 'dueno
 
 export const isOwnerField: FieldAccess = ({ req }) => hasRole(req.user as WithRole, 'dueno')
 
+export const isStaffField: FieldAccess = ({ req }) => hasRole(req.user as WithRole, 'dueno', 'vendedor')
+
+/** Campos calculados o de sistema: solo se escriben desde el servidor con overrideAccess. */
+export const neverField: FieldAccess = () => false
+
 export const anyone: Access = () => true

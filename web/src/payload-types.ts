@@ -71,6 +71,7 @@ export interface Config {
     'miami-requests': MiamiRequest;
     customers: Customer;
     coupons: Coupon;
+    'payment-proofs': PaymentProof;
     products: Product;
     categories: Category;
     brands: Brand;
@@ -87,6 +88,7 @@ export interface Config {
     'miami-requests': MiamiRequestsSelect<false> | MiamiRequestsSelect<true>;
     customers: CustomersSelect<false> | CustomersSelect<true>;
     coupons: CouponsSelect<false> | CouponsSelect<true>;
+    'payment-proofs': PaymentProofsSelect<false> | PaymentProofsSelect<true>;
     products: ProductsSelect<false> | ProductsSelect<true>;
     categories: CategoriesSelect<false> | CategoriesSelect<true>;
     brands: BrandsSelect<false> | BrandsSelect<true>;
@@ -158,7 +160,7 @@ export interface Order {
   coupon?: (number | null) | Coupon;
   couponCode?: string | null;
   paymentMethod: 'contra-entrega' | 'deuna' | 'transferencia' | 'local' | 'tarjeta';
-  paymentProof?: (number | null) | Media;
+  paymentProof?: (number | null) | PaymentProof;
   /**
    * Lo llena la web al confirmar el pago con PayPhone. Para devolver un pago, usa PayPhone Business.
    */
@@ -168,6 +170,19 @@ export interface Order {
     brand?: string | null;
     lastDigits?: string | null;
     clientTransactionId?: string | null;
+    paidAt?: string | null;
+  };
+  /**
+   * Lo llena la web cuando el cliente paga desde el botón de DeUna!. Las devoluciones se hacen en DeUna Negocios.
+   */
+  deunaPay?: {
+    transactionId?: string | null;
+    reference?: string | null;
+    transferNumber?: string | null;
+    deeplink?: string | null;
+    qr?: string | null;
+    numericCode?: string | null;
+    expiresAt?: string | null;
     paidAt?: string | null;
   };
   shipping: {
@@ -440,6 +455,37 @@ export interface Coupon {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payment-proofs".
+ */
+export interface PaymentProof {
+  id: number;
+  alt: string;
+  prefix?: string | null;
+  _objectKey?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+  focalX?: number | null;
+  focalY?: number | null;
+  sizes?: {
+    thumb?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+  };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "miami-requests".
  */
 export interface MiamiRequest {
@@ -452,7 +498,7 @@ export interface MiamiRequest {
   customer?: (number | null) | Customer;
   productUrl?: string | null;
   productDescription: string;
-  productPhoto?: (number | null) | Media;
+  productPhoto?: (number | null) | PaymentProof;
   store?: string | null;
   size?: string | null;
   color?: string | null;
@@ -485,7 +531,7 @@ export interface MiamiRequest {
     | {
         concept: 'anticipo' | 'saldo';
         amount: number;
-        proof?: (number | null) | Media;
+        proof?: (number | null) | PaymentProof;
         id?: string | null;
       }[]
     | null;
@@ -585,6 +631,10 @@ export interface PayloadLockedDocument {
         value: number | Coupon;
       } | null)
     | ({
+        relationTo: 'payment-proofs';
+        value: number | PaymentProof;
+      } | null)
+    | ({
         relationTo: 'products';
         value: number | Product;
       } | null)
@@ -679,6 +729,18 @@ export interface OrdersSelect<T extends boolean = true> {
         brand?: T;
         lastDigits?: T;
         clientTransactionId?: T;
+        paidAt?: T;
+      };
+  deunaPay?:
+    | T
+    | {
+        transactionId?: T;
+        reference?: T;
+        transferNumber?: T;
+        deeplink?: T;
+        qr?: T;
+        numericCode?: T;
+        expiresAt?: T;
         paidAt?: T;
       };
   shipping?:
@@ -793,6 +855,40 @@ export interface CouponsSelect<T extends boolean = true> {
   active?: T;
   updatedAt?: T;
   createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payment-proofs_select".
+ */
+export interface PaymentProofsSelect<T extends boolean = true> {
+  alt?: T;
+  prefix?: T;
+  _objectKey?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  url?: T;
+  thumbnailURL?: T;
+  filename?: T;
+  mimeType?: T;
+  filesize?: T;
+  width?: T;
+  height?: T;
+  focalX?: T;
+  focalY?: T;
+  sizes?:
+    | T
+    | {
+        thumb?:
+          | T
+          | {
+              url?: T;
+              width?: T;
+              height?: T;
+              mimeType?: T;
+              filesize?: T;
+              filename?: T;
+            };
+      };
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

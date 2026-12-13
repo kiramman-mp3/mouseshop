@@ -1,6 +1,6 @@
 import type { CollectionConfig } from 'payload'
 
-import { isOwner, isStaff } from '../access/roles'
+import { isOwner, isStaff, isStaffField, neverField } from '../access/roles'
 import { orderNumber } from '../lib/codes'
 import { provinciaOptions } from '../lib/ecuador'
 import { notifyOrderChange } from '../lib/notify'
@@ -53,7 +53,7 @@ export const Orders: CollectionConfig = {
     afterChange: [notifyOrderChange],
   },
   fields: [
-    { name: 'orderNumber', label: 'N.º de pedido', type: 'text', unique: true, index: true, admin: { readOnly: true } },
+    { name: 'orderNumber', label: 'N.º de pedido', type: 'text', unique: true, index: true, access: { update: neverField }, admin: { readOnly: true } },
     { name: 'customer', label: 'Cliente', type: 'relationship', relationTo: 'customers', required: true },
     {
       name: 'items',
@@ -77,17 +77,17 @@ export const Orders: CollectionConfig = {
     {
       type: 'row',
       fields: [
-        { name: 'subtotal', label: 'Subtotal', type: 'number', admin: { readOnly: true } },
+        { name: 'subtotal', label: 'Subtotal', type: 'number', access: { update: neverField }, admin: { readOnly: true } },
         { name: 'shippingCost', label: 'Envío', type: 'number', min: 0, defaultValue: 0 },
         { name: 'discount', label: 'Descuento', type: 'number', min: 0, defaultValue: 0 },
-        { name: 'total', label: 'Total', type: 'number', admin: { readOnly: true } },
+        { name: 'total', label: 'Total', type: 'number', access: { update: neverField }, admin: { readOnly: true } },
       ],
     },
     {
       type: 'row',
       fields: [
         { name: 'coupon', label: 'Cupón', type: 'relationship', relationTo: 'coupons' },
-        { name: 'couponCode', label: 'Código usado', type: 'text', admin: { readOnly: true } },
+        { name: 'couponCode', label: 'Código usado', type: 'text', access: { update: neverField }, admin: { readOnly: true } },
       ],
     },
     {
@@ -106,7 +106,7 @@ export const Orders: CollectionConfig = {
             { label: 'Tarjeta (pasarela)', value: 'tarjeta' },
           ],
         },
-        { name: 'paymentProof', label: 'Comprobante', type: 'upload', relationTo: 'media' },
+        { name: 'paymentProof', label: 'Comprobante', type: 'upload', relationTo: 'payment-proofs' },
       ],
     },
     {
@@ -121,10 +121,10 @@ export const Orders: CollectionConfig = {
         {
           type: 'row',
           fields: [
-            { name: 'transactionId', label: 'N.º de transacción', type: 'text', admin: { readOnly: true } },
-            { name: 'authorizationCode', label: 'Autorización', type: 'text', admin: { readOnly: true } },
-            { name: 'brand', label: 'Tarjeta', type: 'text', admin: { readOnly: true } },
-            { name: 'lastDigits', label: 'Últimos 4', type: 'text', admin: { readOnly: true } },
+            { name: 'transactionId', label: 'N.º de transacción', type: 'text', access: { update: neverField }, admin: { readOnly: true } },
+            { name: 'authorizationCode', label: 'Autorización', type: 'text', access: { update: neverField }, admin: { readOnly: true } },
+            { name: 'brand', label: 'Tarjeta', type: 'text', access: { update: neverField }, admin: { readOnly: true } },
+            { name: 'lastDigits', label: 'Últimos 4', type: 'text', access: { update: neverField }, admin: { readOnly: true } },
           ],
         },
         {
@@ -132,9 +132,39 @@ export const Orders: CollectionConfig = {
           label: 'Id del último intento de pago',
           type: 'text',
           index: true,
+          access: { update: neverField },
           admin: { readOnly: true },
         },
-        { name: 'paidAt', label: 'Pagado el', type: 'date', admin: { readOnly: true, date: { pickerAppearance: 'dayAndTime' } } },
+        { name: 'paidAt', label: 'Pagado el', type: 'date', access: { update: neverField }, admin: { readOnly: true, date: { pickerAppearance: 'dayAndTime' } } },
+      ],
+    },
+    {
+      name: 'deunaPay',
+      label: 'Cobro con DeUna! (API)',
+      type: 'group',
+      admin: {
+        condition: (data) => data?.paymentMethod === 'deuna' && Boolean(data?.deunaPay?.transactionId),
+        description: 'Lo llena la web cuando el cliente paga desde el botón de DeUna!. Las devoluciones se hacen en DeUna Negocios.',
+      },
+      fields: [
+        {
+          type: 'row',
+          fields: [
+            { name: 'transactionId', label: 'Id de DeUna', type: 'text', index: true, access: { update: neverField }, admin: { readOnly: true } },
+            { name: 'reference', label: 'Referencia', type: 'text', index: true, access: { update: neverField }, admin: { readOnly: true } },
+            { name: 'transferNumber', label: 'N.º de transferencia', type: 'text', access: { update: neverField }, admin: { readOnly: true } },
+          ],
+        },
+        { name: 'deeplink', label: 'Enlace de pago', type: 'text', access: { update: neverField }, admin: { readOnly: true } },
+        { name: 'qr', type: 'textarea', access: { update: neverField }, admin: { hidden: true } },
+        { name: 'numericCode', label: 'Código numérico', type: 'text', access: { update: neverField }, admin: { readOnly: true } },
+        {
+          type: 'row',
+          fields: [
+            { name: 'expiresAt', label: 'Vence', type: 'date', access: { update: neverField }, admin: { readOnly: true, date: { pickerAppearance: 'dayAndTime' } } },
+            { name: 'paidAt', label: 'Pagado el', type: 'date', access: { update: neverField }, admin: { readOnly: true, date: { pickerAppearance: 'dayAndTime' } } },
+          ],
+        },
       ],
     },
     {
@@ -192,6 +222,7 @@ export const Orders: CollectionConfig = {
       label: 'Stock reservado',
       type: 'checkbox',
       defaultValue: false,
+      access: { update: neverField },
       admin: {
         position: 'sidebar',
         readOnly: true,
@@ -202,7 +233,7 @@ export const Orders: CollectionConfig = {
       name: 'accessToken',
       type: 'text',
       index: true,
-      access: { read: ({ req }) => Boolean(req.user) },
+      access: { read: isStaffField, update: neverField },
       admin: { hidden: true },
     },
   ],

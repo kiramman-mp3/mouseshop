@@ -1,15 +1,19 @@
 import type { GlobalConfig } from 'payload'
 
-import { hasRole } from '../access/roles'
+import { isOwner, isStaff, isStaffField } from '../access/roles'
 import { provinciaOptions } from '../lib/ecuador'
+import { CACHE_TAGS, revalidateStore } from '../lib/store/cache'
 
 export const Settings: GlobalConfig = {
   slug: 'settings',
   label: 'Configuración',
   admin: { group: 'Administración' },
   access: {
-    read: () => true,
-    update: ({ req }) => hasRole(req.user, 'dueno'),
+    read: isStaff,
+    update: isOwner,
+  },
+  hooks: {
+    afterChange: [() => revalidateStore(CACHE_TAGS.settings)],
   },
   fields: [
     {
@@ -31,7 +35,7 @@ export const Settings: GlobalConfig = {
               label: 'Correo para avisos de la tienda',
               type: 'email',
               // La configuración es pública (la web la lee); este correo no.
-              access: { read: ({ req }) => Boolean(req.user) },
+              access: { read: isStaffField },
               admin: { description: 'Aquí llega un aviso por cada pedido nuevo y cada solicitud de Miami. Déjalo vacío para no recibirlos.' },
             },
             {

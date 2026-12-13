@@ -2,12 +2,17 @@ import type { CollectionConfig } from 'payload'
 
 import { anyone, isOwner, isStaff } from '../access/roles'
 import { slugField } from '../fields/slug'
+import { CACHE_TAGS, revalidateStore } from '../lib/store/cache'
 
 export const Categories: CollectionConfig = {
   slug: 'categories',
   labels: { singular: 'Categoría', plural: 'Categorías' },
   admin: { useAsTitle: 'name', defaultColumns: ['name', 'parent', 'order'], group: 'Catálogo' },
   access: { read: anyone, create: isStaff, update: isStaff, delete: isOwner },
+  hooks: {
+    afterChange: [() => revalidateStore(CACHE_TAGS.categories)],
+    afterDelete: [() => revalidateStore(CACHE_TAGS.categories)],
+  },
   defaultSort: 'order',
   fields: [
     { name: 'name', label: 'Nombre', type: 'text', required: true },
