@@ -1,7 +1,7 @@
 {
   "name": "web",
   "version": "1.0.0",
-  "description": "A blank template to get started with Payload 3.0",
+  "description": "Tienda en línea y panel de administración de Mouse Shop (Next.js + Payload CMS)",
   "license": "MIT",
   "type": "module",
   "scripts": {
