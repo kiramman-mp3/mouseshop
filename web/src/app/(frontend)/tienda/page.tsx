@@ -3,7 +3,7 @@ import type { Metadata } from 'next'
 import Image from 'next/image'
 
 import { ButtonLink } from '@/components/ui'
-import { getSettings } from '@/lib/store/queries'
+import { getBranches, getSettings } from '@/lib/store/queries'
 import { whatsappLink } from '@/lib/whatsapp'
 
 export const metadata: Metadata = {
@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 const QUERY = 'Av. Eloy Alfaro y Montalvo, Quero, Tungurahua, Ecuador'
 
 export default async function TiendaPage() {
-  const settings = await getSettings()
+  const [settings, branches] = await Promise.all([getSettings(), getBranches()])
   const phone = settings.whatsapp || '0996440430'
   const address = settings.address || 'Av. Eloy Alfaro y Montalvo, a 50 m de la gasolinera Más Gas, Quero, Tungurahua'
   const mapsHref = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(QUERY)}`
@@ -77,6 +77,46 @@ export default async function TiendaPage() {
           <Image src="/brand/mouseshop-sello-negativo-fondo.svg" alt="Sello de Mouse Shop, Quero, Tungurahua" width={360} height={360} unoptimized className="w-4/5 rounded-full" />
         </div>
       </div>
+
+      {branches.length > 0 && (
+        <section aria-labelledby="sucursales" className="mt-16">
+          <h2 id="sucursales" className="mb-2 text-3xl sm:text-4xl">
+            {branches.length > 1 ? 'Nuestras sucursales' : 'Nuestro local'}
+          </h2>
+          <p className="mb-6 text-raton">
+            Filtra el catálogo por sucursal para ver qué productos están disponibles en cada local.
+          </p>
+          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {branches.map((b) => {
+              const q = [b.address, b.city, b.province, 'Ecuador'].filter(Boolean).join(', ')
+              return (
+                <li key={b.id} className="flex flex-col gap-3 rounded-tarjeta bg-blanco p-6 ring-1 ring-tinta/8 shadow-tarjeta">
+                  <div className="flex items-center justify-between gap-2">
+                    <h3 className="text-2xl">{b.name}</h3>
+                    {b.isPrimary && <span className="rounded-full bg-queso px-2.5 py-0.5 text-xs font-bold text-tinta">Matriz</span>}
+                  </div>
+                  <p className="flex items-start gap-2 text-sm text-raton">
+                    <MapPin className="mt-0.5 size-4 shrink-0 text-tinta" />
+                    <span>{b.address || `${b.city}, ${b.province}`}</span>
+                  </p>
+                  {b.hours && (
+                    <p className="flex items-start gap-2 text-sm text-raton">
+                      <Clock className="mt-0.5 size-4 shrink-0 text-tinta" />
+                      <span>{b.hours}</span>
+                    </p>
+                  )}
+                  <div className="mt-auto flex flex-wrap gap-2 pt-2">
+                    <ButtonLink href={`/catalogo?sucursal=${b.slug}`} size="md">Ver disponibles aquí</ButtonLink>
+                    <ButtonLink href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`} target="_blank" rel="noopener noreferrer" size="md" variant="fantasma">
+                      Mapa
+                    </ButtonLink>
+                  </div>
+                </li>
+              )
+            })}
+          </ul>
+        </section>
+      )}
     </div>
   )
 }

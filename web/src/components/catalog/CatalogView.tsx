@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { ProductCard } from '@/components/ui'
 import { audienceLabels, toCard } from '@/lib/store/products'
 import {
+  getBranches,
   getBrandsWithCount,
   getCategoryTree,
   getProducts,
@@ -25,11 +26,12 @@ type Props = {
 
 export async function CatalogView({ base, params, title, intro, categorySlug, main, activeSub }: Props) {
   const filters = parseCatalogParams(params)
-  const [result, brands, sizes, categoryTree] = await Promise.all([
+  const [result, brands, sizes, categoryTree, branches] = await Promise.all([
     getProducts({ ...filters, category: categorySlug }),
     getBrandsWithCount(),
     getSizeOptions(categorySlug),
     getCategoryTree(),
+    getBranches(),
   ])
   const products = result.docs
 
@@ -100,6 +102,9 @@ export async function CatalogView({ base, params, title, intro, categorySlug, ma
         categories={categories}
         activeCategorySlug={categorySlug}
         activeMainSlug={main?.slug ?? undefined}
+        branches={branches
+          .filter((b) => Boolean(b.slug))
+          .map((b) => ({ value: b.slug!, name: b.name, city: b.city, isPrimary: Boolean(b.isPrimary) }))}
         brands={brands.map((b) => ({ value: b.slug, name: b.name, count: b.count }))}
         audiences={Object.entries(audienceLabels).map(([value, label]) => ({ value, label }))}
         sizes={sizes}
@@ -107,6 +112,7 @@ export async function CatalogView({ base, params, title, intro, categorySlug, ma
         current={{
           q: filters.q ?? '',
           marca: filters.brand ?? '',
+          sucursal: filters.branch ?? '',
           publico: filters.audience ?? '',
           talla: filters.size ?? '',
           orden: filters.sort ?? 'nuevos',
