@@ -17,7 +17,7 @@ test.describe('Pedido completo', () => {
   test.afterAll(async () => {
     const orders = await payload.find({ collection: 'orders', where: { 'items.product': { equals: fixture.product.id } }, depth: 0 })
     for (const o of orders.docs) {
-      if (o.paymentProof) await payload.delete({ collection: 'media', id: o.paymentProof as number }).catch(() => undefined)
+      if (o.paymentProof) await payload.delete({ collection: 'payment-proofs', id: o.paymentProof as number }).catch(() => undefined)
       await payload.delete({ collection: 'orders', id: o.id })
     }
     await payload.delete({ collection: 'customers', where: { phone: { equals: PHONE } } })

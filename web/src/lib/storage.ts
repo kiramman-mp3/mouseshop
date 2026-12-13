@@ -36,10 +36,15 @@ export function storagePlugins(env: Env = process.env): Plugin[] {
       // Necesita CORS en el bucket para el dominio de la tienda (ver docs/despliegue.md).
       clientUploads: true,
       collections: {
-        // Las fotos se sirven directo desde el dominio público del bucket (más rápido y sin pasar por el servidor).
+        // Las fotos del catálogo se sirven directo desde el dominio público del bucket (más rápido y sin pasar por el servidor).
         media: {
           disablePayloadAccessControl: true,
           generateFileURL: ({ filename, prefix }) => publicFileURL(publicUrl, filename, prefix),
+        },
+        // Los comprobantes y fotos privadas exigen sesión del personal y se abren con enlaces firmados temporales.
+        'payment-proofs': {
+          prefix: 'comprobantes',
+          signedDownloads: true,
         },
       },
       bucket: env.S3_BUCKET ?? '',

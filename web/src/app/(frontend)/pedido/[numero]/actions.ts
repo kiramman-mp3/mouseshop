@@ -3,6 +3,7 @@
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 
+import { validateCustomerImage } from '@/lib/image/validateUpload'
 import { startCardPayment } from '@/lib/store/cardPayment'
 import { checkDeunaPayment, startDeunaPayment, type DeunaCheck, type StartDeunaResult } from '@/lib/store/deunaPayment'
 import { getOrderForCustomer } from '@/lib/store/order'
@@ -18,27 +19,35 @@ export async function uploadProof(_: ProofState, formData: FormData): Promise<Pr
   const token = String(formData.get('token') ?? '')
   const file = formData.get('proof')
   if (!(file instanceof File) || file.size === 0) return { ok: false, message: 'Elige la foto del comprobante.' }
-  if (!file.type.startsWith('image/')) return { ok: false, message: 'El comprobante debe ser una imagen (foto o captura).' }
   if (file.size > MAX_BYTES) return { ok: false, message: 'La imagen pesa más de 6 MB. Envía una captura más liviana.' }
 
   const payload = await getPayloadClient()
   const order = await getOrderForCustomer(payload, orderNumber, token)
   if (!order) return { ok: false, message: 'No encontramos el pedido.' }
+  if (!['transferencia', 'deuna'].includes(order.paymentMethod)) {
+    return { ok: false, message: 'Este pedido no requiere subir comprobante.' }
+  }
   if (!['pendiente', 'por-confirmar'].includes(order.status)) return { ok: false, message: 'Este pedido ya no necesita comprobante.' }
 
-  const data = Buffer.from(await file.arrayBuffer())
-  const media = await payload.create({
-    collection: 'media',
+  const checked = await validateCustomerImage(Buffer.from(await file.arrayBuffer()), `comprobante-${orderNumber}`, MAX_BYTES)
+  if (!checked.ok) return { ok: false, message: checked.error }
+
+  const previousProofId = typeof order.paymentProof === 'object' ? order.paymentProof?.id : order.paymentProof
+  const proof = await payload.create({
+    collection: 'payment-proofs',
     data: { alt: `Comprobante del pedido ${orderNumber}` },
-    file: { data, mimetype: file.type, name: `comprobante-${orderNumber}.${file.type.split('/')[1] ?? 'jpg'}`, size: file.size },
+    file: checked.file,
     overrideAccess: true,
   })
   await payload.update({
     collection: 'orders',
     id: order.id,
-    data: { paymentProof: media.id, status: 'por-confirmar' },
+    data: { paymentProof: proof.id, status: 'por-confirmar' },
     overrideAccess: true,
   })
+  if (previousProofId) {
+    await payload.delete({ collection: 'payment-proofs', id: previousProofId, overrideAccess: true }).catch(() => undefined)
+  }
   revalidatePath(`/pedido/${orderNumber}`)
   return { ok: true, message: 'Recibimos tu comprobante. Te confirmamos el pago por WhatsApp.' }
 }

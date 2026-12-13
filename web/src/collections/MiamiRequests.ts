@@ -1,6 +1,6 @@
 import type { CollectionConfig } from 'payload'
 
-import { isOwner, isStaff } from '../access/roles'
+import { isOwner, isStaff, neverField } from '../access/roles'
 import { miamiTrackingCode } from '../lib/codes'
 import { calculateMiamiQuote } from '../lib/miamiQuote'
 import { notifyMiamiChange } from '../lib/notify'
@@ -23,6 +23,7 @@ const money = (name: string, label: string) => ({
   name,
   label,
   type: 'number' as const,
+  access: { update: neverField },
   admin: { readOnly: true },
 })
 
@@ -45,7 +46,7 @@ export const MiamiRequests: CollectionConfig = {
         // Recalcula la cotización si hay precio y peso cargados.
         const q = data.quote
         if (q?.usPrice != null && q?.weightLb != null) {
-          const settings = await req.payload.findGlobal({ slug: 'settings', req })
+          const settings = await req.payload.findGlobal({ slug: 'settings', req, overrideAccess: true })
           const d = settings?.miami ?? {}
           const result = calculateMiamiQuote({
             usPrice: q.usPrice,
@@ -75,7 +76,7 @@ export const MiamiRequests: CollectionConfig = {
     afterChange: [notifyMiamiChange],
   },
   fields: [
-    { name: 'trackingCode', label: 'Código de seguimiento', type: 'text', unique: true, index: true, admin: { readOnly: true } },
+    { name: 'trackingCode', label: 'Código de seguimiento', type: 'text', unique: true, index: true, access: { update: neverField }, admin: { readOnly: true } },
     {
       type: 'collapsible',
       label: 'Cliente',
@@ -98,7 +99,7 @@ export const MiamiRequests: CollectionConfig = {
       fields: [
         { name: 'productUrl', label: 'Enlace del producto', type: 'text' },
         { name: 'productDescription', label: 'Descripción', type: 'textarea', required: true },
-        { name: 'productPhoto', label: 'Foto de referencia', type: 'upload', relationTo: 'media' },
+        { name: 'productPhoto', label: 'Foto de referencia', type: 'upload', relationTo: 'payment-proofs' },
         {
           type: 'row',
           fields: [
@@ -179,7 +180,7 @@ export const MiamiRequests: CollectionConfig = {
               ],
             },
             { name: 'amount', label: 'Monto', type: 'number', required: true, min: 0 },
-            { name: 'proof', label: 'Comprobante', type: 'upload', relationTo: 'media' },
+            { name: 'proof', label: 'Comprobante', type: 'upload', relationTo: 'payment-proofs' },
           ],
         },
       ],
@@ -219,6 +220,7 @@ export const MiamiRequests: CollectionConfig = {
       name: 'statusHistory',
       label: 'Historial',
       type: 'array',
+      access: { update: neverField },
       admin: { position: 'sidebar', readOnly: true, initCollapsed: true },
       fields: [
         { name: 'status', type: 'text' },

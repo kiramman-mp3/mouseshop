@@ -1,6 +1,7 @@
 import type { Payload } from 'payload'
 
 import { normalizeEcuadorMobile } from '../checkout'
+import { validateCustomerImage } from '../image/validateUpload'
 
 export type MiamiRequestInput = {
   name: string
@@ -33,8 +34,11 @@ export function validateMiamiRequest(input: MiamiRequestInput): Record<string, s
   const q = input.quantity ?? 1
   if (!Number.isInteger(q) || q < 1 || q > 20) e.quantity = 'La cantidad va de 1 a 20.'
   if (input.photo) {
-    if (!input.photo.mimetype.startsWith('image/')) e.photo = 'La foto debe ser una imagen.'
-    else if (input.photo.size > MAX_PHOTO_BYTES) e.photo = 'La foto pesa más de 6 MB.'
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(input.photo.mimetype)) {
+      e.photo = 'Usa una foto o captura en formato JPG, PNG o WebP.'
+    } else if (input.photo.size > MAX_PHOTO_BYTES) {
+      e.photo = 'La foto pesa más de 6 MB.'
+    }
   }
   return e
 }
@@ -44,7 +48,14 @@ export async function createMiamiRequest(payload: Payload, input: MiamiRequestIn
   const fieldErrors = validateMiamiRequest(input)
   if (Object.keys(fieldErrors).length) return { ok: false, error: 'Revisa los datos marcados.', fieldErrors }
 
-  const settings = await payload.findGlobal({ slug: 'settings', depth: 0 })
+  let validPhoto: { data: Buffer; mimetype: string; name: string; size: number } | null = null
+  if (input.photo) {
+    const checked = await validateCustomerImage(input.photo.data, 'miami-ref', MAX_PHOTO_BYTES)
+    if (!checked.ok) return { ok: false, error: 'Revisa los datos marcados.', fieldErrors: { photo: checked.error } }
+    validPhoto = checked.file
+  }
+
+  const settings = await payload.findGlobal({ slug: 'settings', depth: 0, overrideAccess: true })
   if (settings.miami?.enabled === false) {
     return { ok: false, error: 'Por ahora no estamos recibiendo pedidos desde Miami. Escríbenos por WhatsApp.' }
   }
@@ -52,14 +63,14 @@ export async function createMiamiRequest(payload: Payload, input: MiamiRequestIn
   const phone = normalizeEcuadorMobile(input.phone)!
   let photoId: number | undefined
   try {
-    if (input.photo) {
-      const media = await payload.create({
-        collection: 'media',
+    if (validPhoto) {
+      const proof = await payload.create({
+        collection: 'payment-proofs',
         data: { alt: `Referencia de pedido Miami: ${input.productDescription.slice(0, 60)}` },
-        file: input.photo,
+        file: validPhoto,
         overrideAccess: true,
       })
-      photoId = media.id
+      photoId = proof.id
     }
     const doc = await payload.create({
       collection: 'miami-requests',
@@ -82,7 +93,7 @@ export async function createMiamiRequest(payload: Payload, input: MiamiRequestIn
     })
     return { ok: true, trackingCode: doc.trackingCode!, phone }
   } catch (error) {
-    if (photoId) await payload.delete({ collection: 'media', id: photoId, overrideAccess: true }).catch(() => undefined)
+    if (photoId) await payload.delete({ collection: 'payment-proofs', id: photoId, overrideAccess: true }).catch(() => undefined)
     payload.logger.error({ err: error }, 'Error al crear pedido desde Miami')
     return { ok: false, error: 'No pudimos registrar tu solicitud. Intenta otra vez o escríbenos por WhatsApp.' }
   }

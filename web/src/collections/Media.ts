@@ -9,7 +9,7 @@ export const Media: CollectionConfig = {
   access: { read: anyone, create: isStaff, update: isStaff, delete: isStaff },
   fields: [{ name: 'alt', label: 'Texto alternativo', type: 'text', required: true }],
   upload: {
-    mimeTypes: ['image/*'],
+    mimeTypes: ['image/jpeg', 'image/png', 'image/webp', 'image/avif'],
     imageSizes: [
       { name: 'thumb', width: 400, height: 400, position: 'centre' },
       { name: 'card', width: 800, height: 800, position: 'centre' },

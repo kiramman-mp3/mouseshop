@@ -152,7 +152,7 @@ export async function priceCart(
   }
 
   // Envío
-  const settings = await payload.findGlobal({ slug: 'settings', depth: 0, req: opts.req })
+  const settings = await payload.findGlobal({ slug: 'settings', depth: 0, req: opts.req, overrideAccess: true })
   const zones = (settings.shippingZones ?? []) as ShippingZone[]
   const quote = quoteShipping(opts.method, opts.province, subtotal - discount, zones, settings.freeShippingFrom)
   const shipping = quote

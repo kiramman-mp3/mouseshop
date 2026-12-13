@@ -26,6 +26,12 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       {
+        source: '/api/:collection(media|payment-proofs)/file/:path*',
+        headers: [
+          { key: 'Content-Security-Policy', value: "default-src 'none'; style-src 'unsafe-inline'; sandbox" },
+        ],
+      },
+      {
         source: '/:path*',
         headers: [
           { key: 'X-Content-Type-Options', value: 'nosniff' },

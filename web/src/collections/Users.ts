@@ -11,10 +11,11 @@ export const Users: CollectionConfig = {
     group: 'Administración',
   },
   auth: true,
+  disableBulkEdit: true,
   access: {
     read: isStaff,
     create: isOwner,
-    update: ({ req, id }) => req.user?.role === 'dueno' || req.user?.id === id,
+    update: ({ req, id }) => hasRole(req.user, 'dueno') || (Boolean(req.user?.id) && req.user!.id === id),
     delete: isOwner,
     admin: ({ req }) => hasRole(req.user, 'dueno', 'vendedor'),
   },
