@@ -29,6 +29,7 @@ export async function saveReview(productId: number, input: ReviewInput): Promise
         salePrice: parsed.data.salePrice,
         status: parsed.data.status,
         variants: nextVariants,
+        ...(parsed.data.branchIds !== undefined ? { branches: parsed.data.branchIds } : {}),
       },
       user,
       overrideAccess: false,

@@ -13,7 +13,7 @@ import {
 } from '@/lib/pos'
 import { mediaUrl } from '@/lib/store/media'
 import { effectivePrice } from '@/lib/store/products'
-import type { Brand, Category, Customer, Media, Product, User } from '@/payload-types'
+import type { Branch, Brand, Category, Customer, Media, Product, User } from '@/payload-types'
 
 import { CajaClient, type PosMovementRow, type PosProduct, type PosRecentSale } from './CajaClient'
 
@@ -39,22 +39,43 @@ export async function CajaView({ initPageResult, params, searchParams }: AdminVi
 
   const sp = (searchParams ?? {}) as Record<string, string | undefined>
   const period = parsePosPeriod(sp.periodo)
+  const branchFilterId = sp.sucursal ? Number(sp.sucursal) : null
+  const validBranchFilter = branchFilterId != null && Number.isInteger(branchFilterId) && branchFilterId > 0 ? branchFilterId : null
   const startIso = periodStartIso(period)
 
-  const salesWhere: Where = startIso ? { soldAt: { greater_than_equal: startIso } } : {}
+  const salesAnd: Where[] = []
+  if (startIso) salesAnd.push({ soldAt: { greater_than_equal: startIso } })
+  if (validBranchFilter) salesAnd.push({ branch: { equals: validBranchFilter } })
+  const salesWhere: Where = salesAnd.length ? { and: salesAnd } : {}
+
   const ordersWhere: Where = startIso
     ? { and: [{ createdAt: { greater_than_equal: startIso } }, { status: { not_equals: 'cancelado' } }] }
     : { status: { not_equals: 'cancelado' } }
-  const manualWhere: Where = startIso ? { entryDate: { greater_than_equal: startIso } } : {}
 
-  const [productsRes, salesRes, ordersRes, manualRes, movementsRes] = await Promise.all([
+  const manualAnd: Where[] = []
+  if (startIso) manualAnd.push({ entryDate: { greater_than_equal: startIso } })
+  if (validBranchFilter) manualAnd.push({ branch: { equals: validBranchFilter } })
+  const manualWhere: Where = manualAnd.length ? { and: manualAnd } : {}
+
+  const movWhere: Where = validBranchFilter ? { branch: { equals: validBranchFilter } } : {}
+
+  const [productsRes, branchesRes, salesRes, ordersRes, manualRes, movementsRes] = await Promise.all([
     payload.find({
       collection: 'products',
       where: { status: { not_equals: 'archivado' } },
       sort: 'name',
       pagination: false,
       depth: 1,
-      select: { name: true, brand: true, category: true, images: true, price: true, salePrice: true, status: true, variants: true },
+      select: { name: true, brand: true, category: true, branches: true, images: true, price: true, salePrice: true, status: true, variants: true },
+      user,
+      overrideAccess: false,
+    }),
+    payload.find({
+      collection: 'branches',
+      where: { active: { equals: true } },
+      sort: ['order', 'name'],
+      pagination: false,
+      depth: 0,
       user,
       overrideAccess: false,
     }),
@@ -81,12 +102,13 @@ export async function CajaView({ initPageResult, params, searchParams }: AdminVi
       where: manualWhere,
       sort: '-entryDate',
       limit: 200,
-      depth: 0,
+      depth: 1,
       user,
       overrideAccess: false,
     }),
     payload.find({
       collection: 'inventory-movements',
+      where: movWhere,
       sort: '-createdAt',
       limit: 80,
       depth: 1,
@@ -94,6 +116,8 @@ export async function CajaView({ initPageResult, params, searchParams }: AdminVi
       overrideAccess: false,
     }),
   ])
+
+  const branches = branchesRes.docs.map((b) => ({ id: b.id, name: b.name, isPrimary: Boolean(b.isPrimary) }))
 
   const products: PosProduct[] = productsRes.docs.map((p) => {
     const first = Array.isArray(p.images) ? p.images[0] : null
@@ -109,6 +133,9 @@ export async function CajaView({ initPageResult, params, searchParams }: AdminVi
       name: p.name,
       brand: typeof p.brand === 'object' && p.brand ? (p.brand as Brand).name : null,
       category: typeof p.category === 'object' && p.category ? (p.category as Category).name : null,
+      branches: (p.branches ?? [])
+        .filter((b): b is Branch => Boolean(b && typeof b === 'object' && b.active !== false))
+        .map((b) => b.name),
       thumb: typeof first === 'object' && first ? mediaUrl(first as Media, 'thumb') : null,
       listPrice,
       status: p.status,
@@ -149,6 +176,7 @@ export async function CajaView({ initPageResult, params, searchParams }: AdminVi
       totalDiscount: s.totalDiscount ?? 0,
       total: s.total ?? 0,
       notes: s.notes ?? null,
+      branchName: typeof s.branch === 'object' && s.branch ? (s.branch as Branch).name : null,
       soldBy: seller,
       itemsSummary,
     }
@@ -227,6 +255,8 @@ export async function CajaView({ initPageResult, params, searchParams }: AdminVi
     >
       <CajaClient
         period={period}
+        branches={branches}
+        activeBranchId={validBranchFilter}
         products={products}
         recentSales={recentSales}
         movements={movements}

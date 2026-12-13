@@ -34,6 +34,7 @@ export type RegisterSaleInput = {
   items: { productId: number; variantId: string; quantity: number; soldPrice: number }[]
   extraDiscount?: number
   paymentMethod: InStorePaymentMethod
+  branchId?: number | null
   customerName?: string
   notes?: string
 }
@@ -110,6 +111,7 @@ export async function registerInStoreSale(input: RegisterSaleInput): Promise<Act
       input.extraDiscount ?? 0,
     )
 
+    const branchId = input.branchId != null && Number.isInteger(Number(input.branchId)) && Number(input.branchId) > 0 ? Number(input.branchId) : undefined
     const code = saleNumber()
     const sale = await payload.create({
       collection: 'in-store-sales',
@@ -129,6 +131,7 @@ export async function registerInStoreSale(input: RegisterSaleInput): Promise<Act
         })),
         extraDiscount: totals.extraDiscount,
         paymentMethod: input.paymentMethod,
+        branch: branchId,
         customerName: input.customerName?.trim().slice(0, 120) || 'Consumidor final',
         notes: input.notes?.trim().slice(0, 500) || undefined,
         soldBy: user.id,
@@ -153,6 +156,7 @@ export async function registerInStoreSale(input: RegisterSaleInput): Promise<Act
           newStock: c.newStock,
           unitValue: matched?.soldPrice,
           reference: sale.saleNumber ?? code,
+          branch: branchId,
           notes: input.notes?.trim().slice(0, 200) || 'Venta en local físico.',
           performedBy: user.id,
         },
@@ -214,6 +218,7 @@ export type AdjustInventoryInput = {
   variantId: string
   type: 'ingreso' | 'ajuste' | 'merma'
   quantity: number
+  branchId?: number | null
   unitValue?: number
   reference?: string
   notes?: string
@@ -274,6 +279,7 @@ export async function adjustInventoryAction(input: AdjustInventoryInput): Promis
     const label = [variant.size, variant.color].filter(Boolean).join(' · ') || 'Única'
     const unitValue = input.unitValue != null && Number.isFinite(Number(input.unitValue)) && Number(input.unitValue) >= 0 ? Number(input.unitValue) : undefined
 
+    const branchId = input.branchId != null && Number.isInteger(Number(input.branchId)) && Number(input.branchId) > 0 ? Number(input.branchId) : undefined
     await payload.create({
       collection: 'inventory-movements',
       data: {
@@ -286,6 +292,7 @@ export async function adjustInventoryAction(input: AdjustInventoryInput): Promis
         newStock,
         unitValue,
         reference: input.reference?.trim().slice(0, 80) || undefined,
+        branch: branchId,
         notes: input.notes?.trim().slice(0, 400) || undefined,
         performedBy: user.id,
       },
@@ -312,6 +319,7 @@ export type RecordCashflowInput = {
   category: CashflowCategory
   amount: number
   paymentMethod: InStorePaymentMethod
+  branchId?: number | null
   description: string
   reference?: string
 }
@@ -330,6 +338,7 @@ export async function recordCashflowEntry(input: RecordCashflowInput): Promise<A
   if (!VALID_CATEGORIES.has(input.category)) return { ok: false, error: 'Categoría inválida.' }
 
   try {
+    const branchId = input.branchId != null && Number.isInteger(Number(input.branchId)) && Number(input.branchId) > 0 ? Number(input.branchId) : undefined
     await payload.create({
       collection: 'cashflow-entries',
       data: {
@@ -338,6 +347,7 @@ export async function recordCashflowEntry(input: RecordCashflowInput): Promise<A
         category: input.category,
         amount,
         paymentMethod: input.paymentMethod,
+        branch: branchId,
         description,
         reference: input.reference?.trim().slice(0, 80) || undefined,
         recordedBy: user.id,

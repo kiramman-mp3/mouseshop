@@ -721,3 +721,33 @@
     position: static;
   }
 }
+
+.ms-review__branches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin-top: 0.25rem;
+}
+.ms-review__branch {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  border: 1px solid var(--theme-elevation-200);
+  background: var(--theme-elevation-50);
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
+
+  input {
+    width: 0.85rem !important;
+    height: 0.85rem !important;
+    margin: 0;
+    accent-color: #121212;
+  }
+  &.is-on {
+    border-color: var(--ms-queso);
+    background: rgba(246, 195, 67, 0.22);
+  }
+}
