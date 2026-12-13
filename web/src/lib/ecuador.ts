@@ -5,4 +5,16 @@ export const PROVINCIAS = [
   'Sucumbíos', 'Tungurahua', 'Zamora Chinchipe',
 ] as const
 
+export const CANTONES_TUNGURAHUA = [
+  'Ambato',
+  'Baños de Agua Santa',
+  'Cevallos',
+  'Mocha',
+  'Patate',
+  'Pelileo',
+  'Píllaro',
+  'Quero',
+  'Tisaleo',
+] as const
+
 export const provinciaOptions = PROVINCIAS.map((p) => ({ label: p, value: p }))

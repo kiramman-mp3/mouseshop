@@ -183,7 +183,7 @@ export default async function PedidoPage({ params, searchParams }: Props) {
           {order.paymentMethod === 'contra-entrega' && !cancelled && (
             <section className="rounded-tarjeta bg-blanco p-6">
               <h2 className="mb-2 text-2xl">Pagas al recibir</h2>
-              <p className="text-raton">Ten listos {formatUSD(order.total ?? 0)} en efectivo para Servientrega. Te escribimos con la guía de envío.</p>
+              <p className="text-raton">Ten listos {formatUSD(order.total ?? 0)} en efectivo al recibir tu pedido en Tungurahua. Te escribimos por WhatsApp para coordinar la entrega.</p>
             </section>
           )}
           {order.paymentMethod === 'local' && !cancelled && (

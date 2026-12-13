@@ -67,10 +67,39 @@ describe('checkout', () => {
     expect(priced.problems).toEqual([])
   })
 
-  it('valida los datos antes de tocar la base', async () => {
+  it('valida los datos antes de tocar la base y restringe contra entrega a Tungurahua', async () => {
     const r = await placeOrder(payload, base({ phone: '123', method: 'servientrega', paymentMethod: 'local' }))
     expect(r.ok).toBe(false)
     if (!r.ok) expect(Object.keys(r.fieldErrors ?? {})).toEqual(expect.arrayContaining(['phone', 'province', 'address', 'paymentMethod']))
+
+    const outsideCod = await placeOrder(
+      payload,
+      base({
+        method: 'servientrega',
+        province: 'Pichincha',
+        city: 'Quito',
+        address: 'Av. Amazonas y Naciones Unidas 123',
+        paymentMethod: 'contra-entrega',
+      }),
+    )
+    expect(outsideCod.ok).toBe(false)
+    if (!outsideCod.ok) expect(outsideCod.fieldErrors?.paymentMethod).toMatch(/Tungurahua/)
+
+    const banos = await priceCart(payload, [{ productId, variantId, quantity: 1 }], {
+      method: 'servientrega',
+      province: 'Tungurahua',
+      city: 'Baños de Agua Santa',
+    })
+    expect(banos.shipping.cost).toBe(5)
+    expect(banos.total).toBe(55)
+
+    const ambato = await priceCart(payload, [{ productId, variantId, quantity: 1 }], {
+      method: 'servientrega',
+      province: 'Tungurahua',
+      city: 'Ambato',
+    })
+    expect(ambato.shipping.cost).toBe(0)
+    expect(ambato.total).toBe(50)
   })
 
   it('crea el pedido, reserva la última unidad y no la vende dos veces', async () => {

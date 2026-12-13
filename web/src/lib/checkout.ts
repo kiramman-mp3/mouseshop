@@ -4,9 +4,31 @@ export type ShippingZone = { name: string; price: number; days?: string | null; 
 
 export type ShippingQuote = { cost: number; zone: string | null; days: string | null; free: boolean }
 
+/** Recargo de entrega en Baños de Agua Santa (Tungurahua); el resto de Tungurahua es gratis. */
+export const BANOS_DELIVERY_FEE = 5
+
+/** Detecta si la ciudad/cantón corresponde a Baños de Agua Santa (insensible a tildes y mayúsculas). */
+export function isBanosDeAguaSanta(city: string | null | undefined): boolean {
+  if (!city) return false
+  const normalized = city
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim()
+  return /\bbanos\b/.test(normalized)
+}
+
+/** El pago contra entrega solo aplica para entregas en la provincia de Tungurahua. */
+export function isContraEntregaAllowed(method: 'servientrega' | 'retiro', province: string | null | undefined): boolean {
+  return method === 'servientrega' && province === 'Tungurahua'
+}
+
 /**
- * Costo de envío: retiro en el local es gratis; Servientrega cobra según la zona de la provincia,
- * y es gratis desde el monto configurado. Devuelve null si la provincia no tiene zona (se coordina por WhatsApp).
+ * Costo de envío:
+ * - Retiro en el local es gratis.
+ * - En Tungurahua la entrega es gratis en toda la provincia, excepto en Baños de Agua Santa ($5 adicionales).
+ * - En el resto del país Servientrega cobra según la zona de la provincia (y es gratis desde `freeFrom` si se configura).
+ * Devuelve null si la provincia no tiene zona (se coordina por WhatsApp).
  */
 export function quoteShipping(
   method: 'servientrega' | 'retiro',
@@ -14,10 +36,18 @@ export function quoteShipping(
   subtotal: number,
   zones: ShippingZone[],
   freeFrom?: number | null,
+  city?: string | null,
 ): ShippingQuote | null {
   if (method === 'retiro') return { cost: 0, zone: 'Retiro en Quero', days: null, free: true }
   if (!province) return null
   const zone = zones.find((z) => z.provinces?.includes(province))
+  if (province === 'Tungurahua') {
+    const days = zone?.days ?? '1 a 2 días'
+    if (isBanosDeAguaSanta(city)) {
+      return { cost: BANOS_DELIVERY_FEE, zone: 'Tungurahua · Baños de Agua Santa', days, free: false }
+    }
+    return { cost: 0, zone: 'Tungurahua', days, free: true }
+  }
   if (!zone) return null
   const free = freeFrom != null && freeFrom > 0 && subtotal >= freeFrom
   return { cost: free ? 0 : zone.price, zone: zone.name, days: zone.days ?? null, free }
