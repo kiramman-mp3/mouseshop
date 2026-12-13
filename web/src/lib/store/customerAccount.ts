@@ -109,7 +109,7 @@ export async function registerCustomerAccount(payload: Payload, input: RegisterI
   if (passErr) fieldErrors.password = passErr
   if (idNumber && !/^\d{10}(\d{3})?$/.test(idNumber)) fieldErrors.idNumber = 'La cédula tiene 10 dígitos y el RUC 13.'
 
-  if (Object.keys(fieldErrors).length) {
+  if (Object.keys(fieldErrors).length || !phone) {
     return { ok: false, error: 'Revisa los datos marcados.', fieldErrors }
   }
 
@@ -290,7 +290,7 @@ export async function updateCustomerProfile(
   if (name.length < 3) fieldErrors.name = 'Escribe tu nombre y apellido.'
   if (!phone) fieldErrors.phone = 'Escribe un celular de 10 dígitos, por ejemplo 0991234567.'
   if (idNumber && !/^\d{10}(\d{3})?$/.test(idNumber)) fieldErrors.idNumber = 'La cédula tiene 10 dígitos y el RUC 13.'
-  if (Object.keys(fieldErrors).length) return { ok: false, error: 'Revisa los datos marcados.', fieldErrors }
+  if (Object.keys(fieldErrors).length || !phone) return { ok: false, error: 'Revisa los datos marcados.', fieldErrors }
 
   const updated = await payload.update({
     collection: 'customers',
