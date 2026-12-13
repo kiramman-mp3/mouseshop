@@ -2,6 +2,7 @@ import type { CollectionConfig } from 'payload'
 
 import { hasRole, isOwner, isStaff, isStaffField, neverField } from '../access/roles'
 import { slugField } from '../fields/slug'
+import { CACHE_TAGS, revalidateStore } from '../lib/store/cache'
 
 const isTech = (data: Record<string, unknown> | undefined) => data?.kind === 'tecnologia'
 
@@ -21,6 +22,10 @@ export const Products: CollectionConfig = {
     create: isStaff,
     update: isStaff,
     delete: isOwner,
+  },
+  hooks: {
+    afterChange: [() => revalidateStore(CACHE_TAGS.products)],
+    afterDelete: [() => revalidateStore(CACHE_TAGS.products)],
   },
   fields: [
     {

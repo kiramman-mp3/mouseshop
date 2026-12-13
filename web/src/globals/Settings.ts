@@ -2,6 +2,7 @@ import type { GlobalConfig } from 'payload'
 
 import { isOwner, isStaff, isStaffField } from '../access/roles'
 import { provinciaOptions } from '../lib/ecuador'
+import { CACHE_TAGS, revalidateStore } from '../lib/store/cache'
 
 export const Settings: GlobalConfig = {
   slug: 'settings',
@@ -10,6 +11,9 @@ export const Settings: GlobalConfig = {
   access: {
     read: isStaff,
     update: isOwner,
+  },
+  hooks: {
+    afterChange: [() => revalidateStore(CACHE_TAGS.settings)],
   },
   fields: [
     {

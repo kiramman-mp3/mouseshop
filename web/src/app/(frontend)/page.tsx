@@ -7,11 +7,10 @@ import { BrandMarquee } from '@/components/home/BrandMarquee'
 import { Hero } from '@/components/home/Hero'
 import { ButtonLink, ProductCard } from '@/components/ui'
 import { MIAMI_STEPS } from '@/lib/miamiSteps'
-import { firstImage, mediaUrl } from '@/lib/store/media'
+import { firstImage } from '@/lib/store/media'
 import { toCard } from '@/lib/store/products'
-import { getBrandsWithCount, getCategoryTree, getProducts, getSettings } from '@/lib/store/queries'
+import { getHomeShowcase, getSettings } from '@/lib/store/queries'
 import { whatsappLink } from '@/lib/whatsapp'
-import type { Media } from '@/payload-types'
 
 export const metadata: Metadata = {
   title: { absolute: 'Mouse Shop · Ropa, calzado y tecnología original en Quero' },
@@ -24,26 +23,14 @@ const TILE_SPANS = ['col-span-2 row-span-2', 'col-span-2', '', '', 'lg:col-span-
 
 
 export default async function HomePage() {
-  const [settings, tree, featured, tech, brands] = await Promise.all([
+  const [settings, { featured, tech, brands, visibleTiles }] = await Promise.all([
     getSettings(),
-    getCategoryTree(),
-    getProducts({ featured: true, limit: 8 }),
-    getProducts({ category: 'tecnologia', limit: 4 }),
-    getBrandsWithCount(),
+    getHomeShowcase(),
   ])
-
-  const tiles = await Promise.all(
-    tree.map(async (c) => {
-      const latest = await getProducts({ category: c.slug ?? undefined, limit: 1 })
-      const image = mediaUrl(c.image as Media | undefined, 'card') ?? firstImage(latest.docs[0]?.images, 'card')?.src
-      return { name: c.name, slug: c.slug, count: latest.totalDocs, image }
-    }),
-  )
-  const visibleTiles = tiles.filter((t) => t.count > 0).sort((a, b) => b.count - a.count)
 
   const phone = settings.whatsapp || '0996440430'
   const whatsappHref = whatsappLink(phone, 'Hola Mouse Shop, quiero información de un producto')
-  const floating = featured.docs
+  const floating = featured
     .map((p) => ({ image: firstImage(p.images, 'card')?.src, href: `/producto/${p.slug}`, name: p.name }))
     .filter((p): p is { image: string; href: string; name: string } => Boolean(p.image))
   const mapsHref = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent('Av. Eloy Alfaro y Montalvo, Quero, Tungurahua, Ecuador')}`
@@ -86,7 +73,7 @@ export default async function HomePage() {
         </ul>
       </section>
 
-      {featured.docs.length > 0 && (
+      {featured.length > 0 && (
         <section aria-labelledby="nuevos" className="mx-auto max-w-7xl px-4 pb-20 sm:px-6">
           <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
             <div>
@@ -98,7 +85,7 @@ export default async function HomePage() {
             </Link>
           </div>
           <ul className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 lg:grid-cols-4">
-            {featured.docs.map((p) => (
+            {featured.map((p) => (
               <li key={p.id}>
                 <ProductCard {...toCard(p)} />
               </li>
@@ -109,7 +96,7 @@ export default async function HomePage() {
 
       <BrandMarquee brands={brands.slice(0, 18)} />
 
-      {tech.docs.length > 0 && (
+      {tech.length > 0 && (
         <section aria-labelledby="tecnologia" className="bg-tinta py-20 text-hueso">
           <div className="mx-auto grid max-w-7xl gap-10 px-4 sm:px-6 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] lg:items-center">
             <div className="flex flex-col gap-5">
@@ -127,7 +114,7 @@ export default async function HomePage() {
               </div>
             </div>
             <ul className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4">
-              {tech.docs.map((p) => (
+              {tech.map((p) => (
                 <li key={p.id}>
                   <ProductCard {...toCard(p)} />
                 </li>
