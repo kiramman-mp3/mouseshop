@@ -32,7 +32,7 @@ La tienda vende por un grupo de WhatsApp. Los productos se pierden entre mensaje
 1. Lee el export del grupo de WhatsApp, junta cada foto con su texto y la clasifica por categoría, marca, público, talla y precio (`catalogo/`).
 2. Importa ese catálogo al panel como productos en borrador, con sus fotos redimensionadas y la ficha técnica de los productos de tecnología.
 3. El dueño revisa el catálogo en el panel: pone precio y stock a muchos productos a la vez en la revisión rápida, separa las fotos con varios productos y publica.
-4. El cliente navega la tienda: inicio con una escena 3D, catálogo con filtros y búsqueda, y ficha de cada producto con selector de talla.
+4. El cliente navega la tienda: portada de inicio con el sello de la tienda, catálogo con filtros y búsqueda, y ficha de cada producto con selector de talla.
 5. Compra sin cuenta: el servidor recalcula precio, cupón y envío, reserva el stock y crea el pedido con un número propio (`MS-261204-7KQ3`).
 6. En la página de su pedido, el cliente ve el estado y cómo pagar: con tarjeta en la página de PayPhone o en la app DeUna! (las dos se confirman solas), o con una transferencia, subiendo la foto del comprobante.
 7. Las solicitudes desde Miami se hacen desde la web, reciben un código `MIA-XXXXXX` y se siguen con ese código y el celular.
@@ -49,7 +49,7 @@ Para el dueño y los vendedores de la tienda, que administran todo desde el pane
 
 | | |
 |---|---|
-| <img width="420" src="docs/capturas/inicio.png" alt="Inicio con la escena 3D"><br><sub>Inicio: zapatilla 3D modelada en Three.js, el sello de la tienda y productos destacados flotando.</sub> | <img width="420" src="docs/capturas/inicio-movil.png" alt="Inicio en el celular"><br><sub>El mismo inicio en el celular, con una escena más liviana.</sub> |
+| <img width="420" src="docs/capturas/inicio.png" alt="Inicio de Mouse Shop"><br><sub>Inicio: portada con el sello de la tienda y acceso rápido al catálogo y WhatsApp.</sub> | <img width="420" src="docs/capturas/inicio-movil.png" alt="Inicio en el celular"><br><sub>El mismo inicio adaptado al celular.</sub> |
 | <img width="420" src="docs/capturas/producto.png" alt="Ficha de un iPhone"><br><sub>Ficha de producto con ficha técnica y botón de WhatsApp cuando no hay precio.</sub> | <img width="420" src="docs/capturas/checkout.png" alt="Checkout"><br><sub>Checkout sin cuenta: datos, entrega, pago y resumen con el total en vivo.</sub> |
 | <img width="420" src="docs/capturas/pedido.png" alt="Página del pedido"><br><sub>Página del pedido: estado, instrucciones de DeUna! y subida del comprobante.</sub> | <img width="420" src="docs/capturas/miami.png" alt="Pedidos desde Miami"><br><sub>Pedidos desde Miami: formulario y calculadora de estimado.</sub> |
 | <img width="420" src="docs/capturas/panel.png" alt="Inicio del panel"><br><sub>Inicio del panel con lo que hay que atender hoy (usuario de prueba).</sub> | <img width="420" src="docs/capturas/panel-productos.png" alt="Lista de productos en el panel"><br><sub>Lista de productos con miniaturas.</sub> |
@@ -67,7 +67,7 @@ Para el dueño y los vendedores de la tienda, que administran todo desde el pane
 - **Pedidos desde Miami**: solicitud con enlace o foto del producto, cotización con desglose, anticipo, pagos con comprobante y un historial de estados que se llena solo.
 - **Roles**: el dueño administra todo; el vendedor ve pedidos, stock y solicitudes, pero no cambia la configuración ni los usuarios.
 - **Configuración sin tocar código**: datos de DeUna!, cuentas bancarias, tarifas de Servientrega por zona y valores por defecto de la cotización de Miami.
-- **Escena 3D en el inicio**: una zapatilla modelada a mano con formas de Three.js, la moneda con el sello de la tienda y fotos de productos que abren su ficha. Se carga después del texto, se detiene fuera de pantalla y respeta "reducir movimiento".
+- **Animación y desplazamiento suave**: animación de entrada con GSAP y scroll suave con Lenis que respetan la preferencia de "reducir movimiento".
 - **Catálogo con filtros**: por categoría y subcategoría, talla (solo las que tienen stock, agrupadas por sistema), marca, público, solo con precio y orden; búsqueda por nombre o marca; paginación.
 - **Ficha de producto**: galería con zoom, selector de talla con stock, ficha técnica para tecnología, productos relacionados y datos estructurados para Google.
 - **Carrito y checkout sin cuenta**: el carrito vive en el navegador; el servidor recalcula todo, aplica cupones y la tarifa de envío por provincia, y reserva el stock en una transacción.
@@ -86,7 +86,7 @@ Para el dueño y los vendedores de la tienda, que administran todo desde el pane
 ## 🛠️ Tecnologías Utilizadas
 
 - **Frontend**: Next.js 16 (App Router), React 19, TypeScript 5.7, Tailwind CSS 4, fuentes Alfa Slab One (local) e Inter, íconos `lucide-react`.
-- **3D y animación**: Three.js 0.187 con React Three Fiber 9 y Drei 10; GSAP 3.15 con `@gsap/react`; Lenis para el desplazamiento suave.
+- **Animación**: GSAP 3.15 con `@gsap/react` y Lenis para el desplazamiento suave.
 - **Backend y panel**: Payload CMS 3.94 dentro de Next.js, editor Lexical, `sharp` para redimensionar fotos y `@payloadcms/email-nodemailer` para los correos.
 - **Base de datos**: PostgreSQL 17 (en Docker para desarrollo) con migraciones de Payload.
 - **Pruebas**: Vitest 4 con Testing Library (lógica, componentes y pruebas contra la base) y Playwright 1.63 (flujos en el navegador).
@@ -105,7 +105,7 @@ graph TD
   CJ --> IMP[web: npm run import:catalog]
   IMP --> PL[Payload CMS]
   ADM[Dueño y vendedores en /admin] --> PL
-  CLI[Clientes en la web] --> NX[Next.js: inicio 3D, catálogo, ficha, Miami]
+  CLI[Clientes en la web] --> NX[Next.js: inicio, catálogo, ficha, Miami]
   CLI --> CART[Carrito en el navegador]
   CART --> ACT[Server actions: checkout, comprobante, solicitud Miami]
   NX --> Q[src/lib/store: consultas]
@@ -151,7 +151,7 @@ mouseshop/
     │   ├── collections/        # Productos, categorías, marcas, fotos, comprobantes privados, clientes, pedidos, cupones, Miami, usuarios
     │   ├── components/admin/   # Inicio del panel, logo, miniaturas, aviso por WhatsApp y revisión rápida (review/)
     │   ├── components/catalog/ # Vista de catálogo y barra de filtros
-    │   ├── components/home/    # Hero, escena 3D, zapatilla procedural y cinta de marcas
+    │   ├── components/home/    # Hero y cinta de marcas
     │   ├── components/product/ # Galería y caja de compra
     │   ├── components/store/   # Encabezado, pie, carrito lateral, botón de WhatsApp
     │   ├── components/ui/      # Botón, logo, precio, etiquetas, tallas, tarjeta de producto
@@ -304,7 +304,7 @@ Las migraciones se aplican solas al arrancar. Para llevar lo hecho en local: `sc
 
 | Ruta | Qué hay |
 |---|---|
-| `/` | Inicio con la escena 3D, categorías, recién llegados, marcas, tecnología, Miami y cómo llegar |
+| `/` | Inicio con portada de marca, categorías, recién llegados, marcas, tecnología, Miami y cómo llegar |
 | `/catalogo` y `/catalogo/<categoría>` | Catálogo con filtros (`?talla=`, `?marca=`, `?publico=`, `?conprecio=1`, `?orden=`), búsqueda (`?q=`) y paginación |
 | `/producto/<slug>` | Ficha del producto |
 | `/checkout` | Finalizar compra (sin cuenta) |
@@ -419,7 +419,7 @@ El detalle está en `docs/plan-implementacion.md` y en `DECISIONES.md`. Lo princ
 - [x] Fase 2: importación del catálogo como borradores
 - [x] Datos de demostración publicados en local
 - [x] Fase 3: tienda pública (inicio, catálogo con filtros, ficha de producto, carrito, checkout)
-- [x] Fase 4: escena 3D con Three.js y animación de entrada con GSAP
+- [x] Fase 4: animación de entrada con GSAP y desplazamiento suave con Lenis
 - [x] Fase 5: pedidos con reserva de stock y pagos v1 (contra entrega, DeUna!, transferencia, en el local) con comprobante
 - [x] Fase 6: página pública de pedidos desde Miami con seguimiento
 - [x] Inicio del panel con tareas del día y miniaturas de productos
@@ -441,7 +441,7 @@ El detalle está en `docs/plan-implementacion.md` y en `DECISIONES.md`. Lo princ
 
 | Nombre | Commits |
 |---|---|
-| Johan Rodríguez | 246 |
+| Johan Rodríguez | 250 |
 
 ---
 
@@ -455,7 +455,6 @@ El detalle está en `docs/plan-implementacion.md` y en `DECISIONES.md`. Lo princ
 - [Tailwind CSS](https://tailwindcss.com/docs)
 - [Alfa Slab One en Google Fonts](https://fonts.google.com/specimen/Alfa+Slab+One) (licencia OFL, copia en `brand/fonts/OFL.txt`)
 - [Vitest](https://vitest.dev) y [Playwright](https://playwright.dev)
-- [Three.js](https://threejs.org/docs), [React Three Fiber](https://r3f.docs.pmnd.rs) y [Drei](https://drei.docs.pmnd.rs)
 - [GSAP](https://gsap.com/docs/v3)
 
 </details>
