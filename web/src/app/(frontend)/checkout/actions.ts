@@ -32,12 +32,14 @@ export async function previewCart(raw: {
   couponCode?: string
   method: 'servientrega' | 'retiro'
   province?: string
+  city?: string
 }): Promise<CartPreview> {
   const payload = await getPayloadClient()
   const priced = await priceCart(payload, sanitizeLines(raw.lines), {
     couponCode: raw.couponCode?.slice(0, 40),
     method: raw.method === 'retiro' ? 'retiro' : 'servientrega',
     province: raw.province,
+    city: raw.city,
   })
   return {
     lines: priced.lines.map((l) => ({

@@ -65,7 +65,7 @@ const PAYMENTS: { value: PaymentMethod; label: string; hint: string; icon: React
   { value: 'tarjeta', label: 'Tarjeta', hint: 'Crédito o débito vía PayPhone.', icon: CreditCard, card: true },
   { value: 'deuna', label: 'DeUna!', hint: 'Pago rápido desde tu app bancaria.', icon: Smartphone },
   { value: 'transferencia', label: 'Transferencia', hint: 'Transferencia directa a cuenta.', icon: Wallet },
-  { value: 'contra-entrega', label: 'Contra entrega', hint: 'Efectivo al recibir por Servientrega.', icon: Banknote },
+  { value: 'contra-entrega', label: 'Contra entrega (solo Tungurahua)', hint: 'Efectivo al recibir en Tungurahua (gratis; Baños $5,00).', icon: Banknote },
   { value: 'local', label: 'En el local', hint: 'Pagas al retirar en nuestra tienda de Quero.', icon: Store },
 ]
 

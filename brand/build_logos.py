@@ -16,7 +16,7 @@ CMAP = FONT.getBestCmap()
 UPM = FONT["head"].unitsPerEm
 CAP = FONT["OS/2"].sCapHeight or 700
 
-TINTA, HUESO, QUESO = "#121212", "#F3EFE6", "#F6C343"
+TINTA, HUESO, QUESO, BLANCO = "#121212", "#F3EFE6", "#F6C343", "#FFFFFF"
 STRETCH = 1.22  # alargado vertical, como el logo original
 
 _paths = {}
@@ -123,18 +123,18 @@ def monograma(ring, fill, bg=None, rx=0):
 
 def favicon():
     h = CAP * 120 / UPM * STRETCH
-    return svg(line("MS", 150, 150 + h / 2, 120, QUESO, 2), "Mouse Shop", TINTA, 64)
+    return svg(line("MS", 150, 150 + h / 2, 120, BLANCO, 2), "Mouse Shop", TINTA, 64)
 
 
 OUT = HERE / "logo"
 OUT.mkdir(exist_ok=True)
 files = {
     "mouseshop-logo.svg": logo_a(TINTA, TINTA, TINTA),
-    "mouseshop-logo-negativo.svg": logo_a(HUESO, HUESO, QUESO),
-    "mouseshop-logo-negativo-fondo.svg": logo_a(HUESO, HUESO, QUESO, TINTA),
+    "mouseshop-logo-negativo.svg": logo_a(BLANCO, BLANCO, BLANCO),
+    "mouseshop-logo-negativo-fondo.svg": logo_a(BLANCO, BLANCO, BLANCO, TINTA),
     "mouseshop-logo-amarillo-fondo.svg": logo_a(TINTA, TINTA, TINTA, QUESO),
     "mouseshop-sello.svg": sello(TINTA, TINTA),
-    "mouseshop-sello-negativo-fondo.svg": sello(HUESO, QUESO, TINTA),
+    "mouseshop-sello-negativo-fondo.svg": sello(BLANCO, BLANCO, TINTA),
     "mouseshop-monograma.svg": monograma(TINTA, TINTA),
     "favicon.svg": favicon(),
 }

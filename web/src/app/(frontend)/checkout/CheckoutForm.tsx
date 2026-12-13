@@ -22,7 +22,14 @@ import React, { useEffect, useMemo, useState, useTransition } from 'react'
 import { Button, buttonClasses } from '@/components/ui/Button'
 import { cartSubtotal, itemKey } from '@/lib/cart/logic'
 import { cart, useCart } from '@/lib/cart/store'
-import { quoteShipping, type ShippingZone } from '@/lib/checkout'
+import {
+  BANOS_DELIVERY_FEE,
+  isBanosDeAguaSanta,
+  isContraEntregaAllowed,
+  quoteShipping,
+  type ShippingZone,
+} from '@/lib/checkout'
+import { CANTONES_TUNGURAHUA } from '@/lib/ecuador'
 import { formatUSD } from '@/lib/format'
 import type { CustomerAccountView, SavedAddress } from '@/lib/store/customerAccount'
 
@@ -53,15 +60,22 @@ function Field({ label, error, children, hint }: { label: string; error?: string
   )
 }
 
-function initialPaymentFor(customer: CustomerAccountView | null | undefined, method: Method, cardEnabled: boolean): Payment {
+function initialPaymentFor(
+  customer: CustomerAccountView | null | undefined,
+  method: Method,
+  province: string,
+  cardEnabled: boolean,
+): Payment {
+  const codAllowed = isContraEntregaAllowed(method, province)
+  const fallback: Payment = method === 'retiro' ? 'local' : codAllowed ? 'contra-entrega' : 'deuna'
   const pref = customer?.preferredPaymentMethod
   if (pref) {
-    if (pref === 'tarjeta' && !cardEnabled) return method === 'retiro' ? 'local' : 'contra-entrega'
-    if (pref === 'local' && method !== 'retiro') return 'contra-entrega'
-    if (pref === 'contra-entrega' && method !== 'servientrega') return 'local'
+    if (pref === 'tarjeta' && !cardEnabled) return fallback
+    if (pref === 'local' && method !== 'retiro') return fallback
+    if (pref === 'contra-entrega' && !codAllowed) return fallback
     return pref
   }
-  return method === 'retiro' ? 'local' : 'contra-entrega'
+  return fallback
 }
 
 export function CheckoutForm({
@@ -98,7 +112,9 @@ export function CheckoutForm({
   const [address, setAddress] = useState<string>(
     defaultAddr ? [defaultAddr.address, defaultAddr.reference].filter(Boolean).join(' · ') : '',
   )
-  const [payment, setPayment] = useState<Payment>(() => initialPaymentFor(customer, initialMethod, cardEnabled))
+  const [payment, setPayment] = useState<Payment>(() =>
+    initialPaymentFor(customer, initialMethod, defaultAddr?.province ?? '', cardEnabled),
+  )
 
   // Opciones de cuenta dentro del checkout
   const [createAccount, setCreateAccount] = useState(false)
@@ -120,13 +136,30 @@ export function CheckoutForm({
   useEffect(() => {
     if (lines.length === 0) return
     startPreview(async () => {
-      setPreview(await previewCart({ lines, couponCode: appliedCoupon, method, province }))
+      setPreview(await previewCart({ lines, couponCode: appliedCoupon, method, province, city }))
     })
-  }, [lines, appliedCoupon, method, province])
+  }, [lines, appliedCoupon, method, province, city])
 
   const chooseMethod = (m: Method) => {
     setMethod(m)
-    setPayment((p) => (m === 'retiro' && p === 'contra-entrega' ? 'local' : m === 'servientrega' && p === 'local' ? 'contra-entrega' : p))
+    setPayment((p) => {
+      if (m === 'retiro' && p === 'contra-entrega') return 'local'
+      if (m === 'servientrega' && p === 'local') return isContraEntregaAllowed('servientrega', province) ? 'contra-entrega' : 'deuna'
+      if (m === 'servientrega' && p === 'contra-entrega' && !isContraEntregaAllowed('servientrega', province)) return 'deuna'
+      return p
+    })
+  }
+
+  const handleProvinceChange = (nextProvince: string) => {
+    setProvince(nextProvince)
+    if (nextProvince === 'Tungurahua' && !(CANTONES_TUNGURAHUA as readonly string[]).includes(city)) {
+      setCity('')
+    } else if (province === 'Tungurahua' && nextProvince !== 'Tungurahua') {
+      setCity('')
+    }
+    if (!isContraEntregaAllowed(method, nextProvince) && payment === 'contra-entrega') {
+      setPayment('deuna')
+    }
   }
 
   const pickSavedAddress = (a: SavedAddress) => {
@@ -135,6 +168,9 @@ export function CheckoutForm({
     setCity(a.city)
     setAddress([a.address, a.reference].filter(Boolean).join(' · '))
     setSaveAddress(false)
+    if (!isContraEntregaAllowed(method, a.province) && payment === 'contra-entrega') {
+      setPayment('deuna')
+    }
   }
 
   const pickNewAddress = () => {
@@ -143,6 +179,7 @@ export function CheckoutForm({
     setCity('')
     setAddress('')
     setSaveAddress(true)
+    if (payment === 'contra-entrega') setPayment('deuna')
   }
 
   const onSubmit = (e: React.FormEvent<HTMLFormElement>) => {
@@ -198,10 +235,13 @@ export function CheckoutForm({
 
   const subtotal = preview?.subtotal ?? cartSubtotal(items)
   const discount = preview?.discount ?? 0
-  const liveQuote = quoteShipping(method, province, Math.max(0, subtotal - discount), shippingZones, freeShippingFrom)
+  const liveQuote = quoteShipping(method, province, Math.max(0, subtotal - discount), shippingZones, freeShippingFrom, city)
   const zoneForProvince = (prov: string) => shippingZones.find((z) => z.provinces?.includes(prov)) ?? null
   const selectedZone = province ? zoneForProvince(province) : null
-  const minZonePrice = shippingZones.length ? Math.min(...shippingZones.map((z) => z.price)) : null
+  const paidZones = shippingZones.filter((z) => z.price > 0)
+  const minPaidZonePrice = paidZones.length ? Math.min(...paidZones.map((z) => z.price)) : null
+  const codAllowed = isContraEntregaAllowed(method, province)
+  const isBanos = province === 'Tungurahua' && isBanosDeAguaSanta(city)
 
   const shippingCost = liveQuote ? liveQuote.cost : (preview?.shippingCost ?? 0)
   const shippingZone = liveQuote?.zone ?? preview?.shippingZone ?? null
@@ -338,8 +378,11 @@ export function CheckoutForm({
             {([
               {
                 value: 'servientrega',
-                label: 'Envío por Servientrega',
-                hint: minZonePrice != null ? `Desde ${formatUSD(minZonePrice)} según tu provincia.` : 'A tu dirección, en todo el Ecuador.',
+                label: 'Envío a domicilio',
+                hint:
+                  minPaidZonePrice != null
+                    ? `Gratis en Tungurahua (Baños ${formatUSD(BANOS_DELIVERY_FEE)}). Otras provincias desde ${formatUSD(minPaidZonePrice)}.`
+                    : 'Gratis en Tungurahua (Baños $5,00) y envíos por Servientrega a todo el Ecuador.',
                 icon: Truck,
               },
               { value: 'retiro', label: 'Retiro en la tienda', hint: 'Gratis, en Quero.', icon: Store },
@@ -368,7 +411,7 @@ export function CheckoutForm({
                   <p className="text-sm font-semibold">Elige una dirección guardada</p>
                   <div role="radiogroup" aria-label="Direcciones guardadas" className="grid gap-3 sm:grid-cols-2">
                     {customer.savedAddresses.map((a) => {
-                      const z = zoneForProvince(a.province)
+                      const q = quoteShipping('servientrega', a.province, 0, shippingZones, null, a.city)
                       return (
                         <button
                           key={a.id}
@@ -385,7 +428,11 @@ export function CheckoutForm({
                           <span className="text-sm text-raton">{a.address}</span>
                           <span className="flex items-center justify-between gap-2 text-xs text-raton">
                             <span>{a.city}, {a.province}</span>
-                            {z && <span className="font-semibold text-tinta tabular-nums">Envío {formatUSD(z.price)}</span>}
+                            {q && (
+                              <span className="font-semibold text-tinta tabular-nums">
+                                {q.free ? 'Envío gratis' : `Envío ${formatUSD(q.cost)}`}
+                              </span>
+                            )}
                           </span>
                         </button>
                       )
@@ -406,9 +453,16 @@ export function CheckoutForm({
               {usingManualAddress && (
                 <div className="grid gap-4 sm:grid-cols-2">
                   <Field label="Provincia" error={errors.province}>
-                    <select value={province} onChange={(e) => setProvince(e.target.value)} className={input} aria-invalid={!!errors.province}>
+                    <select value={province} onChange={(e) => handleProvinceChange(e.target.value)} className={input} aria-invalid={!!errors.province}>
                       <option value="">Elige tu provincia</option>
                       {provinces.map((p) => {
+                        if (p === 'Tungurahua') {
+                          return (
+                            <option key={p} value={p}>
+                              {`${p} — Gratis (Baños ${formatUSD(BANOS_DELIVERY_FEE)})`}
+                            </option>
+                          )
+                        }
                         const z = zoneForProvince(p)
                         return (
                           <option key={p} value={p}>
@@ -418,9 +472,32 @@ export function CheckoutForm({
                       })}
                     </select>
                   </Field>
-                  <Field label="Ciudad" error={errors.city}>
-                    <input name="city" value={city} onChange={(e) => setCity(e.target.value)} autoComplete="address-level2" className={input} aria-invalid={!!errors.city} />
-                  </Field>
+                  {province === 'Tungurahua' ? (
+                    <Field
+                      label="Cantón / Ciudad"
+                      error={errors.city}
+                      hint="En Tungurahua el envío es gratis; en Baños de Agua Santa tiene un recargo de $5,00."
+                    >
+                      <select
+                        name="city"
+                        value={city}
+                        onChange={(e) => setCity(e.target.value)}
+                        className={input}
+                        aria-invalid={!!errors.city}
+                      >
+                        <option value="">Elige tu cantón</option>
+                        {CANTONES_TUNGURAHUA.map((c) => (
+                          <option key={c} value={c}>
+                            {isBanosDeAguaSanta(c) ? `${c} — ${formatUSD(BANOS_DELIVERY_FEE)}` : `${c} — Gratis`}
+                          </option>
+                        ))}
+                      </select>
+                    </Field>
+                  ) : (
+                    <Field label="Ciudad" error={errors.city}>
+                      <input name="city" value={city} onChange={(e) => setCity(e.target.value)} autoComplete="address-level2" className={input} aria-invalid={!!errors.city} />
+                    </Field>
+                  )}
                   <div className="sm:col-span-2">
                     <Field label="Dirección y referencias" error={errors.address} hint="Calle principal, número, calle secundaria y una referencia.">
                       <textarea name="address" value={address} onChange={(e) => setAddress(e.target.value)} rows={3} autoComplete="street-address" className={`${input} h-auto py-3`} aria-invalid={!!errors.address} />
@@ -455,16 +532,22 @@ export function CheckoutForm({
                 <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-hueso px-4 py-3 text-sm">
                   <span className="flex items-center gap-2 font-semibold text-tinta">
                     <Truck className="size-4 shrink-0" />
-                    {shippingZone
-                      ? `Servientrega · Zona ${shippingZone}${shippingDays ? ` (${shippingDays} hábiles)` : ''}`
-                      : `Servientrega a ${province}`}
+                    {province === 'Tungurahua'
+                      ? isBanos
+                        ? `Entrega en Tungurahua · Baños de Agua Santa${shippingDays ? ` (${shippingDays} hábiles)` : ''}`
+                        : `Entrega en Tungurahua${shippingDays ? ` (${shippingDays} hábiles)` : ''} · Resto de Tungurahua gratis`
+                      : shippingZone
+                        ? `Servientrega · Zona ${shippingZone}${shippingDays ? ` (${shippingDays} hábiles)` : ''}`
+                        : `Servientrega a ${province}`}
                   </span>
                   <span className="font-bold tabular-nums text-tinta">
                     {shippingToCoordinate ? (
                       'Tarifa a coordinar'
-                    ) : shippingFree && selectedZone ? (
+                    ) : shippingFree ? (
                       <span className="inline-flex items-center gap-2">
-                        <s className="font-normal text-raton">{formatUSD(selectedZone.price)}</s>
+                        {selectedZone && selectedZone.price > 0 && province !== 'Tungurahua' && (
+                          <s className="font-normal text-raton">{formatUSD(selectedZone.price)}</s>
+                        )}
                         <span className="rounded-full bg-queso px-2 py-0.5 text-xs font-bold">Gratis</span>
                       </span>
                     ) : (
@@ -487,7 +570,9 @@ export function CheckoutForm({
           <h2 id="pago" className="mb-5 text-2xl">Pago</h2>
           <div role="radiogroup" aria-label="Forma de pago" className="grid gap-3 sm:grid-cols-2">
             {PAYMENTS.filter((p) => !p.only || p.only === method).map((p) => {
-              const unavailable = Boolean(p.card && !cardEnabled)
+              const cardUnavailable = Boolean(p.card && !cardEnabled)
+              const codUnavailable = p.value === 'contra-entrega' && !codAllowed
+              const unavailable = cardUnavailable || codUnavailable
               return (
                 <button
                   key={p.value}
@@ -505,8 +590,13 @@ export function CheckoutForm({
                       {p.card && cardEnabled && (
                         <span className="rounded-full bg-hueso-oscuro px-2 py-0.5 text-[11px] font-bold text-tinta">PayPhone</span>
                       )}
-                      {unavailable && (
+                      {cardUnavailable && (
                         <span className="rounded-full bg-hueso-oscuro px-2 py-0.5 text-[11px] font-semibold text-raton">Requiere token</span>
+                      )}
+                      {p.value === 'contra-entrega' && (
+                        <span className="rounded-full bg-hueso-oscuro px-2 py-0.5 text-[11px] font-semibold text-raton">
+                          Solo Tungurahua
+                        </span>
                       )}
                       {p.value === 'deuna' && deunaApiEnabled && (
                         <span className="rounded-full bg-queso px-2 py-0.5 text-[11px] font-bold text-tinta">Automático</span>
@@ -516,11 +606,19 @@ export function CheckoutForm({
                       )}
                     </b>
                     <span className="text-sm text-raton">
-                      {unavailable
+                      {cardUnavailable
                         ? 'Integración lista con PayPhone · se activa al configurar las credenciales del comercio.'
-                        : p.value === 'deuna' && deunaApiEnabled
-                          ? 'Pagas en la app DeUna! o con QR dinámico y se confirma solo.'
-                          : p.hint}
+                        : codUnavailable
+                          ? province
+                            ? 'Disponible únicamente para entregas en la provincia de Tungurahua.'
+                            : 'Elige Tungurahua como provincia para pagar en efectivo al recibir (gratis; Baños $5,00).'
+                          : p.value === 'contra-entrega'
+                            ? isBanos
+                              ? 'Pagas en efectivo al recibir en Baños de Agua Santa ($5,00 de envío).'
+                              : 'Pagas en efectivo al recibir en Tungurahua (gratis; Baños $5,00).'
+                            : p.value === 'deuna' && deunaApiEnabled
+                              ? 'Pagas en la app DeUna! o con QR dinámico y se confirma solo.'
+                              : p.hint}
                     </span>
                   </span>
                 </button>
@@ -608,13 +706,13 @@ export function CheckoutForm({
               ) : shippingToCoordinate ? (
                 'A coordinar'
               ) : shippingFree ? (
-                selectedZone ? (
+                selectedZone && selectedZone.price > 0 && province !== 'Tungurahua' ? (
                   <span className="inline-flex items-center gap-1.5">
                     <s className="text-hueso/50">{formatUSD(selectedZone.price)}</s>
                     <span className="font-semibold text-queso">Gratis</span>
                   </span>
                 ) : (
-                  'Gratis'
+                  <span className="font-semibold text-queso">Gratis</span>
                 )
               ) : (
                 formatUSD(shippingCost)

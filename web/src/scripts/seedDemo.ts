@@ -62,7 +62,7 @@ await payload.updateGlobal({
     shippingZones: settings.shippingZones?.length
       ? settings.shippingZones
       : [
-          { name: 'Tungurahua', price: 3, days: '1 a 2 días', provinces: ['Tungurahua'] },
+          { name: 'Tungurahua', price: 0, days: '1 a 2 días', provinces: ['Tungurahua'] },
           {
             name: 'Sierra',
             price: 5,

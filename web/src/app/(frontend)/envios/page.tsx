@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 const PAYMENTS = [
   { icon: CreditCard, title: 'Tarjeta (PayPhone)', text: 'Visa, Mastercard, Diners o Discover en la página segura de PayPhone, con confirmación inmediata.' },
   { icon: Smartphone, title: 'DeUna!', text: 'Pagas desde la app DeUna! o escaneando el QR dinámico con confirmación automática (o subiendo comprobante).' },
-  { icon: Banknote, title: 'Contra entrega', text: 'Pagas en efectivo a Servientrega cuando recibes el paquete.' },
+  { icon: Banknote, title: 'Contra entrega (solo Tungurahua)', text: 'Pagas en efectivo al recibir tu pedido. Gratis en toda la provincia de Tungurahua; en Baños de Agua Santa tiene un recargo de $5,00.' },
   { icon: Wallet, title: 'Transferencia', text: 'Te damos los datos de la cuenta al hacer el pedido. Subes la foto del comprobante y listo.' },
   { icon: Store, title: 'En la tienda', text: 'Si retiras en Quero, pagas ahí en efectivo, tarjeta o DeUna!.' },
 ]
@@ -61,7 +61,9 @@ export default async function EnviosPage() {
                     <th scope="row" className="p-4 font-semibold">{z.name}</th>
                     <td className="p-4 text-sm text-raton">{(z.provinces ?? []).join(', ')}</td>
                     <td className="p-4 text-sm">{z.days ? `${z.days} hábiles` : 'A confirmar'}</td>
-                    <td className="p-4 text-right font-semibold">{formatUSD(z.price)}</td>
+                    <td className="p-4 text-right font-semibold tabular-nums">
+                      {z.name === 'Tungurahua' || z.price === 0 ? 'Gratis (Baños $5,00)' : formatUSD(z.price)}
+                    </td>
                   </tr>
                 ))}
                 <tr>
