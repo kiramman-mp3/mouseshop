@@ -1,12 +1,17 @@
 import { expect, test } from '@playwright/test'
 
-test('filtra el calzado por talla', async ({ page }) => {
+test('filtra el calzado desde la barra lateral fija y busca arriba', async ({ page }) => {
   await page.goto('http://localhost:3000/catalogo/calzado')
   await page.waitForLoadState('networkidle') // el filtro responde cuando React ya activó la página
-  const select = page.getByRole('combobox', { name: 'Talla' }).first()
-  const option = select.locator('option').nth(1)
-  const value = (await option.getAttribute('value'))!
-  await select.selectOption(value)
+
+  const sidebar = page.getByRole('complementary', { name: 'Filtros del catálogo' })
+  await expect(sidebar).toBeVisible()
+
+  // Elige una talla desde los botones de la barra lateral.
+  const firstSize = sidebar.locator('button[aria-label^="Talla "]').first()
+  const label = (await firstSize.getAttribute('aria-label'))!
+  const value = label.replace(/^Talla /, '').replace(/ \(\d+\)$/, '')
+  await firstSize.click()
 
   await expect(page).toHaveURL(/talla=/)
   await expect(page.getByRole('button', { name: `Quitar filtro Talla ${value}` })).toBeVisible()
@@ -14,4 +19,17 @@ test('filtra el calzado por talla', async ({ page }) => {
 
   await page.getByRole('button', { name: `Quitar filtro Talla ${value}` }).click()
   await expect(page).not.toHaveURL(/talla=/)
+
+  // Prueba rango de precio desde la barra lateral.
+  await sidebar.getByRole('button', { name: '$40 a $80' }).click()
+  await expect(page).toHaveURL(/min=40/)
+  await expect(page).toHaveURL(/max=80/)
+  await page.getByRole('button', { name: 'Quitar filtro $40 – $80' }).click()
+  await expect(page).not.toHaveURL(/min=40/)
+
+  // Prueba la barra de búsqueda integrada arriba.
+  const searchInput = page.getByRole('searchbox', { name: 'Buscar en el catálogo' })
+  await searchInput.fill('Nike')
+  await searchInput.press('Enter')
+  await expect(page).toHaveURL(/q=Nike/)
 })
