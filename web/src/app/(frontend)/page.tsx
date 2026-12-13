@@ -7,7 +7,6 @@ import { BrandMarquee } from '@/components/home/BrandMarquee'
 import { Hero } from '@/components/home/Hero'
 import { ButtonLink, ProductCard } from '@/components/ui'
 import { MIAMI_STEPS } from '@/lib/miamiSteps'
-import { firstImage } from '@/lib/store/media'
 import { toCard } from '@/lib/store/products'
 import { getHomeShowcase, getSettings } from '@/lib/store/queries'
 import { whatsappLink } from '@/lib/whatsapp'
@@ -30,14 +29,11 @@ export default async function HomePage() {
 
   const phone = settings.whatsapp || '0996440430'
   const whatsappHref = whatsappLink(phone, 'Hola Mouse Shop, quiero información de un producto')
-  const floating = featured
-    .map((p) => ({ image: firstImage(p.images, 'card')?.src, href: `/producto/${p.slug}`, name: p.name }))
-    .filter((p): p is { image: string; href: string; name: string } => Boolean(p.image))
   const mapsHref = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent('Av. Eloy Alfaro y Montalvo, Quero, Tungurahua, Ecuador')}`
 
   return (
     <>
-      <Hero products={floating} whatsappHref={whatsappHref} />
+      <Hero whatsappHref={whatsappHref} />
 
       <section aria-labelledby="categorias" className="mx-auto max-w-7xl px-4 py-20 sm:px-6">
         <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
