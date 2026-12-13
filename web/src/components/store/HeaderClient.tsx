@@ -56,8 +56,8 @@ export function HeaderClient({ categories, customerFirstName }: { categories: Ca
 
         <Link href="/" className="flex items-center gap-3" aria-label="Mouse Shop, ir al inicio">
           <Image src="/brand/mouseshop-logo-negativo.svg" alt="" width={44} height={44} priority unoptimized />
-          <span className="hidden font-display text-xl leading-none sm:block">
-            Mouse <span className="text-queso">Shop</span>
+          <span className="hidden font-display text-xl leading-none text-blanco sm:block">
+            Mouse Shop
           </span>
         </Link>
 

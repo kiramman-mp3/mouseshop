@@ -73,8 +73,8 @@ export default async function TiendaPage() {
             </ButtonLink>
           </div>
         </div>
-        <div className="relative mx-auto grid aspect-square w-full max-w-md place-items-center rounded-full bg-queso">
-          <Image src="/brand/mouseshop-sello.svg" alt="Sello de Mouse Shop, Quero, Tungurahua" width={360} height={360} unoptimized className="w-4/5" />
+        <div className="relative mx-auto grid aspect-square w-full max-w-md place-items-center rounded-full bg-tinta">
+          <Image src="/brand/mouseshop-sello-negativo-fondo.svg" alt="Sello de Mouse Shop, Quero, Tungurahua" width={360} height={360} unoptimized className="w-4/5 rounded-full" />
         </div>
       </div>
     </div>
