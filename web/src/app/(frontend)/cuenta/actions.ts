@@ -44,9 +44,6 @@ export async function loginAction(_: AccountFormState, formData: FormData): Prom
 }
 
 export async function registerAction(_: AccountFormState, formData: FormData): Promise<AccountFormState> {
-  const website = String(formData.get('website') ?? '')
-  if (website) return { ok: false, error: 'No pudimos crear la cuenta.' }
-
   const name = String(formData.get('name') ?? '')
   const email = String(formData.get('email') ?? '')
   const phone = String(formData.get('phone') ?? '')

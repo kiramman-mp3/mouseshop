@@ -64,7 +64,6 @@ export async function previewCart(raw: {
 export async function submitOrder(
   raw: Omit<CheckoutInput, 'lines' | 'customerId'> & {
     lines: unknown
-    website?: string
     createAccount?: boolean
     accountPassword?: string
     saveAddress?: boolean
@@ -72,8 +71,6 @@ export async function submitOrder(
     savePreferences?: boolean
   },
 ) {
-  // Campo trampa para bots: una persona no lo ve ni lo llena.
-  if (raw.website) return { ok: false as const, error: 'No pudimos registrar tu pedido.' }
   const payload = await getPayloadClient()
   const clip = (s: string | undefined, n: number) => (typeof s === 'string' ? s.slice(0, n) : undefined)
 

@@ -160,7 +160,6 @@ export function CheckoutForm({
         paymentMethod: payment,
         couponCode: appliedCoupon,
         notes: get('notes'),
-        website: get('website'),
         lines,
         createAccount: !customer && createAccount,
         accountPassword: !customer && createAccount ? accountPassword : undefined,
@@ -314,7 +313,6 @@ export function CheckoutForm({
             </div>
           )}
 
-          <input name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="absolute -left-[9999px] size-px" />
         </section>
 
         {/* Entrega */}
