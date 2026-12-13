@@ -9,8 +9,11 @@ import sharp from 'sharp'
 
 import { Users } from './collections/Users'
 import { Media } from './collections/Media'
+import { CashflowEntries } from './collections/CashflowEntries'
 import { Categories } from './collections/Categories'
 import { Brands } from './collections/Brands'
+import { InStoreSales } from './collections/InStoreSales'
+import { InventoryMovements } from './collections/InventoryMovements'
 import { Products } from './collections/Products'
 import { Customers } from './collections/Customers'
 import { Orders } from './collections/Orders'
@@ -50,13 +53,28 @@ export default buildConfig({
       afterNavLinks: ['/components/admin/review/ReviewNavLink#ReviewNavLink'],
       views: {
         revision: { Component: '/components/admin/review/ReviewView#ReviewView', path: '/revision' },
+        caja: { Component: '/components/admin/pos/CajaView#CajaView', path: '/caja' },
       },
     },
     importMap: {
       baseDir: path.resolve(dirname),
     },
   },
-  collections: [Orders, MiamiRequests, Customers, Coupons, PaymentProofs, Products, Categories, Brands, Media, Users],
+  collections: [
+    Orders,
+    InStoreSales,
+    InventoryMovements,
+    CashflowEntries,
+    MiamiRequests,
+    Customers,
+    Coupons,
+    PaymentProofs,
+    Products,
+    Categories,
+    Brands,
+    Media,
+    Users,
+  ],
   globals: [Settings],
   editor: lexicalEditor(),
   // Correo real solo si hay servidor SMTP configurado; si no, Payload escribe los correos en la consola.

@@ -23,7 +23,7 @@ export async function Dashboard({ payload, user }: ServerProps) {
   const startOfDay = `${today}T05:00:00.000Z` // 00:00 en Ecuador (UTC−5)
   const startOfMonth = `${today.slice(0, 8)}01T05:00:00.000Z`
 
-  const [toAttend, todays, month, miami, products, settings, mostViewed] = await Promise.all([
+  const [toAttend, todays, month, localToday, localMonth, miami, products, settings, mostViewed] = await Promise.all([
     payload.find({
       collection: 'orders',
       where: { status: { in: ['pendiente', 'por-confirmar'] } },
@@ -43,6 +43,22 @@ export async function Dashboard({ payload, user }: ServerProps) {
     payload.find({
       collection: 'orders',
       where: { and: [{ createdAt: { greater_than_equal: startOfMonth } }, { status: { not_equals: 'cancelado' } }] },
+      pagination: false,
+      depth: 0,
+      select: { total: true },
+      overrideAccess: true,
+    }),
+    payload.find({
+      collection: 'in-store-sales',
+      where: { and: [{ soldAt: { greater_than_equal: startOfDay } }, { status: { equals: 'completada' } }] },
+      pagination: false,
+      depth: 0,
+      select: { total: true },
+      overrideAccess: true,
+    }),
+    payload.find({
+      collection: 'in-store-sales',
+      where: { and: [{ soldAt: { greater_than_equal: startOfMonth } }, { status: { equals: 'completada' } }] },
       pagination: false,
       depth: 0,
       select: { total: true },
@@ -70,6 +86,10 @@ export async function Dashboard({ payload, user }: ServerProps) {
   ])
 
   const sum = (docs: { total?: number | null }[]) => docs.reduce((s, d) => s + (d.total ?? 0), 0)
+  const webTodayTotal = sum(todays.docs)
+  const localTodayTotal = sum(localToday.docs)
+  const totalToday = webTodayTotal + localTodayTotal
+  const totalMonth = sum(month.docs) + sum(localMonth.docs)
   const noPrice = products.docs.filter((p) => p.price == null).length
   const threshold = settings.lowStockThreshold ?? 1
   const alerts = lowStock(products.docs, threshold)
@@ -78,7 +98,12 @@ export async function Dashboard({ payload, user }: ServerProps) {
   const firstName = (user as { name?: string } | undefined)?.name?.split(' ')[0]
 
   const cards = [
-    { label: 'Vendido hoy', value: formatUSD(sum(todays.docs)), hint: `${todays.docs.length} pedido(s) · Mes: ${formatUSD(sum(month.docs))}`, href: '/admin/collections/orders' },
+    {
+      label: 'Vendido hoy (Web + Local)',
+      value: formatUSD(totalToday),
+      hint: `Local ${formatUSD(localTodayTotal)} (${localToday.docs.length}) · Web ${formatUSD(webTodayTotal)} (${todays.docs.length}) · Mes: ${formatUSD(totalMonth)}`,
+      href: '/admin/caja',
+    },
     {
       label: 'Pedidos por atender',
       value: String(toAttend.totalDocs),
@@ -109,7 +134,8 @@ export async function Dashboard({ payload, user }: ServerProps) {
           <p className="ms-dash__sub">Esto es lo que necesita tu atención hoy.</p>
         </div>
         <nav className="ms-dash__actions" aria-label="Acciones rápidas">
-          <Link className="ms-btn ms-btn--primary" href="/admin/collections/products/create">Agregar producto</Link>
+          <Link className="ms-btn ms-btn--primary" href="/admin/caja">Caja y ventas en local</Link>
+          <Link className="ms-btn" href="/admin/collections/products/create">Agregar producto</Link>
           <Link className="ms-btn" href="/admin/revision">Revisión rápida</Link>
           <Link className="ms-btn" href="/admin/collections/coupons/create">Crear cupón</Link>
           <Link className="ms-btn" href="/admin/globals/settings">Configuración</Link>
