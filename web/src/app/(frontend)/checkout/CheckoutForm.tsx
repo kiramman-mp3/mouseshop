@@ -1,6 +1,19 @@
 'use client'
 
-import { Banknote, CreditCard, Loader2, Smartphone, Store, Truck, Wallet } from 'lucide-react'
+import {
+  Banknote,
+  CheckCircle2,
+  CreditCard,
+  Loader2,
+  Mail,
+  MapPin,
+  Plus,
+  Smartphone,
+  Store,
+  Truck,
+  UserCheck,
+  Wallet,
+} from 'lucide-react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
@@ -10,6 +23,7 @@ import { Button, buttonClasses } from '@/components/ui/Button'
 import { cartSubtotal, itemKey } from '@/lib/cart/logic'
 import { cart, useCart } from '@/lib/cart/store'
 import { formatUSD } from '@/lib/format'
+import type { CustomerAccountView, SavedAddress } from '@/lib/store/customerAccount'
 
 import { type CartPreview, previewCart, submitOrder } from './actions'
 
@@ -38,12 +52,24 @@ function Field({ label, error, children, hint }: { label: string; error?: string
   )
 }
 
+function initialPaymentFor(customer: CustomerAccountView | null | undefined, method: Method, cardEnabled: boolean): Payment {
+  const pref = customer?.preferredPaymentMethod
+  if (pref) {
+    if (pref === 'tarjeta' && !cardEnabled) return method === 'retiro' ? 'local' : 'contra-entrega'
+    if (pref === 'local' && method !== 'retiro') return 'contra-entrega'
+    if (pref === 'contra-entrega' && method !== 'servientrega') return 'local'
+    return pref
+  }
+  return method === 'retiro' ? 'local' : 'contra-entrega'
+}
+
 export function CheckoutForm({
   provinces,
   freeShippingFrom,
   storeAddress,
   cardEnabled = false,
   deunaApiEnabled = false,
+  customer = null,
 }: {
   provinces: string[]
   freeShippingFrom: number | null
@@ -51,12 +77,33 @@ export function CheckoutForm({
   cardEnabled?: boolean
   /** Con la API de DeUna! el cobro se abre en la app y se confirma solo, sin comprobante. */
   deunaApiEnabled?: boolean
+  customer?: CustomerAccountView | null
 }) {
   const router = useRouter()
   const { items } = useCart()
-  const [method, setMethod] = useState<Method>('servientrega')
-  const [province, setProvince] = useState('')
-  const [payment, setPayment] = useState<Payment>('contra-entrega')
+
+  const defaultAddr: SavedAddress | null = useMemo(() => {
+    if (!customer?.savedAddresses.length) return null
+    return customer.savedAddresses.find((a) => a.isDefault) ?? customer.savedAddresses[0]
+  }, [customer])
+
+  const initialMethod: Method = customer?.preferredDeliveryMethod ?? 'servientrega'
+  const [method, setMethod] = useState<Method>(initialMethod)
+  const [selectedAddressId, setSelectedAddressId] = useState<string>(defaultAddr ? defaultAddr.id : 'new')
+  const [province, setProvince] = useState<string>(defaultAddr?.province ?? '')
+  const [city, setCity] = useState<string>(defaultAddr?.city ?? '')
+  const [address, setAddress] = useState<string>(
+    defaultAddr ? [defaultAddr.address, defaultAddr.reference].filter(Boolean).join(' · ') : '',
+  )
+  const [payment, setPayment] = useState<Payment>(() => initialPaymentFor(customer, initialMethod, cardEnabled))
+
+  // Opciones de cuenta dentro del checkout
+  const [createAccount, setCreateAccount] = useState(false)
+  const [accountPassword, setAccountPassword] = useState('')
+  const [saveAddress, setSaveAddress] = useState(Boolean(customer && !defaultAddr))
+  const [addressLabel, setAddressLabel] = useState('Casa')
+  const [savePreferences, setSavePreferences] = useState(false)
+
   const [coupon, setCoupon] = useState('')
   const [appliedCoupon, setAppliedCoupon] = useState('')
   const [preview, setPreview] = useState<CartPreview | null>(null)
@@ -79,6 +126,22 @@ export function CheckoutForm({
     setPayment((p) => (m === 'retiro' && p === 'contra-entrega' ? 'local' : m === 'servientrega' && p === 'local' ? 'contra-entrega' : p))
   }
 
+  const pickSavedAddress = (a: SavedAddress) => {
+    setSelectedAddressId(a.id)
+    setProvince(a.province)
+    setCity(a.city)
+    setAddress([a.address, a.reference].filter(Boolean).join(' · '))
+    setSaveAddress(false)
+  }
+
+  const pickNewAddress = () => {
+    setSelectedAddressId('new')
+    setProvince('')
+    setCity('')
+    setAddress('')
+    setSaveAddress(true)
+  }
+
   const onSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
     const f = new FormData(e.currentTarget)
@@ -88,17 +151,22 @@ export function CheckoutForm({
       const result = await submitOrder({
         name: get('name'),
         phone: get('phone'),
-        email: get('email'),
+        email: customer?.email || get('email'),
         idNumber: get('idNumber'),
         method,
         province,
-        city: get('city'),
-        address: get('address'),
+        city,
+        address,
         paymentMethod: payment,
         couponCode: appliedCoupon,
         notes: get('notes'),
         website: get('website'),
         lines,
+        createAccount: !customer && createAccount,
+        accountPassword: !customer && createAccount ? accountPassword : undefined,
+        saveAddress: (Boolean(customer) || createAccount) && selectedAddressId === 'new' && saveAddress,
+        addressLabel,
+        savePreferences: Boolean(customer) && savePreferences,
       })
       if (result.ok) {
         cart.clear()
@@ -113,40 +181,144 @@ export function CheckoutForm({
 
   if (items.length === 0) {
     return (
-      <div className="flex flex-col items-start gap-4 rounded-tarjeta bg-blanco p-8">
+      <div className="flex flex-col items-start gap-4 rounded-tarjeta bg-blanco p-8 ring-1 ring-tinta/8 shadow-tarjeta">
         <h2 className="text-2xl">Tu carrito está vacío</h2>
         <p className="text-raton">Agrega productos para continuar con la compra.</p>
-        <Link href="/catalogo" className={buttonClasses({ variant: 'secundario' })}>Ver el catálogo</Link>
+        <div className="flex flex-wrap gap-3">
+          <Link href="/catalogo" className={buttonClasses({ variant: 'secundario' })}>Ver el catálogo</Link>
+          {customer && (
+            <Link href="/cuenta" className={buttonClasses({ variant: 'fantasma' })}>Ver mis pedidos</Link>
+          )}
+        </div>
       </div>
     )
   }
 
   const subtotal = preview?.subtotal ?? cartSubtotal(items)
   const missingForFree = freeShippingFrom && method === 'servientrega' ? freeShippingFrom - subtotal : 0
+  const usingManualAddress = !customer || customer.savedAddresses.length === 0 || selectedAddressId === 'new'
 
   return (
     <form onSubmit={onSubmit} noValidate className="grid gap-8 lg:grid-cols-[1fr_400px] lg:items-start">
       <div className="flex flex-col gap-8">
-        <section aria-labelledby="contacto" className="rounded-tarjeta bg-blanco p-6">
+        {/* Banner de cuenta */}
+        {customer ? (
+          <section
+            aria-label="Sesión activa"
+            className="flex flex-wrap items-center justify-between gap-4 rounded-tarjeta bg-blanco p-5 ring-1 ring-tinta/10 shadow-tarjeta"
+          >
+            <div className="flex items-start gap-3">
+              <span className="grid size-10 shrink-0 place-items-center rounded-full bg-queso text-tinta">
+                <UserCheck className="size-5" />
+              </span>
+              <div>
+                <p className="font-semibold">
+                  Comprando como {customer.name}
+                  {customer.emailVerified && (
+                    <span className="ml-2 inline-flex items-center gap-1 rounded-full bg-hueso px-2 py-0.5 text-xs font-semibold text-tinta">
+                      <CheckCircle2 className="size-3" /> Correo confirmado
+                    </span>
+                  )}
+                </p>
+                <p className="text-sm text-raton">
+                  Enviaremos la confirmación del pedido a <b className="text-tinta">{customer.email}</b>.
+                </p>
+              </div>
+            </div>
+            <Link href="/cuenta" className="text-sm font-semibold underline decoration-queso decoration-4 underline-offset-4 hover:decoration-tinta">
+              Administrar mi cuenta
+            </Link>
+          </section>
+        ) : (
+          <section
+            aria-label="Acceso a tu cuenta"
+            className="flex flex-wrap items-center justify-between gap-4 rounded-tarjeta border-2 border-hueso-oscuro bg-blanco p-5"
+          >
+            <div>
+              <p className="font-semibold">¿Ya tienes cuenta en Mouse Shop?</p>
+              <p className="text-sm text-raton">Inicia sesión para usar tus direcciones guardadas y método de pago preferido, o continúa abajo como invitado.</p>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <Link href="/cuenta/entrar?siguiente=/checkout" className={buttonClasses({ variant: 'secundario', size: 'md' })}>
+                Iniciar sesión
+              </Link>
+              <Link href="/cuenta/crear?siguiente=/checkout" className={buttonClasses({ variant: 'fantasma', size: 'md' })}>
+                Crear cuenta
+              </Link>
+            </div>
+          </section>
+        )}
+
+        {/* Tus datos */}
+        <section aria-labelledby="contacto" className="rounded-tarjeta bg-blanco p-6 ring-1 ring-tinta/8 shadow-tarjeta">
           <h2 id="contacto" className="mb-5 text-2xl">Tus datos</h2>
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Nombre y apellido" error={errors.name}>
-              <input name="name" autoComplete="name" required className={input} aria-invalid={!!errors.name} />
+              <input name="name" defaultValue={customer?.name ?? ''} autoComplete="name" required className={input} aria-invalid={!!errors.name} />
             </Field>
             <Field label="Celular (WhatsApp)" error={errors.phone} hint="Por aquí te confirmamos el pedido.">
-              <input name="phone" type="tel" inputMode="tel" autoComplete="tel" placeholder="0991234567" required className={input} aria-invalid={!!errors.phone} />
+              <input name="phone" defaultValue={customer?.phone ?? ''} type="tel" inputMode="tel" autoComplete="tel" placeholder="0991234567" required className={input} aria-invalid={!!errors.phone} />
             </Field>
-            <Field label="Correo (opcional)" error={errors.email}>
-              <input name="email" type="email" autoComplete="email" className={input} aria-invalid={!!errors.email} />
+            <Field
+              label={customer || createAccount ? 'Correo electrónico' : 'Correo (opcional)'}
+              error={errors.email}
+              hint={customer ? 'Las confirmaciones llegarán a este correo.' : 'Recibirás la confirmación y seguimiento del envío.'}
+            >
+              <input
+                name="email"
+                type="email"
+                defaultValue={customer?.email ?? ''}
+                readOnly={Boolean(customer)}
+                autoComplete="email"
+                className={`${input} ${customer ? 'cursor-not-allowed bg-hueso text-raton' : ''}`}
+                aria-invalid={!!errors.email}
+              />
             </Field>
             <Field label="Cédula o RUC (opcional)" error={errors.idNumber} hint="Solo si necesitas factura.">
-              <input name="idNumber" inputMode="numeric" className={input} aria-invalid={!!errors.idNumber} />
+              <input name="idNumber" defaultValue={customer?.idNumber ?? ''} inputMode="numeric" className={input} aria-invalid={!!errors.idNumber} />
             </Field>
           </div>
+
+          {/* Opción de crear cuenta durante el checkout para invitados */}
+          {!customer && (
+            <div className="mt-5 rounded-xl bg-hueso p-4">
+              <label className="flex cursor-pointer items-start gap-3">
+                <input
+                  type="checkbox"
+                  checked={createAccount}
+                  onChange={(e) => setCreateAccount(e.target.checked)}
+                  className="mt-1 size-4 accent-[var(--color-tinta)]"
+                />
+                <span>
+                  <b className="block text-sm">Crear cuenta con estos datos para próximas compras</b>
+                  <span className="text-xs text-raton">Guarda tu dirección, método de pago preferido y recibe confirmaciones por correo.</span>
+                </span>
+              </label>
+              {createAccount && (
+                <div className="mt-4 max-w-sm">
+                  <Field label="Elige una contraseña" error={errors.password} hint="Mínimo 8 caracteres.">
+                    <input
+                      name="password"
+                      type="password"
+                      autoComplete="new-password"
+                      value={accountPassword}
+                      onChange={(e) => setAccountPassword(e.target.value)}
+                      required
+                      minLength={8}
+                      className={input}
+                      aria-invalid={!!errors.password}
+                    />
+                  </Field>
+                </div>
+              )}
+            </div>
+          )}
+
           <input name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="absolute -left-[9999px] size-px" />
         </section>
 
-        <section aria-labelledby="entrega" className="rounded-tarjeta bg-blanco p-6">
+        {/* Entrega */}
+        <section aria-labelledby="entrega" className="rounded-tarjeta bg-blanco p-6 ring-1 ring-tinta/8 shadow-tarjeta">
           <h2 id="entrega" className="mb-5 text-2xl">Entrega</h2>
           <div role="radiogroup" aria-label="Forma de entrega" className="mb-5 grid gap-3 sm:grid-cols-2">
             {([
@@ -171,23 +343,84 @@ export function CheckoutForm({
           </div>
 
           {method === 'servientrega' ? (
-            <div className="grid gap-4 sm:grid-cols-2">
-              <Field label="Provincia" error={errors.province}>
-                <select value={province} onChange={(e) => setProvince(e.target.value)} className={input} aria-invalid={!!errors.province}>
-                  <option value="">Elige tu provincia</option>
-                  {provinces.map((p) => (
-                    <option key={p} value={p}>{p}</option>
-                  ))}
-                </select>
-              </Field>
-              <Field label="Ciudad" error={errors.city}>
-                <input name="city" autoComplete="address-level2" className={input} aria-invalid={!!errors.city} />
-              </Field>
-              <div className="sm:col-span-2">
-                <Field label="Dirección y referencias" error={errors.address} hint="Calle principal, número, calle secundaria y una referencia.">
-                  <textarea name="address" rows={3} autoComplete="street-address" className={`${input} h-auto py-3`} aria-invalid={!!errors.address} />
-                </Field>
-              </div>
+            <div className="flex flex-col gap-5">
+              {customer && customer.savedAddresses.length > 0 && (
+                <div className="flex flex-col gap-3">
+                  <p className="text-sm font-semibold">Elige una dirección guardada</p>
+                  <div role="radiogroup" aria-label="Direcciones guardadas" className="grid gap-3 sm:grid-cols-2">
+                    {customer.savedAddresses.map((a) => (
+                      <button
+                        key={a.id}
+                        type="button"
+                        role="radio"
+                        aria-checked={selectedAddressId === a.id}
+                        onClick={() => pickSavedAddress(a)}
+                        className="flex flex-col gap-1 rounded-xl border-2 border-hueso-oscuro p-4 text-left transition aria-checked:border-tinta aria-checked:bg-hueso"
+                      >
+                        <span className="flex items-center gap-1.5 font-bold">
+                          <MapPin className="size-4 shrink-0" /> {a.label}
+                          {a.isDefault && <span className="ml-auto rounded-full bg-queso px-2 py-0.5 text-[11px] font-bold">Principal</span>}
+                        </span>
+                        <span className="text-sm text-raton">{a.address}</span>
+                        <span className="text-xs text-raton">{a.city}, {a.province}</span>
+                      </button>
+                    ))}
+                    <button
+                      type="button"
+                      role="radio"
+                      aria-checked={selectedAddressId === 'new'}
+                      onClick={pickNewAddress}
+                      className="flex items-center justify-center gap-2 rounded-xl border-2 border-dashed border-hueso-oscuro p-4 text-sm font-semibold text-raton transition hover:border-tinta hover:text-tinta aria-checked:border-solid aria-checked:border-tinta aria-checked:bg-hueso aria-checked:text-tinta"
+                    >
+                      <Plus className="size-4" /> Usar otra dirección
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {usingManualAddress && (
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <Field label="Provincia" error={errors.province}>
+                    <select value={province} onChange={(e) => setProvince(e.target.value)} className={input} aria-invalid={!!errors.province}>
+                      <option value="">Elige tu provincia</option>
+                      {provinces.map((p) => (
+                        <option key={p} value={p}>{p}</option>
+                      ))}
+                    </select>
+                  </Field>
+                  <Field label="Ciudad" error={errors.city}>
+                    <input name="city" value={city} onChange={(e) => setCity(e.target.value)} autoComplete="address-level2" className={input} aria-invalid={!!errors.city} />
+                  </Field>
+                  <div className="sm:col-span-2">
+                    <Field label="Dirección y referencias" error={errors.address} hint="Calle principal, número, calle secundaria y una referencia.">
+                      <textarea name="address" value={address} onChange={(e) => setAddress(e.target.value)} rows={3} autoComplete="street-address" className={`${input} h-auto py-3`} aria-invalid={!!errors.address} />
+                    </Field>
+                  </div>
+
+                  {(customer || createAccount) && (
+                    <div className="flex flex-wrap items-center gap-4 rounded-xl bg-hueso p-4 sm:col-span-2">
+                      <label className="flex cursor-pointer items-center gap-2.5 text-sm font-semibold">
+                        <input
+                          type="checkbox"
+                          checked={saveAddress}
+                          onChange={(e) => setSaveAddress(e.target.checked)}
+                          className="size-4 accent-[var(--color-tinta)]"
+                        />
+                        Guardar esta dirección en mi cuenta
+                      </label>
+                      {saveAddress && (
+                        <input
+                          value={addressLabel}
+                          onChange={(e) => setAddressLabel(e.target.value)}
+                          placeholder="Etiqueta (Casa, Trabajo…)"
+                          aria-label="Etiqueta de la dirección"
+                          className="h-10 rounded-xl border border-tinta/20 bg-blanco px-3 text-sm outline-none focus:border-tinta"
+                        />
+                      )}
+                    </div>
+                  )}
+                </div>
+              )}
             </div>
           ) : (
             <p className="rounded-xl bg-hueso p-4 text-sm">
@@ -197,7 +430,8 @@ export function CheckoutForm({
           )}
         </section>
 
-        <section aria-labelledby="pago" className="rounded-tarjeta bg-blanco p-6">
+        {/* Pago */}
+        <section aria-labelledby="pago" className="rounded-tarjeta bg-blanco p-6 ring-1 ring-tinta/8 shadow-tarjeta">
           <h2 id="pago" className="mb-5 text-2xl">Pago</h2>
           <div role="radiogroup" aria-label="Forma de pago" className="grid gap-3 sm:grid-cols-2">
             {PAYMENTS.filter((p) => (!p.only || p.only === method) && (!p.card || cardEnabled)).map((p) => (
@@ -211,13 +445,31 @@ export function CheckoutForm({
               >
                 <p.icon className="mt-0.5 size-5 shrink-0" />
                 <span>
-                  <b className="block">{p.label}</b>
+                  <b className="flex items-center gap-2">
+                    {p.label}
+                    {customer?.preferredPaymentMethod === p.value && (
+                      <span className="rounded-full bg-queso px-2 py-0.5 text-[11px] font-bold text-tinta">Preferido</span>
+                    )}
+                  </b>
                   <span className="text-sm text-raton">{p.value === 'deuna' && deunaApiEnabled ? 'Pagas en la app DeUna! y se confirma solo.' : p.hint}</span>
                 </span>
               </button>
             ))}
           </div>
           {errors.paymentMethod && <p className="mt-2 text-sm font-semibold text-oferta">{errors.paymentMethod}</p>}
+
+          {customer && (
+            <label className="mt-4 flex cursor-pointer items-center gap-2.5 text-sm font-semibold text-tinta">
+              <input
+                type="checkbox"
+                checked={savePreferences}
+                onChange={(e) => setSavePreferences(e.target.checked)}
+                className="size-4 accent-[var(--color-tinta)]"
+              />
+              Recordar esta entrega y método de pago como mis preferidos
+            </label>
+          )}
+
           <div className="mt-5">
             <Field label="Notas para la tienda (opcional)">
               <textarea name="notes" rows={2} className={`${input} h-auto py-3`} placeholder="Por ejemplo: entregar después de las 17:00" />
@@ -226,6 +478,7 @@ export function CheckoutForm({
         </section>
       </div>
 
+      {/* Resumen */}
       <aside aria-labelledby="resumen" className="flex flex-col gap-4 rounded-tarjeta bg-tinta p-6 text-hueso lg:sticky lg:top-24">
         <h2 id="resumen" className="text-2xl">Resumen</h2>
         <ul className="flex flex-col gap-3">
@@ -233,13 +486,13 @@ export function CheckoutForm({
             <li key={itemKey(i)} className="flex gap-3">
               <div className="relative size-14 shrink-0 overflow-hidden rounded-lg bg-white/10">
                 <Image src={i.image} alt="" fill sizes="56px" className="object-cover" />
-                <span className="absolute right-0.5 top-0.5 grid min-w-5 place-items-center rounded-full bg-queso px-1 text-[11px] font-bold leading-5 text-tinta">{i.quantity}</span>
+                <span className="absolute right-0.5 top-0.5 grid min-w-5 place-items-center rounded-full bg-queso px-1 text-[11px] font-bold leading-5 text-tinta tabular-nums">{i.quantity}</span>
               </div>
               <div className="min-w-0 flex-1 text-sm">
                 <p className="line-clamp-2 font-semibold">{i.name}</p>
                 {i.size && <p className="text-hueso/60">Talla {i.size}</p>}
               </div>
-              <span className="text-sm font-semibold">{formatUSD(i.unitPrice * i.quantity)}</span>
+              <span className="text-sm font-semibold tabular-nums">{formatUSD(i.unitPrice * i.quantity)}</span>
             </li>
           ))}
         </ul>
@@ -267,7 +520,7 @@ export function CheckoutForm({
           <p className={`text-sm ${preview.couponApplied ? 'text-queso' : 'text-hueso/70'}`} aria-live="polite">{preview.couponMessage}</p>
         )}
 
-        <dl className={`flex flex-col gap-2 border-t border-white/10 pt-4 text-sm transition-opacity ${loadingPreview ? 'opacity-60' : ''}`}>
+        <dl className={`flex flex-col gap-2 border-t border-white/10 pt-4 text-sm tabular-nums transition-opacity ${loadingPreview ? 'opacity-60' : ''}`}>
           <div className="flex justify-between"><dt className="text-hueso/70">Subtotal</dt><dd>{formatUSD(subtotal)}</dd></div>
           {preview && preview.discount > 0 && (
             <div className="flex justify-between text-queso"><dt>Descuento</dt><dd>−{formatUSD(preview.discount)}</dd></div>
@@ -308,7 +561,10 @@ export function CheckoutForm({
             'Hacer el pedido'
           )}
         </Button>
-        <p className="text-center text-xs text-hueso/50">Al hacer el pedido reservamos tus productos. Te escribimos para confirmar.</p>
+        <p className="flex items-center justify-center gap-1.5 text-center text-xs text-hueso/60">
+          <Mail className="size-3.5 shrink-0 text-queso" />
+          Confirmación por correo y seguimiento de envío incluidos.
+        </p>
       </aside>
     </form>
   )

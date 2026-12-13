@@ -1,8 +1,16 @@
 'use server'
 
+import { revalidatePath } from 'next/cache'
+
 import { CACHE_TAGS, revalidateStore } from '@/lib/store/cache'
-import { getPayloadClient } from '@/lib/store/payload'
+import {
+  registerCustomerAccount,
+  saveCustomerAddress,
+  updateCustomerPreferences,
+} from '@/lib/store/customerAccount'
+import { getCurrentCustomer, setCustomerSessionCookie } from '@/lib/store/customerSession'
 import { type CheckoutInput, placeOrder, priceCart, sanitizeLines } from '@/lib/store/order'
+import { getPayloadClient } from '@/lib/store/payload'
 
 export type CartPreview = {
   lines: { key: string; name: string; variant: string | null; quantity: number; total: number }[]
@@ -53,17 +61,50 @@ export async function previewCart(raw: {
   }
 }
 
-export async function submitOrder(raw: Omit<CheckoutInput, 'lines'> & { lines: unknown; website?: string }) {
+export async function submitOrder(
+  raw: Omit<CheckoutInput, 'lines' | 'customerId'> & {
+    lines: unknown
+    website?: string
+    createAccount?: boolean
+    accountPassword?: string
+    saveAddress?: boolean
+    addressLabel?: string
+    savePreferences?: boolean
+  },
+) {
   // Campo trampa para bots: una persona no lo ve ni lo llena.
   if (raw.website) return { ok: false as const, error: 'No pudimos registrar tu pedido.' }
   const payload = await getPayloadClient()
   const clip = (s: string | undefined, n: number) => (typeof s === 'string' ? s.slice(0, n) : undefined)
+
+  const method = raw.method === 'retiro' ? 'retiro' : 'servientrega'
+  const current = await getCurrentCustomer()
+  let customerId = current?.id
+
+  // Creación opcional de cuenta durante el checkout.
+  if (!customerId && raw.createAccount) {
+    const reg = await registerCustomerAccount(payload, {
+      name: clip(raw.name, 120) ?? '',
+      email: clip(raw.email, 120) ?? '',
+      phone: clip(raw.phone, 30) ?? '',
+      idNumber: clip(raw.idNumber, 20),
+      password: raw.accountPassword ?? '',
+    })
+    if (!reg.ok) {
+      return { ok: false as const, error: reg.error, fieldErrors: reg.fieldErrors }
+    }
+    customerId = reg.customer.id
+    await setCustomerSessionCookie(customerId)
+    revalidatePath('/', 'layout')
+  }
+
   const result = await placeOrder(payload, {
+    customerId,
     name: clip(raw.name, 120) ?? '',
     phone: clip(raw.phone, 30) ?? '',
-    email: clip(raw.email, 120),
+    email: current?.email || clip(raw.email, 120),
     idNumber: clip(raw.idNumber, 20),
-    method: raw.method === 'retiro' ? 'retiro' : 'servientrega',
+    method,
     province: clip(raw.province, 60),
     city: clip(raw.city, 80),
     address: clip(raw.address, 400),
@@ -72,6 +113,29 @@ export async function submitOrder(raw: Omit<CheckoutInput, 'lines'> & { lines: u
     notes: clip(raw.notes, 500),
     lines: sanitizeLines(raw.lines),
   })
-  if (result.ok) revalidateStore(CACHE_TAGS.products)
+
+  if (result.ok) {
+    revalidateStore(CACHE_TAGS.products)
+    if (customerId) {
+      if (raw.saveAddress && method === 'servientrega' && raw.province && raw.city && raw.address) {
+        await saveCustomerAddress(payload, customerId, {
+          label: clip(raw.addressLabel, 40)?.trim() || 'Envío',
+          recipientName: clip(raw.name, 120) ?? '',
+          phone: clip(raw.phone, 30) ?? '',
+          province: clip(raw.province, 60) ?? '',
+          city: clip(raw.city, 80) ?? '',
+          address: clip(raw.address, 300) ?? '',
+          isDefault: !current?.savedAddresses.length,
+        }).catch(() => undefined)
+      }
+      if (raw.savePreferences || raw.createAccount) {
+        await updateCustomerPreferences(payload, customerId, {
+          preferredDeliveryMethod: method,
+          preferredPaymentMethod: raw.paymentMethod,
+        }).catch(() => undefined)
+      }
+      revalidatePath('/cuenta')
+    }
+  }
   return result
 }
