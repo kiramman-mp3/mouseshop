@@ -1,4 +1,4 @@
-import { Banknote, Smartphone, Store, Truck, Wallet } from 'lucide-react'
+import { Banknote, CreditCard, Smartphone, Store, Truck, Wallet } from 'lucide-react'
 import type { Metadata } from 'next'
 
 import { formatUSD } from '@/lib/format'
@@ -11,10 +11,11 @@ export const metadata: Metadata = {
 }
 
 const PAYMENTS = [
+  { icon: CreditCard, title: 'Tarjeta (PayPhone)', text: 'Visa, Mastercard, Diners o Discover en la página segura de PayPhone, con confirmación inmediata.' },
+  { icon: Smartphone, title: 'DeUna!', text: 'Pagas desde la app DeUna! o escaneando el QR dinámico con confirmación automática (o subiendo comprobante).' },
   { icon: Banknote, title: 'Contra entrega', text: 'Pagas en efectivo a Servientrega cuando recibes el paquete.' },
-  { icon: Smartphone, title: 'DeUna!', text: 'Escaneas nuestro QR desde la app de tu banco y subes el comprobante en la página de tu pedido.' },
   { icon: Wallet, title: 'Transferencia', text: 'Te damos los datos de la cuenta al hacer el pedido. Subes la foto del comprobante y listo.' },
-  { icon: Store, title: 'En la tienda', text: 'Si retiras en Quero, pagas ahí en efectivo o con DeUna!.' },
+  { icon: Store, title: 'En la tienda', text: 'Si retiras en Quero, pagas ahí en efectivo, tarjeta o DeUna!.' },
 ]
 
 const FAQ = [
@@ -90,7 +91,6 @@ export default async function EnviosPage() {
             </li>
           ))}
         </ul>
-        <p className="mt-4 text-sm text-raton">Pronto también con tarjeta de crédito y débito.</p>
       </section>
 
       <section aria-labelledby="preguntas" className="mt-16">

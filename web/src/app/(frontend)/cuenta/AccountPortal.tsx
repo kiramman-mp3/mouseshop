@@ -646,22 +646,36 @@ export function AccountPortal({
           <fieldset className="flex flex-col gap-3">
             <legend className="mb-1 text-sm font-semibold">Método de pago preferido</legend>
             <div className="grid gap-3 sm:grid-cols-2">
-              {PAYMENTS.filter((p) => (!p.card || cardEnabled) && !(prefDelivery === 'retiro' && p.value === 'contra-entrega') && !(prefDelivery === 'servientrega' && p.value === 'local')).map((p) => (
-                <button
-                  key={p.value}
-                  type="button"
-                  role="radio"
-                  aria-checked={prefPayment === p.value}
-                  onClick={() => setPrefPayment(p.value)}
-                  className="flex gap-3 rounded-xl border-2 border-hueso-oscuro p-4 text-left transition aria-checked:border-tinta aria-checked:bg-hueso"
-                >
-                  <p.icon className="mt-0.5 size-5 shrink-0" />
-                  <span>
-                    <b className="block">{p.label}</b>
-                    <span className="text-sm text-raton">{p.hint}</span>
-                  </span>
-                </button>
-              ))}
+              {PAYMENTS.filter((p) => !(prefDelivery === 'retiro' && p.value === 'contra-entrega') && !(prefDelivery === 'servientrega' && p.value === 'local')).map((p) => {
+                const unavailable = Boolean(p.card && !cardEnabled)
+                return (
+                  <button
+                    key={p.value}
+                    type="button"
+                    role="radio"
+                    disabled={unavailable}
+                    aria-checked={prefPayment === p.value}
+                    onClick={() => !unavailable && setPrefPayment(p.value)}
+                    className="flex gap-3 rounded-xl border-2 border-hueso-oscuro p-4 text-left transition aria-checked:border-tinta aria-checked:bg-hueso disabled:cursor-not-allowed disabled:opacity-65"
+                  >
+                    <p.icon className="mt-0.5 size-5 shrink-0" />
+                    <span>
+                      <b className="flex flex-wrap items-center gap-2">
+                        {p.label}
+                        {p.card && cardEnabled && (
+                          <span className="rounded-full bg-hueso-oscuro px-2 py-0.5 text-[11px] font-bold text-tinta">PayPhone</span>
+                        )}
+                        {unavailable && (
+                          <span className="rounded-full bg-hueso-oscuro px-2 py-0.5 text-[11px] font-semibold text-raton">Requiere token</span>
+                        )}
+                      </b>
+                      <span className="text-sm text-raton">
+                        {unavailable ? 'Integración lista con PayPhone · pendiente de credenciales.' : p.hint}
+                      </span>
+                    </span>
+                  </button>
+                )
+              })}
             </div>
           </fieldset>
 

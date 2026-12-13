@@ -134,6 +134,16 @@ export function DeunaPay({ orderNumber, token, total, initialCharge }: Props) {
         <Button variant="fantasma" onClick={() => void check(true)} disabled={checking}>
           {checking ? <Loader2 className="size-4 animate-spin" /> : <RefreshCw className="size-4" />} Ya pagué
         </Button>
+        {charge.deeplink?.startsWith('http://localhost') && (
+          <a
+            href={charge.deeplink}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="hidden h-11 items-center gap-2 rounded-full bg-queso px-5 text-sm font-semibold text-tinta transition hover:bg-queso-oscuro md:inline-flex"
+          >
+            <Smartphone className="size-4" /> Simular pago en DeUna!
+          </a>
+        )}
         <p className="flex items-center gap-2 text-sm text-raton">
           <span className="size-2 animate-pulse rounded-full bg-queso" aria-hidden /> Esperando el pago…
         </p>
