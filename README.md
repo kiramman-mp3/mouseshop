@@ -148,7 +148,7 @@ mouseshop/
     │   ├── app/(frontend)/     # Tienda: inicio, catalogo, producto, checkout, pedido, pago (PayPhone y aviso de DeUna!), miami, tienda, envios, sitemap
     │   ├── app/(payload)/      # Panel /admin, API y estilos del panel (custom.scss)
     │   ├── app/robots.ts       # robots.txt
-    │   ├── collections/        # Productos, categorías, marcas, fotos, clientes, pedidos, cupones, Miami, usuarios
+    │   ├── collections/        # Productos, categorías, marcas, fotos, comprobantes privados, clientes, pedidos, cupones, Miami, usuarios
     │   ├── components/admin/   # Inicio del panel, logo, miniaturas, aviso por WhatsApp y revisión rápida (review/)
     │   ├── components/catalog/ # Vista de catálogo y barra de filtros
     │   ├── components/home/    # Hero, escena 3D, zapatilla procedural y cinta de marcas
@@ -157,9 +157,9 @@ mouseshop/
     │   ├── components/ui/      # Botón, logo, precio, etiquetas, tallas, tarjeta de producto
     │   ├── fields/slug.ts      # Slug automático y único
     │   ├── globals/Settings.ts # Configuración de la tienda
-    │   ├── lib/                # Envío y cupones, stock, tallas, cotización Miami, avisos, revisión, PayPhone, DeUna!, fotos en la nube, códigos, WhatsApp, formato
+    │   ├── lib/                # Envío y cupones, stock, tallas, cotización Miami, avisos, revisión, PayPhone, DeUna!, fotos en la nube, validación de imágenes, códigos, WhatsApp, formato
     │   ├── lib/cart/           # Carrito: reglas y estado guardado en el navegador
-    │   ├── lib/store/          # Consultas de la tienda, pedidos, pago con tarjeta, cobro con DeUna! y solicitudes de Miami
+    │   ├── lib/store/          # Consultas y caché de la tienda, pedidos, pago con tarjeta, cobro con DeUna! y solicitudes de Miami
     │   ├── migrations/         # Migraciones de la base para producción
     │   ├── scripts/            # importCatalog.ts, seedDemo.ts y uploadMedia.ts (fotos al bucket)
     │   └── payload.config.ts   # Configuración de Payload
@@ -298,14 +298,6 @@ El código está listo para publicar, pero todavía no se publicó: faltan las c
 
 Las migraciones se aplican solas al arrancar. Para llevar lo hecho en local: `scripts/db-to-production.sh` copia la base y `npm run media:upload` sube las fotos.
 
----|---|
-| `DATABASE_URL` | Conexión a la base de producción |
-| `PAYLOAD_SECRET` | Clave aleatoria distinta a la de desarrollo |
-| `NEXT_PUBLIC_SITE_URL` | Dominio de la tienda, por ejemplo `https://mouseshop.ec` |
-| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` | Cuenta de correo para los avisos |
-
-Al conectar el almacenamiento de imágenes se sumarán sus credenciales.
-
 ---
 
 ## 🧭 Recorrido de la tienda
@@ -349,6 +341,7 @@ Al conectar el almacenamiento de imágenes se sumarán sus credenciales.
 | Categorías | Catálogo | Dueño y vendedor | Categorías principales y subcategorías (campo padre) |
 | Marcas | Catálogo | Dueño y vendedor | Nombre y logo |
 | Fotos | Catálogo | Dueño y vendedor | Imagen original más versiones de 400 y 800 px, y de 1600 px si la foto es más grande |
+| Comprobantes | Ventas | Dueño y vendedor (borrar: dueño) | Comprobantes de pago y fotos privadas de clientes (solo visibles para el personal) |
 | Pedidos | Ventas | Dueño y vendedor | Cliente, productos, totales, pago, comprobante, entrega, estado |
 | Pedidos desde Miami | Ventas | Dueño y vendedor | Cliente, producto pedido, cotización, pagos, guías, estado e historial |
 | Clientes | Ventas | Dueño y vendedor | Nombre, WhatsApp, correo, cédula o RUC, provincia, ciudad, dirección |
@@ -448,7 +441,7 @@ El detalle está en `docs/plan-implementacion.md` y en `DECISIONES.md`. Lo princ
 
 | Nombre | Commits |
 |---|---|
-| Johan Rodríguez | 231 |
+| Johan Rodríguez | 241 |
 
 ---
 
