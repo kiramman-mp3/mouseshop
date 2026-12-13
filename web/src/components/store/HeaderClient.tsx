@@ -43,7 +43,7 @@ export function HeaderClient({ categories }: { categories: Cat[] }) {
   const isActive = (href: string) => (href === '/catalogo' ? pathname === '/catalogo' : pathname.startsWith(href))
 
   return (
-    <header className="sticky top-0 z-40 bg-tinta text-hueso">
+    <header className="sticky top-0 z-40 border-b border-white/10 bg-tinta/95 text-hueso backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-7xl items-center gap-4 px-4 sm:px-6">
         <button
           type="button"
@@ -80,7 +80,7 @@ export function HeaderClient({ categories }: { categories: Cat[] }) {
             <input
               name="q"
               type="search"
-              placeholder="Busca zapatillas, iPhone, Nike…"
+              placeholder="Buscar zapatillas, iPhone…"
               aria-label="Buscar productos"
               className="h-10 w-64 rounded-full bg-white/10 pl-9 pr-4 text-sm text-hueso placeholder:text-hueso/50 outline-none transition focus:w-80 focus:bg-white/15"
             />
@@ -116,7 +116,7 @@ export function HeaderClient({ categories }: { categories: Cat[] }) {
             ref={searchRef}
             name="q"
             type="search"
-            placeholder="Busca zapatillas, iPhone, Nike…"
+            placeholder="Buscar zapatillas, iPhone…"
             aria-label="Buscar productos"
             className="h-11 w-full rounded-full bg-white/10 px-4 text-hueso placeholder:text-hueso/50 outline-none"
           />

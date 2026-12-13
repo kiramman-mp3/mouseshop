@@ -73,12 +73,12 @@ export function CartDrawer() {
                           <button type="button" tabIndex={open ? 0 : -1} aria-label={`Quitar uno de ${i.name}`} onClick={() => cart.setQuantity(key, i.quantity - 1)} className="grid size-8 place-items-center rounded-full hover:bg-hueso">
                             <Minus className="size-3.5" />
                           </button>
-                          <span className="w-7 text-center text-sm font-semibold" aria-live="polite">{i.quantity}</span>
+                          <span className="w-7 text-center text-sm font-semibold tabular-nums" aria-live="polite">{i.quantity}</span>
                           <button type="button" tabIndex={open ? 0 : -1} aria-label={`Agregar uno de ${i.name}`} onClick={() => cart.setQuantity(key, i.quantity + 1)} disabled={i.quantity >= i.maxStock} className="grid size-8 place-items-center rounded-full hover:bg-hueso disabled:opacity-30">
                             <Plus className="size-3.5" />
                           </button>
                         </div>
-                        <span className="font-bold">{formatUSD(i.unitPrice * i.quantity)}</span>
+                        <span className="font-bold tabular-nums">{formatUSD(i.unitPrice * i.quantity)}</span>
                       </div>
                       {i.quantity >= i.maxStock && <p className="mt-1 text-xs text-raton">Es todo lo que tenemos de esta talla.</p>}
                     </div>
@@ -92,7 +92,7 @@ export function CartDrawer() {
             <div className="border-t border-hueso-oscuro bg-blanco px-5 py-5">
               <div className="mb-1 flex items-baseline justify-between">
                 <span className="text-raton">Subtotal</span>
-                <span className="text-2xl font-bold">{formatUSD(cartSubtotal(items))}</span>
+                <span className="text-2xl font-bold tabular-nums">{formatUSD(cartSubtotal(items))}</span>
               </div>
               <p className="mb-4 text-sm text-raton">El envío se calcula al elegir tu provincia.</p>
               <Link href="/checkout" onClick={cart.close} className={buttonClasses({ size: 'lg', className: 'w-full' })} tabIndex={open ? 0 : -1}>

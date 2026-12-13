@@ -49,7 +49,7 @@ export async function CatalogView({ base, params, title, intro, categorySlug, ma
           <h1 className="text-4xl sm:text-6xl">{title}</h1>
           {intro && <p className="mt-3 max-w-2xl text-lg text-raton">{intro}</p>}
         </div>
-        <p className="text-raton" aria-live="polite">
+        <p className="text-raton tabular-nums" aria-live="polite">
           {result.totalDocs} {result.totalDocs === 1 ? 'producto' : 'productos'}
         </p>
       </header>
