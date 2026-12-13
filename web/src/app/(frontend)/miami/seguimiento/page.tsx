@@ -3,6 +3,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 
 import { MIAMI_STATUSES } from '@/collections/MiamiRequests'
+import { ServientregaTracking } from '@/components/store/ServientregaTracking'
 import { buttonClasses } from '@/components/ui/Button'
 import { formatUSD } from '@/lib/format'
 import { findMiamiRequest } from '@/lib/store/miami'
@@ -107,6 +108,10 @@ export default async function SeguimientoPage({ searchParams }: Props) {
               </div>
             </dl>
           </section>
+
+          {req.servientregaTracking && (
+            <ServientregaTracking trackingNumber={req.servientregaTracking} />
+          )}
 
           {showQuote && (
             <section className="rounded-tarjeta bg-tinta p-6 text-hueso">
