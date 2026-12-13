@@ -22,6 +22,7 @@ import React, { useEffect, useMemo, useState, useTransition } from 'react'
 import { Button, buttonClasses } from '@/components/ui/Button'
 import { cartSubtotal, itemKey } from '@/lib/cart/logic'
 import { cart, useCart } from '@/lib/cart/store'
+import { quoteShipping, type ShippingZone } from '@/lib/checkout'
 import { formatUSD } from '@/lib/format'
 import type { CustomerAccountView, SavedAddress } from '@/lib/store/customerAccount'
 
@@ -65,6 +66,7 @@ function initialPaymentFor(customer: CustomerAccountView | null | undefined, met
 
 export function CheckoutForm({
   provinces,
+  shippingZones = [],
   freeShippingFrom,
   storeAddress,
   cardEnabled = false,
@@ -72,6 +74,7 @@ export function CheckoutForm({
   customer = null,
 }: {
   provinces: string[]
+  shippingZones?: ShippingZone[]
   freeShippingFrom: number | null
   storeAddress: string
   cardEnabled?: boolean
@@ -194,7 +197,20 @@ export function CheckoutForm({
   }
 
   const subtotal = preview?.subtotal ?? cartSubtotal(items)
-  const missingForFree = freeShippingFrom && method === 'servientrega' ? freeShippingFrom - subtotal : 0
+  const discount = preview?.discount ?? 0
+  const liveQuote = quoteShipping(method, province, Math.max(0, subtotal - discount), shippingZones, freeShippingFrom)
+  const zoneForProvince = (prov: string) => shippingZones.find((z) => z.provinces?.includes(prov)) ?? null
+  const selectedZone = province ? zoneForProvince(province) : null
+  const minZonePrice = shippingZones.length ? Math.min(...shippingZones.map((z) => z.price)) : null
+
+  const shippingCost = liveQuote ? liveQuote.cost : (preview?.shippingCost ?? 0)
+  const shippingZone = liveQuote?.zone ?? preview?.shippingZone ?? null
+  const shippingDays = liveQuote?.days ?? preview?.shippingDays ?? null
+  const shippingFree = liveQuote ? liveQuote.free : Boolean(preview?.shippingFree)
+  const shippingToCoordinate =
+    method === 'servientrega' && Boolean(province) && !liveQuote && (shippingZones.length > 0 || Boolean(preview?.shippingToCoordinate))
+  const estimatedTotal = Math.round(Math.max(0, subtotal - discount + shippingCost) * 100) / 100
+  const missingForFree = freeShippingFrom && method === 'servientrega' ? freeShippingFrom - (subtotal - discount) : 0
   const usingManualAddress = !customer || customer.savedAddresses.length === 0 || selectedAddressId === 'new'
 
   return (
@@ -320,7 +336,12 @@ export function CheckoutForm({
           <h2 id="entrega" className="mb-5 text-2xl">Entrega</h2>
           <div role="radiogroup" aria-label="Forma de entrega" className="mb-5 grid gap-3 sm:grid-cols-2">
             {([
-              { value: 'servientrega', label: 'Envío por Servientrega', hint: 'A tu dirección, en todo el Ecuador.', icon: Truck },
+              {
+                value: 'servientrega',
+                label: 'Envío por Servientrega',
+                hint: minZonePrice != null ? `Desde ${formatUSD(minZonePrice)} según tu provincia.` : 'A tu dirección, en todo el Ecuador.',
+                icon: Truck,
+              },
               { value: 'retiro', label: 'Retiro en la tienda', hint: 'Gratis, en Quero.', icon: Store },
             ] as const).map((o) => (
               <button
@@ -346,23 +367,29 @@ export function CheckoutForm({
                 <div className="flex flex-col gap-3">
                   <p className="text-sm font-semibold">Elige una dirección guardada</p>
                   <div role="radiogroup" aria-label="Direcciones guardadas" className="grid gap-3 sm:grid-cols-2">
-                    {customer.savedAddresses.map((a) => (
-                      <button
-                        key={a.id}
-                        type="button"
-                        role="radio"
-                        aria-checked={selectedAddressId === a.id}
-                        onClick={() => pickSavedAddress(a)}
-                        className="flex flex-col gap-1 rounded-xl border-2 border-hueso-oscuro p-4 text-left transition aria-checked:border-tinta aria-checked:bg-hueso"
-                      >
-                        <span className="flex items-center gap-1.5 font-bold">
-                          <MapPin className="size-4 shrink-0" /> {a.label}
-                          {a.isDefault && <span className="ml-auto rounded-full bg-queso px-2 py-0.5 text-[11px] font-bold">Principal</span>}
-                        </span>
-                        <span className="text-sm text-raton">{a.address}</span>
-                        <span className="text-xs text-raton">{a.city}, {a.province}</span>
-                      </button>
-                    ))}
+                    {customer.savedAddresses.map((a) => {
+                      const z = zoneForProvince(a.province)
+                      return (
+                        <button
+                          key={a.id}
+                          type="button"
+                          role="radio"
+                          aria-checked={selectedAddressId === a.id}
+                          onClick={() => pickSavedAddress(a)}
+                          className="flex flex-col gap-1 rounded-xl border-2 border-hueso-oscuro p-4 text-left transition aria-checked:border-tinta aria-checked:bg-hueso"
+                        >
+                          <span className="flex items-center gap-1.5 font-bold">
+                            <MapPin className="size-4 shrink-0" /> {a.label}
+                            {a.isDefault && <span className="ml-auto rounded-full bg-queso px-2 py-0.5 text-[11px] font-bold">Principal</span>}
+                          </span>
+                          <span className="text-sm text-raton">{a.address}</span>
+                          <span className="flex items-center justify-between gap-2 text-xs text-raton">
+                            <span>{a.city}, {a.province}</span>
+                            {z && <span className="font-semibold text-tinta tabular-nums">Envío {formatUSD(z.price)}</span>}
+                          </span>
+                        </button>
+                      )
+                    })}
                     <button
                       type="button"
                       role="radio"
@@ -381,9 +408,14 @@ export function CheckoutForm({
                   <Field label="Provincia" error={errors.province}>
                     <select value={province} onChange={(e) => setProvince(e.target.value)} className={input} aria-invalid={!!errors.province}>
                       <option value="">Elige tu provincia</option>
-                      {provinces.map((p) => (
-                        <option key={p} value={p}>{p}</option>
-                      ))}
+                      {provinces.map((p) => {
+                        const z = zoneForProvince(p)
+                        return (
+                          <option key={p} value={p}>
+                            {z ? `${p} — ${formatUSD(z.price)}` : p}
+                          </option>
+                        )
+                      })}
                     </select>
                   </Field>
                   <Field label="Ciudad" error={errors.city}>
@@ -417,6 +449,28 @@ export function CheckoutForm({
                       )}
                     </div>
                   )}
+                </div>
+              )}
+              {province && (
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-hueso px-4 py-3 text-sm">
+                  <span className="flex items-center gap-2 font-semibold text-tinta">
+                    <Truck className="size-4 shrink-0" />
+                    {shippingZone
+                      ? `Servientrega · Zona ${shippingZone}${shippingDays ? ` (${shippingDays} hábiles)` : ''}`
+                      : `Servientrega a ${province}`}
+                  </span>
+                  <span className="font-bold tabular-nums text-tinta">
+                    {shippingToCoordinate ? (
+                      'Tarifa a coordinar'
+                    ) : shippingFree && selectedZone ? (
+                      <span className="inline-flex items-center gap-2">
+                        <s className="font-normal text-raton">{formatUSD(selectedZone.price)}</s>
+                        <span className="rounded-full bg-queso px-2 py-0.5 text-xs font-bold">Gratis</span>
+                      </span>
+                    ) : (
+                      formatUSD(shippingCost)
+                    )}
+                  </span>
                 </div>
               )}
             </div>
@@ -543,26 +597,37 @@ export function CheckoutForm({
             <div className="flex justify-between text-queso"><dt>Descuento</dt><dd>−{formatUSD(preview.discount)}</dd></div>
           )}
           <div className="flex justify-between">
-            <dt className="text-hueso/70">Envío {preview?.shippingZone && method === 'servientrega' && `(${preview.shippingZone})`}</dt>
+            <dt className="text-hueso/70">
+              Envío {method === 'retiro' ? '(Retiro en Quero)' : shippingZone ? `(${shippingZone})` : ''}
+            </dt>
             <dd>
-              {method === 'retiro'
-                ? 'Gratis'
-                : !province
-                  ? 'Elige tu provincia'
-                  : preview?.shippingToCoordinate
-                    ? 'A coordinar'
-                    : preview?.shippingFree
-                      ? 'Gratis'
-                      : formatUSD(preview?.shippingCost ?? 0)}
+              {method === 'retiro' ? (
+                'Gratis'
+              ) : !province ? (
+                'Elige tu provincia'
+              ) : shippingToCoordinate ? (
+                'A coordinar'
+              ) : shippingFree ? (
+                selectedZone ? (
+                  <span className="inline-flex items-center gap-1.5">
+                    <s className="text-hueso/50">{formatUSD(selectedZone.price)}</s>
+                    <span className="font-semibold text-queso">Gratis</span>
+                  </span>
+                ) : (
+                  'Gratis'
+                )
+              ) : (
+                formatUSD(shippingCost)
+              )}
             </dd>
           </div>
-          {preview?.shippingDays && method === 'servientrega' && <p className="text-xs text-hueso/50">Llega en {preview.shippingDays} hábiles.</p>}
+          {shippingDays && method === 'servientrega' && <p className="text-xs text-hueso/50">Llega en {shippingDays} hábiles.</p>}
           {missingForFree > 0 && missingForFree < 60 && (
             <p className="text-xs text-queso">Te faltan {formatUSD(missingForFree)} para el envío gratis.</p>
           )}
           <div className="mt-2 flex items-baseline justify-between border-t border-white/10 pt-3">
             <dt className="text-base font-semibold">Total</dt>
-            <dd className="text-3xl font-bold">{formatUSD(preview?.total ?? subtotal)}</dd>
+            <dd className="text-3xl font-bold">{formatUSD(estimatedTotal)}</dd>
           </div>
         </dl>
 

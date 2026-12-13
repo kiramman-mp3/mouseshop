@@ -19,6 +19,16 @@ test.describe('Compra', () => {
     await expect(page.getByRole('heading', { name: 'Finalizar compra' })).toBeVisible()
     await expect(page.getByRole('heading', { name: 'Resumen' })).toBeVisible()
 
+    // El envío cambia dinámicamente según la provincia elegida (nunca fijo en Gratis).
+    const provinceSelect = page.getByLabel('Provincia')
+    await provinceSelect.selectOption('Pichincha')
+    await expect(page.getByText('Servientrega · Zona Sierra')).toBeVisible()
+    await expect(page.getByRole('complementary', { name: 'Resumen' })).toContainText('$5,00')
+
+    await provinceSelect.selectOption('Galápagos')
+    await expect(page.getByText('Servientrega · Zona Galápagos')).toBeVisible()
+    await expect(page.getByRole('complementary', { name: 'Resumen' })).toContainText('$15,00')
+
     // Sin datos, el formulario marca los errores y no crea el pedido.
     await page.getByRole('button', { name: 'Hacer el pedido' }).click()
     await expect(page.getByText('Escribe tu nombre y apellido.')).toBeVisible()
