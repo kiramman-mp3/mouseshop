@@ -7,8 +7,11 @@
  */
 import http from 'node:http'
 
-const PAYPHONE_PORT = 9200
-const DEUNA_PORT = 9300
+const PAYPHONE_PORT = Number(process.env.DEMO_PAYPHONE_PORT || 9200)
+const DEUNA_PORT = Number(process.env.DEMO_DEUNA_PORT || 9300)
+const LISTEN_HOST = process.env.DEMO_PAYMENTS_HOST || '127.0.0.1'
+const PAYPHONE_PUBLIC = (process.env.DEMO_PAYPHONE_PUBLIC_URL || `http://localhost:${PAYPHONE_PORT}`).replace(/\/$/, '')
+const DEUNA_PUBLIC = (process.env.DEMO_DEUNA_PUBLIC_URL || `http://localhost:${DEUNA_PORT}`).replace(/\/$/, '')
 
 // QR SVG decorativo y nítido para demostración local.
 const DEMO_QR_SVG =
@@ -78,7 +81,7 @@ const payphoneServer = http.createServer(async (req, res) => {
     })
     return sendJson(res, 200, {
       paymentId: `P${id}`,
-      payWithCard: `http://localhost:${PAYPHONE_PORT}/pagar/${id}`,
+      payWithCard: `${PAYPHONE_PUBLIC}/pagar/${id}`,
       payWithPayPhone: '',
     })
   }
@@ -148,7 +151,7 @@ const deunaServer = http.createServer(async (req, res) => {
     return sendJson(res, 200, {
       status: '1',
       transactionId: id,
-      deeplink: `http://localhost:${DEUNA_PORT}/app/${id}`,
+      deeplink: `${DEUNA_PUBLIC}/app/${id}`,
       qr: DEMO_QR_SVG,
       numericCode: String(482900 + nextDeuna),
     })
@@ -195,7 +198,7 @@ const deunaServer = http.createServer(async (req, res) => {
              <div class="amount">${usd}</div>
              <div class="meta"><b>Comercio:</b> Mouse Shop Quero<br><b>Referencia:</b> ${c.reference}</div>
              <div class="actions">
-               <a class="btn primary" href="/app/${id}?aprobar=1">Confirmar pago de ${usd}</a>
+               <a class="btn primary" href="${DEUNA_PUBLIC}/app/${id}?aprobar=1">Confirmar pago de ${usd}</a>
              </div>`,
       ),
     )
@@ -204,9 +207,9 @@ const deunaServer = http.createServer(async (req, res) => {
   sendJson(res, 404, { message: 'No existe' })
 })
 
-payphoneServer.listen(PAYPHONE_PORT, '127.0.0.1', () => {
-  console.log(`PayPhone simulado listo en http://localhost:${PAYPHONE_PORT}`)
+payphoneServer.listen(PAYPHONE_PORT, LISTEN_HOST, () => {
+  console.log(`PayPhone simulado listo en http://${LISTEN_HOST}:${PAYPHONE_PORT} (público: ${PAYPHONE_PUBLIC})`)
 })
-deunaServer.listen(DEUNA_PORT, '127.0.0.1', () => {
-  console.log(`DeUna! simulado listo en http://localhost:${DEUNA_PORT}`)
+deunaServer.listen(DEUNA_PORT, LISTEN_HOST, () => {
+  console.log(`DeUna! simulado listo en http://${LISTEN_HOST}:${DEUNA_PORT} (público: ${DEUNA_PUBLIC})`)
 })
