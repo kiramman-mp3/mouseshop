@@ -1,6 +1,6 @@
 'use client'
 
-import { Search, SlidersHorizontal, X } from 'lucide-react'
+import { ChevronDown, Search, SlidersHorizontal, X } from 'lucide-react'
 import { usePathname, useRouter } from 'next/navigation'
 import { useState, useTransition } from 'react'
 
@@ -16,7 +16,16 @@ const SORTS: Option[] = [
 ]
 
 const selectClass =
-  'h-11 rounded-full border-2 border-hueso-oscuro bg-blanco px-4 pr-9 text-sm font-semibold outline-none focus:border-tinta'
+  'h-11 w-full cursor-pointer appearance-none rounded-full border border-tinta/15 bg-blanco pl-4 pr-10 text-sm font-semibold text-tinta outline-none transition hover:border-tinta/40 focus:border-tinta'
+
+function SelectWrap({ className = '', children }: { className?: string; children: React.ReactNode }) {
+  return (
+    <span className={`relative inline-flex items-center ${className}`}>
+      {children}
+      <ChevronDown className="pointer-events-none absolute right-3.5 size-4 text-raton" aria-hidden="true" />
+    </span>
+  )
+}
 
 export function FilterBar({ brands, audiences, sizes, current }: { brands: Option[]; audiences: Option[]; sizes: SizeGroup[]; current: Current }) {
   const router = useRouter()
@@ -57,42 +66,50 @@ export function FilterBar({ brands, audiences, sizes, current }: { brands: Optio
           defaultValue={current.q}
           placeholder="Buscar en el catálogo"
           aria-label="Buscar en el catálogo"
-          className="h-11 w-full rounded-full border-2 border-hueso-oscuro bg-blanco pl-10 pr-4 text-sm outline-none focus:border-tinta"
+          className="h-11 w-full rounded-full border border-tinta/15 bg-blanco pl-10 pr-4 text-sm outline-none transition hover:border-tinta/40 focus:border-tinta"
         />
       </form>
-      <select aria-label="Público" value={current.publico} onChange={(e) => apply({ publico: e.target.value })} className={selectClass}>
-        <option value="">Para todos</option>
-        {audiences.map((a) => (
-          <option key={a.value} value={a.value}>{a.label}</option>
-        ))}
-      </select>
-      {sizes.length > 0 && (
-        <select aria-label="Talla" value={current.talla} onChange={(e) => apply({ talla: e.target.value })} className={`${selectClass} max-w-48`}>
-          <option value="">Todas las tallas</option>
-          {sizes.map((g) => (
-            <optgroup key={g.group} label={g.group === 'Niños' ? 'Niños (edad)' : g.group}>
-              {g.sizes.map((s) => (
-                <option key={s.value} value={s.value}>{`${s.value} (${s.count})`}</option>
-              ))}
-            </optgroup>
+      <SelectWrap>
+        <select aria-label="Público" value={current.publico} onChange={(e) => apply({ publico: e.target.value })} className={selectClass}>
+          <option value="">Para todos</option>
+          {audiences.map((a) => (
+            <option key={a.value} value={a.value}>{a.label}</option>
           ))}
         </select>
+      </SelectWrap>
+      {sizes.length > 0 && (
+        <SelectWrap className="md:max-w-48">
+          <select aria-label="Talla" value={current.talla} onChange={(e) => apply({ talla: e.target.value })} className={selectClass}>
+            <option value="">Todas las tallas</option>
+            {sizes.map((g) => (
+              <optgroup key={g.group} label={g.group === 'Niños' ? 'Niños (edad)' : g.group}>
+                {g.sizes.map((s) => (
+                  <option key={s.value} value={s.value}>{`${s.value} (${s.count})`}</option>
+                ))}
+              </optgroup>
+            ))}
+          </select>
+        </SelectWrap>
       )}
-      <select aria-label="Marca" value={current.marca} onChange={(e) => apply({ marca: e.target.value })} className={`${selectClass} max-w-56`}>
-        <option value="">Todas las marcas</option>
-        {brands.map((b) => (
-          <option key={b.value} value={b.value}>{b.label}</option>
-        ))}
-      </select>
-      <label className="flex h-11 cursor-pointer items-center gap-2 rounded-full border-2 border-hueso-oscuro bg-blanco px-4 text-sm font-semibold has-[:checked]:border-tinta">
+      <SelectWrap className="md:max-w-56">
+        <select aria-label="Marca" value={current.marca} onChange={(e) => apply({ marca: e.target.value })} className={selectClass}>
+          <option value="">Todas las marcas</option>
+          {brands.map((b) => (
+            <option key={b.value} value={b.value}>{b.label}</option>
+          ))}
+        </select>
+      </SelectWrap>
+      <label className="flex h-11 cursor-pointer items-center gap-2 rounded-full border border-tinta/15 bg-blanco px-4 text-sm font-semibold transition hover:border-tinta/40 has-[:checked]:border-tinta">
         <input type="checkbox" checked={current.conprecio === '1'} onChange={(e) => apply({ conprecio: e.target.checked ? '1' : '' })} className="size-4 accent-[var(--color-tinta)]" />
         Solo con precio
       </label>
-      <select aria-label="Ordenar" value={current.orden} onChange={(e) => apply({ orden: e.target.value })} className={`${selectClass} sm:ml-auto`}>
-        {SORTS.map((s) => (
-          <option key={s.value} value={s.value}>{s.label}</option>
-        ))}
-      </select>
+      <SelectWrap className="sm:ml-auto">
+        <select aria-label="Ordenar" value={current.orden} onChange={(e) => apply({ orden: e.target.value })} className={selectClass}>
+          {SORTS.map((s) => (
+            <option key={s.value} value={s.value}>{s.label}</option>
+          ))}
+        </select>
+      </SelectWrap>
     </>
   )
 

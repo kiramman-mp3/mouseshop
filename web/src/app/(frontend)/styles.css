@@ -38,6 +38,12 @@
     font-family: var(--font-display);
     letter-spacing: 0.01em;
     line-height: 1.05;
+    text-wrap: balance;
+  }
+
+  ::selection {
+    background: var(--color-queso);
+    color: var(--color-tinta);
   }
 
   :focus-visible {

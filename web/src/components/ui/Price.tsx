@@ -9,7 +9,7 @@ export function Price({ price, salePrice, size = 'sm' }: Props) {
   }
   const onSale = salePrice != null && salePrice < price
   return (
-    <span className="inline-flex items-baseline gap-2">
+    <span className="inline-flex items-baseline gap-2 tabular-nums">
       <span className={`font-bold ${onSale ? 'text-oferta' : ''} ${big ? 'text-3xl' : 'text-lg'}`}>
         {formatUSD(onSale ? salePrice : price)}
       </span>
