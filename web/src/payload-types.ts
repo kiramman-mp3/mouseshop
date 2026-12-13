@@ -78,6 +78,7 @@ export interface Config {
     products: Product;
     categories: Category;
     brands: Brand;
+    branches: Branch;
     media: Media;
     users: User;
     'payload-kv': PayloadKv;
@@ -98,6 +99,7 @@ export interface Config {
     products: ProductsSelect<false> | ProductsSelect<true>;
     categories: CategoriesSelect<false> | CategoriesSelect<true>;
     brands: BrandsSelect<false> | BrandsSelect<true>;
+    branches: BranchesSelect<false> | BranchesSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
@@ -389,6 +391,10 @@ export interface Product {
   status: 'borrador' | 'publicado' | 'agotado' | 'archivado';
   featured?: boolean | null;
   /**
+   * Locales físicos donde está disponible este producto. Se muestra al cliente en la tienda.
+   */
+  branches?: (number | Branch)[] | null;
+  /**
    * Veces que se abrió la ficha en la web (una por persona y sesión).
    */
   views?: number | null;
@@ -485,6 +491,54 @@ export interface Category {
   createdAt: string;
 }
 /**
+ * Locales físicos de la tienda. Se usan para mostrar en qué sucursal está disponible cada producto y separar caja e inventario.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "branches".
+ */
+export interface Branch {
+  id: number;
+  name: string;
+  /**
+   * Se genera solo a partir del nombre.
+   */
+  slug?: string | null;
+  city: string;
+  province:
+    | 'Azuay'
+    | 'Bolívar'
+    | 'Cañar'
+    | 'Carchi'
+    | 'Chimborazo'
+    | 'Cotopaxi'
+    | 'El Oro'
+    | 'Esmeraldas'
+    | 'Galápagos'
+    | 'Guayas'
+    | 'Imbabura'
+    | 'Loja'
+    | 'Los Ríos'
+    | 'Manabí'
+    | 'Morona Santiago'
+    | 'Napo'
+    | 'Orellana'
+    | 'Pastaza'
+    | 'Pichincha'
+    | 'Santa Elena'
+    | 'Santo Domingo de los Tsáchilas'
+    | 'Sucumbíos'
+    | 'Tungurahua'
+    | 'Zamora Chinchipe';
+  address?: string | null;
+  phone?: string | null;
+  hours?: string | null;
+  isPrimary?: boolean | null;
+  active?: boolean | null;
+  order?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "coupons".
  */
@@ -563,6 +617,7 @@ export interface InStoreSale {
   total?: number | null;
   paymentMethod: 'efectivo' | 'deuna' | 'transferencia' | 'tarjeta';
   customerName?: string | null;
+  branch?: (number | null) | Branch;
   soldBy?: (number | null) | User;
   notes?: string | null;
   stockDeducted?: boolean | null;
@@ -614,6 +669,7 @@ export interface InventoryMovement {
   newStock: number;
   unitValue?: number | null;
   reference?: string | null;
+  branch?: (number | null) | Branch;
   performedBy?: (number | null) | User;
   notes?: string | null;
   updatedAt: string;
@@ -635,6 +691,7 @@ export interface CashflowEntry {
   paymentMethod: 'efectivo' | 'deuna' | 'transferencia' | 'tarjeta';
   reference?: string | null;
   description: string;
+  branch?: (number | null) | Branch;
   recordedBy?: (number | null) | User;
   updatedAt: string;
   createdAt: string;
@@ -786,6 +843,10 @@ export interface PayloadLockedDocument {
         value: number | Brand;
       } | null)
     | ({
+        relationTo: 'branches';
+        value: number | Branch;
+      } | null)
+    | ({
         relationTo: 'media';
         value: number | Media;
       } | null)
@@ -925,6 +986,7 @@ export interface InStoreSalesSelect<T extends boolean = true> {
   total?: T;
   paymentMethod?: T;
   customerName?: T;
+  branch?: T;
   soldBy?: T;
   notes?: T;
   stockDeducted?: T;
@@ -945,6 +1007,7 @@ export interface InventoryMovementsSelect<T extends boolean = true> {
   newStock?: T;
   unitValue?: T;
   reference?: T;
+  branch?: T;
   performedBy?: T;
   notes?: T;
   updatedAt?: T;
@@ -962,6 +1025,7 @@ export interface CashflowEntriesSelect<T extends boolean = true> {
   paymentMethod?: T;
   reference?: T;
   description?: T;
+  branch?: T;
   recordedBy?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -1157,6 +1221,7 @@ export interface ProductsSelect<T extends boolean = true> {
       };
   status?: T;
   featured?: T;
+  branches?: T;
   views?: T;
   source?:
     | T
@@ -1191,6 +1256,24 @@ export interface BrandsSelect<T extends boolean = true> {
   name?: T;
   slug?: T;
   logo?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "branches_select".
+ */
+export interface BranchesSelect<T extends boolean = true> {
+  name?: T;
+  slug?: T;
+  city?: T;
+  province?: T;
+  address?: T;
+  phone?: T;
+  hours?: T;
+  isPrimary?: T;
+  active?: T;
+  order?: T;
   updatedAt?: T;
   createdAt?: T;
 }

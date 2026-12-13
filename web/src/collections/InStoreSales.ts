@@ -170,6 +170,7 @@ export const InStoreSales: CollectionConfig = {
           options: IN_STORE_PAYMENTS.map((p) => ({ label: p.label, value: p.value })),
         },
         { name: 'customerName', label: 'Cliente (opcional)', type: 'text', defaultValue: 'Consumidor final' },
+        { name: 'branch', label: 'Sucursal', type: 'relationship', relationTo: 'branches', index: true },
         { name: 'soldBy', label: 'Registrado por', type: 'relationship', relationTo: 'users', admin: { readOnly: true } },
       ],
     },

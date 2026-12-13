@@ -2,6 +2,7 @@ import type { AccessArgs, FieldAccess } from 'payload'
 import { describe, expect, it } from 'vitest'
 
 import { hasRole, isOwner, isStaff, isStaffField, neverField, type Role } from '@/access/roles'
+import { Branches } from '@/collections/Branches'
 import { CashflowEntries } from '@/collections/CashflowEntries'
 import { InStoreSales } from '@/collections/InStoreSales'
 import { InventoryMovements } from '@/collections/InventoryMovements'
@@ -73,5 +74,10 @@ describe('control de acceso y permisos', () => {
     }
     // El Kardex de inventario es inmutable (no permite editar movimientos pasados)
     expect(InventoryMovements.access!.update!({ req: asReq({ id: 1, role: 'dueno' }) } as AccessArgs)).toBe(false)
+
+    // Sucursales: lectura pública para disponibilidad en tienda, gestión solo para el dueño
+    expect(Branches.access!.read!({ req: asReq(null) } as AccessArgs)).toBe(true)
+    expect(Branches.access!.create!({ req: asReq({ id: 2, role: 'vendedor' }) } as AccessArgs)).toBe(false)
+    expect(Branches.access!.create!({ req: asReq({ id: 1, role: 'dueno' }) } as AccessArgs)).toBe(true)
   })
 })

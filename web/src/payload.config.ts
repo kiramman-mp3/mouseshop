@@ -11,6 +11,7 @@ import { Users } from './collections/Users'
 import { Media } from './collections/Media'
 import { CashflowEntries } from './collections/CashflowEntries'
 import { Categories } from './collections/Categories'
+import { Branches } from './collections/Branches'
 import { Brands } from './collections/Brands'
 import { InStoreSales } from './collections/InStoreSales'
 import { InventoryMovements } from './collections/InventoryMovements'
@@ -72,6 +73,7 @@ export default buildConfig({
     Products,
     Categories,
     Brands,
+    Branches,
     Media,
     Users,
   ],
