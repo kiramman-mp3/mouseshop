@@ -37,7 +37,27 @@ export const Orders: CollectionConfig = {
             variantId: i.variantId,
             quantity: i.quantity,
           }))
-          await adjustStock(req.payload, req, lines, 1)
+          const changes = await adjustStock(req.payload, req, lines, 1)
+          for (const c of changes) {
+            await req.payload.create({
+              collection: 'inventory-movements',
+              data: {
+                product: c.productId,
+                variantLabel: c.variantLabel,
+                variantId: c.variantId ?? undefined,
+                type: 'cancelacion-web',
+                quantityDelta: c.quantityDelta,
+                previousStock: c.previousStock,
+                newStock: c.newStock,
+                reference: originalDoc.orderNumber ?? undefined,
+                notes: 'Stock restaurado al cancelar pedido web.',
+                performedBy: req.user?.id,
+              },
+              req,
+              overrideAccess: true,
+              depth: 0,
+            })
+          }
           data.stockReserved = false
         }
 

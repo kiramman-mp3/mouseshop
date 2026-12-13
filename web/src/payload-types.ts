@@ -68,6 +68,9 @@ export interface Config {
   blocks: {};
   collections: {
     orders: Order;
+    'in-store-sales': InStoreSale;
+    'inventory-movements': InventoryMovement;
+    'cashflow-entries': CashflowEntry;
     'miami-requests': MiamiRequest;
     customers: Customer;
     coupons: Coupon;
@@ -85,6 +88,9 @@ export interface Config {
   collectionsJoins: {};
   collectionsSelect: {
     orders: OrdersSelect<false> | OrdersSelect<true>;
+    'in-store-sales': InStoreSalesSelect<false> | InStoreSalesSelect<true>;
+    'inventory-movements': InventoryMovementsSelect<false> | InventoryMovementsSelect<true>;
+    'cashflow-entries': CashflowEntriesSelect<false> | CashflowEntriesSelect<true>;
     'miami-requests': MiamiRequestsSelect<false> | MiamiRequestsSelect<true>;
     customers: CustomersSelect<false> | CustomersSelect<true>;
     coupons: CouponsSelect<false> | CouponsSelect<true>;
@@ -530,6 +536,110 @@ export interface PaymentProof {
   };
 }
 /**
+ * Registro privado de ventas en tienda física, descuentos otorgados en mostrador y flujo de caja.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "in-store-sales".
+ */
+export interface InStoreSale {
+  id: number;
+  saleNumber?: string | null;
+  soldAt: string;
+  status: 'completada' | 'anulada';
+  items: {
+    product: number | Product;
+    variant?: string | null;
+    variantId?: string | null;
+    quantity: number;
+    listPrice: number;
+    soldPrice: number;
+    lineDiscount?: number | null;
+    lineTotal?: number | null;
+    id?: string | null;
+  }[];
+  listSubtotal?: number | null;
+  extraDiscount?: number | null;
+  totalDiscount?: number | null;
+  total?: number | null;
+  paymentMethod: 'efectivo' | 'deuna' | 'transferencia' | 'tarjeta';
+  customerName?: string | null;
+  soldBy?: (number | null) | User;
+  notes?: string | null;
+  stockDeducted?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "users".
+ */
+export interface User {
+  id: number;
+  name: string;
+  role: 'dueno' | 'vendedor';
+  updatedAt: string;
+  createdAt: string;
+  email: string;
+  resetPasswordToken?: string | null;
+  resetPasswordExpiration?: string | null;
+  salt?: string | null;
+  hash?: string | null;
+  resetPasswordRequestedAt?: string | null;
+  loginAttempts?: number | null;
+  lockUntil?: string | null;
+  sessions?:
+    | {
+        id: string;
+        createdAt?: string | null;
+        expiresAt: string;
+      }[]
+    | null;
+  password?: string | null;
+  collection: 'users';
+}
+/**
+ * Historial interno de entradas, salidas, ventas en local, ventas web y ajustes de stock.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "inventory-movements".
+ */
+export interface InventoryMovement {
+  id: number;
+  product: number | Product;
+  variantLabel?: string | null;
+  variantId?: string | null;
+  type: 'venta-local' | 'anulacion-local' | 'venta-web' | 'cancelacion-web' | 'ingreso' | 'ajuste' | 'merma';
+  quantityDelta: number;
+  previousStock: number;
+  newStock: number;
+  unitValue?: number | null;
+  reference?: string | null;
+  performedBy?: (number | null) | User;
+  notes?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Ingresos y egresos manuales de caja (gastos del local, reposiciones, fletes y retiros).
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "cashflow-entries".
+ */
+export interface CashflowEntry {
+  id: number;
+  entryDate: string;
+  type: 'ingreso' | 'egreso';
+  category:
+    'venta-local' | 'venta-web' | 'compra-mercaderia' | 'envio-courier' | 'gasto-local' | 'retiro-caja' | 'otro';
+  amount: number;
+  paymentMethod: 'efectivo' | 'deuna' | 'transferencia' | 'tarjeta';
+  reference?: string | null;
+  description: string;
+  recordedBy?: (number | null) | User;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "miami-requests".
  */
@@ -609,34 +719,6 @@ export interface MiamiRequest {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "users".
- */
-export interface User {
-  id: number;
-  name: string;
-  role: 'dueno' | 'vendedor';
-  updatedAt: string;
-  createdAt: string;
-  email: string;
-  resetPasswordToken?: string | null;
-  resetPasswordExpiration?: string | null;
-  salt?: string | null;
-  hash?: string | null;
-  resetPasswordRequestedAt?: string | null;
-  loginAttempts?: number | null;
-  lockUntil?: string | null;
-  sessions?:
-    | {
-        id: string;
-        createdAt?: string | null;
-        expiresAt: string;
-      }[]
-    | null;
-  password?: string | null;
-  collection: 'users';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
@@ -662,6 +744,18 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'orders';
         value: number | Order;
+      } | null)
+    | ({
+        relationTo: 'in-store-sales';
+        value: number | InStoreSale;
+      } | null)
+    | ({
+        relationTo: 'inventory-movements';
+        value: number | InventoryMovement;
+      } | null)
+    | ({
+        relationTo: 'cashflow-entries';
+        value: number | CashflowEntry;
       } | null)
     | ({
         relationTo: 'miami-requests';
@@ -801,6 +895,74 @@ export interface OrdersSelect<T extends boolean = true> {
   notes?: T;
   stockReserved?: T;
   accessToken?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "in-store-sales_select".
+ */
+export interface InStoreSalesSelect<T extends boolean = true> {
+  saleNumber?: T;
+  soldAt?: T;
+  status?: T;
+  items?:
+    | T
+    | {
+        product?: T;
+        variant?: T;
+        variantId?: T;
+        quantity?: T;
+        listPrice?: T;
+        soldPrice?: T;
+        lineDiscount?: T;
+        lineTotal?: T;
+        id?: T;
+      };
+  listSubtotal?: T;
+  extraDiscount?: T;
+  totalDiscount?: T;
+  total?: T;
+  paymentMethod?: T;
+  customerName?: T;
+  soldBy?: T;
+  notes?: T;
+  stockDeducted?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "inventory-movements_select".
+ */
+export interface InventoryMovementsSelect<T extends boolean = true> {
+  product?: T;
+  variantLabel?: T;
+  variantId?: T;
+  type?: T;
+  quantityDelta?: T;
+  previousStock?: T;
+  newStock?: T;
+  unitValue?: T;
+  reference?: T;
+  performedBy?: T;
+  notes?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "cashflow-entries_select".
+ */
+export interface CashflowEntriesSelect<T extends boolean = true> {
+  entryDate?: T;
+  type?: T;
+  category?: T;
+  amount?: T;
+  paymentMethod?: T;
+  reference?: T;
+  description?: T;
+  recordedBy?: T;
   updatedAt?: T;
   createdAt?: T;
 }
