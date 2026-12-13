@@ -11,8 +11,10 @@ const nextConfig: NextConfig = {
   // Los comprobantes de pago se suben desde el celular: una foto pesa más que el límite de 1 MB.
   experimental: {
     serverActions: { bodySizeLimit: '7mb' },
+    optimizePackageImports: ['lucide-react', '@react-three/drei'],
   },
   images: {
+    minimumCacheTTL: 31536000,
     localPatterns: [
       {
         pathname: '/api/media/file/**',
