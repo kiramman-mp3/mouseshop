@@ -8,11 +8,15 @@ import type { Media } from '@/payload-types'
 /** Miniatura de la primera foto en la lista de productos del panel. */
 export async function ProductThumbCell({ rowData, payload, linkURL }: DefaultServerCellComponentProps) {
   const first = Array.isArray(rowData?.images) ? rowData.images[0] : null
-  const id = typeof first === 'object' && first ? first.id : first
   let src: string | null = null
-  if (id != null) {
-    const media = await payload.findByID({ collection: 'media', id, depth: 0, overrideAccess: true, disableErrors: true })
-    src = media ? mediaUrl(media as Media, 'thumb') : null
+  if (typeof first === 'object' && first && ('sizes' in first || 'url' in first)) {
+    src = mediaUrl(first as Media, 'thumb')
+  } else {
+    const id = typeof first === 'object' && first ? first.id : first
+    if (id != null) {
+      const media = await payload.findByID({ collection: 'media', id, depth: 0, overrideAccess: true, disableErrors: true })
+      src = media ? mediaUrl(media as Media, 'thumb') : null
+    }
   }
   const img = src ? (
     <img src={src} alt="" width={48} height={48} style={{ width: 48, height: 48, objectFit: 'cover', borderRadius: 8, display: 'block' }} />

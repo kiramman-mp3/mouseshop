@@ -46,7 +46,12 @@ function ageInDays(p: Pick<Product, 'createdAt' | 'source'>, now = Date.now()): 
   return (now - date.getTime()) / 86_400_000
 }
 
-export function toCard(p: Product) {
+export type ProductCardInput = Pick<
+  Product,
+  'slug' | 'name' | 'brand' | 'images' | 'price' | 'salePrice' | 'status' | 'variants' | 'createdAt' | 'source'
+>
+
+export function toCard(p: ProductCardInput) {
   const image = firstImage(p.images, 'card') ?? { src: '/brand/mouseshop-sello.svg', alt: p.name }
   return {
     href: `/producto/${p.slug}`,

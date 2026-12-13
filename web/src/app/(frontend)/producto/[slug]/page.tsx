@@ -38,10 +38,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function ProductPage({ params }: Props) {
   const { slug } = await params
-  const p = await getProductBySlug(slug)
+  const [p, settings] = await Promise.all([getProductBySlug(slug), getSettings()])
   if (!p) notFound()
 
-  const settings = await getSettings()
   const brand = brandName(p.brand)
   const category = categoryOf(p.category)
   const parent = category?.parent && typeof category.parent === 'object' ? category.parent : null
@@ -54,7 +53,7 @@ export default async function ProductPage({ params }: Props) {
     .map((m) => ({ src: mediaUrl(m, 'thumb')!, full: mediaUrl(m, 'full') ?? mediaUrl(m, 'card')!, alt: m.alt || p.name }))
 
   const related = category
-    ? (await getProducts({ category: category.slug ?? undefined, limit: 9 })).docs.filter((r) => r.id !== p.id).slice(0, 4)
+    ? (await getProducts({ categoryId: category.id, limit: 9 })).docs.filter((r) => r.id !== p.id).slice(0, 4)
     : []
 
   const tech = p.kind === 'tecnologia' ? p.tech : null
