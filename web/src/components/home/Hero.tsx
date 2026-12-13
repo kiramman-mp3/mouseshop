@@ -47,7 +47,7 @@ export function Hero({ whatsappHref }: { whatsappHref: string }) {
           </div>
           <ul data-hero-fade className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-hueso/70">
             <li className="flex items-center gap-2"><Truck className="size-4 text-queso" /> Envío a todo el Ecuador</li>
-            <li className="flex items-center gap-2"><Banknote className="size-4 text-queso" /> Pago contra entrega</li>
+            <li className="flex items-center gap-2"><Banknote className="size-4 text-queso" /> Contra entrega en Tungurahua</li>
             <li className="flex items-center gap-2"><Store className="size-4 text-queso" /> Retiro en Quero</li>
           </ul>
         </div>

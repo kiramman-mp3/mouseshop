@@ -166,7 +166,7 @@ export default async function ProductPage({ params }: Props) {
             </li>
             <li className="flex gap-3 rounded-tarjeta bg-blanco p-4">
               <Package className="mt-0.5 size-5 shrink-0" />
-              <span className="text-sm"><b className="block">Paga como prefieras</b>Contra entrega, DeUna!, transferencia o en el local.</span>
+              <span className="text-sm"><b className="block">Paga como prefieras</b>DeUna!, transferencia, tarjeta o contra entrega en Tungurahua.</span>
             </li>
             <li className="flex gap-3 rounded-tarjeta bg-blanco p-4">
               <RefreshCcw className="mt-0.5 size-5 shrink-0" />

@@ -3,7 +3,7 @@ import { createLocalReq, type Payload, type PayloadRequest } from 'payload'
 
 import type { Order, Product } from '@/payload-types'
 
-import { applyCoupon, normalizeEcuadorMobile, quoteShipping, type ShippingZone } from '../checkout'
+import { applyCoupon, isContraEntregaAllowed, normalizeEcuadorMobile, quoteShipping, type ShippingZone } from '../checkout'
 import { payphoneEnabled } from '../payphone'
 import { PROVINCIAS } from '../ecuador'
 import { adjustStock, StockError } from '../stock'
@@ -56,7 +56,7 @@ export function sanitizeLines(raw: unknown): CartLineInput[] {
 export async function priceCart(
   payload: Payload,
   input: CartLineInput[],
-  opts: { couponCode?: string | null; method: 'servientrega' | 'retiro'; province?: string | null; req?: PayloadRequest },
+  opts: { couponCode?: string | null; method: 'servientrega' | 'retiro'; province?: string | null; city?: string | null; req?: PayloadRequest },
 ): Promise<PricedCart> {
   const problems: string[] = []
   const ids = [...new Set(input.map((l) => l.productId))]
@@ -154,7 +154,7 @@ export async function priceCart(
   // Envío
   const settings = await payload.findGlobal({ slug: 'settings', depth: 0, req: opts.req, overrideAccess: true })
   const zones = (settings.shippingZones ?? []) as ShippingZone[]
-  const quote = quoteShipping(opts.method, opts.province, subtotal - discount, zones, settings.freeShippingFrom)
+  const quote = quoteShipping(opts.method, opts.province, subtotal - discount, zones, settings.freeShippingFrom, opts.city)
   const shipping = quote
     ? { ...quote, toCoordinate: false }
     : { cost: 0, zone: null, days: null, free: false, toCoordinate: opts.method === 'servientrega' && Boolean(opts.province) }
@@ -207,6 +207,9 @@ export function validateCheckout(input: CheckoutInput): Record<string, string> {
   }
   if (!(PAYMENT_METHODS as readonly string[]).includes(input.paymentMethod)) e.paymentMethod = 'Elige cómo vas a pagar.'
   if (input.paymentMethod === 'local' && input.method !== 'retiro') e.paymentMethod = 'El pago en el local es solo para retiro en la tienda.'
+  if (input.paymentMethod === 'contra-entrega' && !isContraEntregaAllowed(input.method, input.province)) {
+    e.paymentMethod = 'El pago contra entrega está disponible solo en Tungurahua.'
+  }
   if (input.paymentMethod === 'tarjeta' && !payphoneEnabled()) e.paymentMethod = 'El pago con tarjeta no está disponible por ahora.'
   return e
 }
@@ -226,6 +229,7 @@ export async function placeOrder(payload: Payload, input: CheckoutInput): Promis
       couponCode: input.couponCode,
       method: input.method,
       province: input.province,
+      city: input.city,
       req,
     })
     if (priced.problems.length || priced.lines.length !== input.lines.length) {
