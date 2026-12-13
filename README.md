@@ -135,6 +135,7 @@ mouseshop/
 │   └── tools/                  # parse_chat.py, build_catalog.py, gen_html.py y notas de cada foto
 ├── .gitattributes              # Finales de línea LF para los archivos que genera Payload
 ├── DECISIONES.md               # Registro de cada decisión del proyecto y su motivo
+├── DESIGN.md                   # Especificación del sistema de diseño (tokens, tipografía, superficies y estados)
 ├── docs/
 │   ├── capturas/               # Imágenes de este README
 │   ├── despliegue.md           # Guía para publicar: Vercel, Neon, R2, dominio, PayPhone y DeUna!
@@ -441,7 +442,7 @@ El detalle está en `docs/plan-implementacion.md` y en `DECISIONES.md`. Lo princ
 
 | Nombre | Commits |
 |---|---|
-| Johan Rodríguez | 250 |
+| Johan Rodríguez | 255 |
 
 ---
 
