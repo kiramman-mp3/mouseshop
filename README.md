@@ -5,19 +5,19 @@
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.7-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org)
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17-4169E1?style=flat-square&logo=postgresql&logoColor=white)](https://www.postgresql.org)
 [![Node.js](https://img.shields.io/badge/Node.js-22.23%2B-5FA04E?style=flat-square&logo=nodedotjs&logoColor=white)](https://nodejs.org)
-[![Vercel](https://img.shields.io/badge/Despliegue-Vercel_(listo,_sin_publicar)-000000?style=flat-square&logo=vercel)](https://vercel.com)
+[![Preview](https://img.shields.io/badge/Preview-mouseshop.madebyjohan.xyz-F6C343?style=flat-square&logo=cloudflare&logoColor=121212)](https://mouseshop.madebyjohan.xyz)
 
-**Mouse Shop** es la tienda en línea y el panel de administración de una tienda de ropa, calzado, accesorios y tecnología de Quero (Tungurahua, Ecuador). Los clientes ven el catálogo, compran sin crear cuenta con envío a todo el país y piden productos por encargo desde Miami. El dueño administra productos, stock, pedidos y cotizaciones desde un panel en español.
+**Mouse Shop** es la tienda en línea y el panel de administración de una tienda de ropa, calzado, accesorios, perfumes y tecnología de Quero (Tungurahua, Ecuador). Los clientes exploran el catálogo con filtros laterales y búsqueda integrada, compran como invitados o con cuenta registrada con envío calculado dinámicamente por provincia a todo el país, y solicitan productos por encargo desde Miami. El dueño y su equipo administran productos, stock, pedidos y cotizaciones desde un panel en español.
 
-El proyecto nace del grupo de WhatsApp donde la tienda publica hoy sus productos. Las 475 fotos de ese grupo se analizaron y se convirtieron en el catálogo inicial. Por ahora funciona solo en local, con esos productos publicados como demostración.
+El proyecto nace del grupo de WhatsApp donde la tienda publica hoy sus productos. Las 475 fotos de ese grupo se procesaron y se convirtieron en el catálogo inicial, con precios referenciales de demostración y un entorno de vista previa publicado mediante Docker y Cloudflare Tunnel en `mouseshop.madebyjohan.xyz`.
 
 > [!TIP]
-> Para verlo funcionando en local, con Docker Desktop abierto:
+> Puedes ver la vista previa en línea en [`https://mouseshop.madebyjohan.xyz`](https://mouseshop.madebyjohan.xyz) o levantar el proyecto en local con Docker Desktop abierto:
 > ```bash
-> cd web && cp .env.example .env && docker compose up -d && npm install && npm run dev
+> git clone https://github.com/kiramman-mp3/mouseshop.git
+> cd mouseshop/web && cp .env.example .env && docker compose up -d && npm install && npm run dev
 > ```
-> Con el catálogo importado, `npm run seed:demo` publica los productos con tallas y deja una configuración de ejemplo.
-> Luego abre `http://localhost:3000` (web) y `http://localhost:3000/admin` (panel).
+> Con el catálogo importado, `npm run seed:demo` publica los productos con tallas y carga una configuración de ejemplo. Para probar tarjeta (PayPhone) y DeUna! sin credenciales reales, corre `npm run demo:payments` en otra terminal. Luego abre `http://localhost:3000` (tienda) y `http://localhost:3000/admin` (panel).
 
 ---
 
@@ -25,23 +25,23 @@ El proyecto nace del grupo de WhatsApp donde la tienda publica hoy sus productos
 
 ### ¿Qué problema resuelve?
 
-La tienda vende por un grupo de WhatsApp. Los productos se pierden entre mensajes, los precios casi nunca están escritos, el stock no se lleva en ningún lado y los pedidos desde Miami se cotizan a mano. Este proyecto ordena todo eso en un catálogo con stock, pedidos con estados y cotizaciones con un cálculo fijo.
+La tienda vende por un grupo de WhatsApp. Los productos se pierden entre mensajes, los precios casi nunca están publicados, el stock por talla no se lleva en ningún sistema y los encargos desde Miami se cotizan manualmente. Mouse Shop centraliza todo en un catálogo filtrable con stock por variante, checkout con tarifas reales por provincia, cuentas de cliente, seguimiento de guías de Servientrega y cotizaciones con fórmula fija.
 
 ### ¿Qué hace?
 
-1. Lee el export del grupo de WhatsApp, junta cada foto con su texto y la clasifica por categoría, marca, público, talla y precio (`catalogo/`).
-2. Importa ese catálogo al panel como productos en borrador, con sus fotos redimensionadas y la ficha técnica de los productos de tecnología.
-3. El dueño revisa el catálogo en el panel: pone precio y stock a muchos productos a la vez en la revisión rápida, separa las fotos con varios productos y publica.
-4. El cliente navega la tienda: portada de inicio con el sello de la tienda, catálogo con filtros y búsqueda, y ficha de cada producto con selector de talla.
-5. Compra sin cuenta: el servidor recalcula precio, cupón y envío, reserva el stock y crea el pedido con un número propio (`MS-261204-7KQ3`).
-6. En la página de su pedido, el cliente ve el estado y cómo pagar: con tarjeta en la página de PayPhone o en la app DeUna! (las dos se confirman solas), o con una transferencia, subiendo la foto del comprobante.
-7. Las solicitudes desde Miami se hacen desde la web, reciben un código `MIA-XXXXXX` y se siguen con ese código y el celular.
-8. El dueño ve en el inicio del panel lo que tiene que atender: pedidos, comprobantes, solicitudes de Miami y productos sin precio.
-9. Cada vez que cambia el estado de un pedido, el cliente recibe un correo (si dejó su correo) y el dueño puede avisarle por WhatsApp con el mensaje ya escrito.
+1. Lee el export del grupo de WhatsApp, empareja cada foto con su texto y clasifica el inventario por categoría, marca, público, talla y precio (`catalogo/`).
+2. Importa ese catálogo al panel de Payload CMS como productos en borrador, redimensionando sus fotos y cargando la ficha técnica de equipos de tecnología.
+3. Permite al dueño revisar el catálogo en bloque desde `/admin/revision`: ajustar precios, ofertas, stock por talla y estado en una sola pantalla.
+4. Expone la tienda pública: portada de marca con el sello de Mouse Shop, catálogo estilo Amazon con barra lateral fija de filtros y buscador superior integrado, y ficha de cada producto con galería y selector de talla.
+5. Permite comprar como invitado o con cuenta (`/cuenta`), guardando direcciones, método de entrega y pago preferido, con confirmación de correo electrónico.
+6. Recalcula en el servidor precios vigentes, cupones y tarifa dinámica de Servientrega según la provincia elegida (Tungurahua, Sierra, Costa, Amazonía, Galápagos o retiro gratis en Quero), reservando stock en una transacción atómica y generando un código de pedido (`MS-261204-7KQ3`).
+7. Muestra en `/pedido/<número>` el estado del pedido, el pago directo con tarjeta (PayPhone) o DeUna! (con confirmación automática), la subida de comprobante para transferencias y el bloque de rastreo directo de guía en Servientrega.
+8. Gestiona solicitudes por encargo desde Miami (`/miami`) con calculadora de estimado, código `MIA-XXXXXX` y seguimiento público por código y celular.
+9. Presenta al equipo en `/admin` un tablero operativo con ventas, pedidos pendientes, comprobantes por revisar, solicitudes de Miami, stock bajo, productos más vistos y avisos por correo o WhatsApp con mensaje prearmado.
 
 ### ¿Para quién está pensado?
 
-Para el dueño y los vendedores de la tienda, que administran todo desde el panel, y para sus clientes de todo el Ecuador, que compran desde el celular.
+Para el dueño y los vendedores de Mouse Shop, que administran catálogo, inventario, cobros y envíos desde `/admin`, y para sus clientes en todo el Ecuador, que buscan tallas y compran desde celular o computadora.
 
 ---
 
@@ -49,50 +49,43 @@ Para el dueño y los vendedores de la tienda, que administran todo desde el pane
 
 | | |
 |---|---|
-| <img width="420" src="docs/capturas/inicio.png" alt="Inicio de Mouse Shop"><br><sub>Inicio: portada con el sello de la tienda y acceso rápido al catálogo y WhatsApp.</sub> | <img width="420" src="docs/capturas/inicio-movil.png" alt="Inicio en el celular"><br><sub>El mismo inicio adaptado al celular.</sub> |
-| <img width="420" src="docs/capturas/producto.png" alt="Ficha de un iPhone"><br><sub>Ficha de producto con ficha técnica y botón de WhatsApp cuando no hay precio.</sub> | <img width="420" src="docs/capturas/checkout.png" alt="Checkout"><br><sub>Checkout sin cuenta: datos, entrega, pago y resumen con el total en vivo.</sub> |
-| <img width="420" src="docs/capturas/pedido.png" alt="Página del pedido"><br><sub>Página del pedido: estado, instrucciones de DeUna! y subida del comprobante.</sub> | <img width="420" src="docs/capturas/miami.png" alt="Pedidos desde Miami"><br><sub>Pedidos desde Miami: formulario y calculadora de estimado.</sub> |
-| <img width="420" src="docs/capturas/panel.png" alt="Inicio del panel"><br><sub>Inicio del panel con lo que hay que atender hoy (usuario de prueba).</sub> | <img width="420" src="docs/capturas/panel-productos.png" alt="Lista de productos en el panel"><br><sub>Lista de productos con miniaturas.</sub> |
-| <img width="420" src="docs/capturas/panel-revision.png" alt="Revisión rápida del catálogo"><br><sub>Revisión rápida: precio, oferta, stock por talla y estado de muchos productos en una pantalla. La fila amarilla tiene cambios sin guardar.</sub> | <img width="420" src="docs/capturas/panel-avisar-whatsapp.png" alt="Pedido con botón de aviso por WhatsApp"><br><sub>Pedido en el panel con el botón "Avisar por WhatsApp" (datos de prueba).</sub> |
+| <img width="420" src="docs/capturas/inicio.png" alt="Inicio de Mouse Shop"><br><sub>Inicio: portada con el sello de la tienda, categorías y acceso rápido al catálogo.</sub> | <img width="420" src="docs/capturas/inicio-movil.png" alt="Inicio en el celular"><br><sub>Inicio adaptado a pantallas móviles.</sub> |
+| <img width="420" src="docs/capturas/catalogo.png" alt="Catálogo con barra lateral fija"><br><sub>Catálogo estilo Amazon: barra lateral fija con categorías, rangos de precio, público, tallas y marcas, y buscador superior integrado.</sub> | <img width="420" src="docs/capturas/producto.png" alt="Ficha de un producto de tecnología"><br><sub>Ficha de producto con galería, ficha técnica para tecnología y consulta por WhatsApp cuando no tiene precio publicado.</sub> |
+| <img width="420" src="docs/capturas/checkout.png" alt="Checkout con envío dinámico y cuentas"><br><sub>Checkout: acceso a cuenta o compra como invitado, envío dinámico por provincia y resumen con total en vivo.</sub> | <img width="420" src="docs/capturas/cuenta.png" alt="Inicio de sesión de clientes"><br><sub>Portal de clientes (`/cuenta`): inicio de sesión, registro, direcciones guardadas e historial de pedidos.</sub> |
+| <img width="420" src="docs/capturas/pedido.png" alt="Página del pedido"><br><sub>Página del pedido: línea de estados, instrucciones de pago, comprobante y rastreo de guía Servientrega.</sub> | <img width="420" src="docs/capturas/miami.png" alt="Pedidos desde Miami"><br><sub>Pedidos desde Miami: formulario de encargo y calculadora de estimado.</sub> |
+| <img width="420" src="docs/capturas/panel.png" alt="Inicio del panel"><br><sub>Inicio del panel (`/admin`) con métricas y tareas del día.</sub> | <img width="420" src="docs/capturas/panel-productos.png" alt="Lista de productos en el panel"><br><sub>Lista de productos en el panel con miniaturas.</sub> |
+| <img width="420" src="docs/capturas/panel-revision.png" alt="Revisión rápida del catálogo"><br><sub>Revisión rápida (`/admin/revision`): edición de precio, oferta, stock por talla y estado en una sola vista.</sub> | <img width="420" src="docs/capturas/panel-avisar-whatsapp.png" alt="Pedido con botón de aviso por WhatsApp"><br><sub>Pedido en el panel con botón de aviso por WhatsApp y texto listo para enviar.</sub> |
 
 ---
 
 ## ✨ Características
 
-- **Catálogo desde WhatsApp**: los scripts de `catalogo/tools/` convierten el export del grupo en un catálogo clasificado (CSV, JSON y fotos ordenadas en carpetas).
-- **Importación como borradores**: `npm run import:catalog` crea categorías, marcas, fotos y productos sin publicarlos. Se puede correr varias veces sin duplicar nada.
-- **Ficha técnica de tecnología**: condición (nuevo, sellado, open box, usado), capacidad, % de batería, ciclos de carga, chip físico o eSIM, estado físico, garantía y lo que incluye.
-- **Variantes con stock**: cada producto tiene filas de talla y color con su propio stock y SKU.
-- **Pedidos con totales automáticos**: subtotal y total se recalculan al guardar, y cada pedido recibe un número como `MS-261204-7KQ3`.
-- **Pedidos desde Miami**: solicitud con enlace o foto del producto, cotización con desglose, anticipo, pagos con comprobante y un historial de estados que se llena solo.
-- **Roles**: el dueño administra todo; el vendedor ve pedidos, stock y solicitudes, pero no cambia la configuración ni los usuarios.
-- **Configuración sin tocar código**: datos de DeUna!, cuentas bancarias, tarifas de Servientrega por zona y valores por defecto de la cotización de Miami.
-- **Animación y desplazamiento suave**: animación de entrada con GSAP y scroll suave con Lenis que respetan la preferencia de "reducir movimiento".
-- **Catálogo con filtros**: por categoría y subcategoría, talla (solo las que tienen stock, agrupadas por sistema), marca, público, solo con precio y orden; búsqueda por nombre o marca; paginación.
-- **Ficha de producto**: galería con zoom, selector de talla con stock, ficha técnica para tecnología, productos relacionados y datos estructurados para Google.
-- **Carrito, cuentas y checkout**: el carrito vive en el navegador; el cliente puede comprar como invitado o iniciar sesión / crear cuenta (`/cuenta`) para guardar direcciones, elegir entrega y método de pago preferido, confirmar su correo electrónico y revisar su historial de pedidos. El servidor siempre recalcula precios, cupones y envío y reserva el stock en una transacción.
-- **Seguimiento sin cuenta**: el pedido se abre con un enlace secreto; los pedidos de Miami, con código y celular.
-- **Inicio del panel**: ventas del día y del mes, pedidos por atender, comprobantes por revisar, solicitudes de Miami, productos sin precio, stock bajo (con el límite en Configuración) y los productos más vistos.
-- **Revisión rápida del catálogo**: en `/admin/revision`, una fila por producto con foto, precio, oferta, stock por talla y estado; se guarda con Enter. Filtra sin precio, con tallas agotadas o borradores, y muestra primero los más vistos.
-- **Pago con tarjeta (PayPhone)**: el cliente paga en la página segura de PayPhone y la web confirma el pago al volver; el pedido pasa solo a "Pagado" si el monto coincide. La opción aparece cuando se configura el token de la tienda.
-- **Cobro directo con DeUna!**: en el celular, un botón abre la app DeUna! con el monto listo; en la computadora se muestra el QR y un código. La web consulta el estado y el pedido pasa solo a "Pagado" con el número de transferencia. Sin las credenciales de DeUna Negocios, sigue el QR fijo con comprobante.
-- **Lista para producción**: fotos en un bucket compatible con S3 (Cloudflare R2), migraciones probadas en una base vacía, scripts para copiar la base y las fotos, fotos achicadas en el navegador antes de subirse y cabeceras de seguridad.
-- **Avisos de pedidos**: correo al cliente cuando pide y en cada cambio de estado (con la guía de Servientrega al enviar), correo a la tienda por cada pedido o solicitud de Miami, y un botón "Avisar por WhatsApp" en el panel con el mismo texto.
-- **Visitas por producto**: se cuentan una vez por sesión del navegador, sin contar recargas ni buscadores.
-- **Marca propia**: colores, tipografías y logos de `brand/` convertidos en tokens de Tailwind y componentes (botón, precio, etiquetas, tallas, tarjeta de producto).
+- **Catálogo desde WhatsApp**: los scripts en `catalogo/tools/` convierten el export del grupo en un catálogo estructurado (`catalogo.csv`, `catalogo.json` y carpetas de fotos).
+- **Importación idempotente como borradores**: `npm run import:catalog` crea categorías, marcas, medios y productos sin duplicarlos si se ejecuta más de una vez.
+- **Catálogo estilo Amazon con barra lateral fija**: filtros fijos a la izquierda en escritorio (y cajón deslizante en móvil) con árbol de categorías, rangos de precio predefinidos y personalizados (`$ Mín – $ Máx`), solo con precio, solo en oferta, público, cuadrícula de tallas con stock y buscador de marcas; barra de búsqueda integrada en la parte superior.
+- **Rendimiento con caché en memoria**: `src/lib/store/cache.ts` mantiene caché TTL con invalidación por etiquetas al actualizar productos, categorías, marcas o configuración, junto con `loading.tsx` en catálogo y ficha de producto.
+- **Envío dinámico por provincia**: tarifas de Servientrega configurables por zona en el panel (Tungurahua, Sierra, Costa, Amazonía y Galápagos) calculadas al instante al elegir provincia o dirección guardada, además de retiro gratis en Quero.
+- **Cuentas de clientes y checkout guardado**: registro, inicio de sesión con sesión separada del panel (`ms_customer_session`), verificación de correo electrónico, libreta de direcciones guardadas, preferencias de entrega y pago, e historial de pedidos en `/cuenta`.
+- **Checkout transaccional**: el servidor siempre recalcula precios, descuentos por cupón y envío, y descuenta el stock en una sola transacción (devolviéndolo si se cancela el pedido).
+- **Pasarelas de pago PayPhone y DeUna!**: soporte para pago con tarjeta vía PayPhone, cobro directo y QR dinámico con DeUna Negocios, transferencia con subida de comprobante, contra entrega y pago en el local. Incluye simuladores locales (`npm run demo:payments`) para demostraciones sin credenciales reales.
+- **Rastreo de guía Servientrega**: `ServientregaTracking.tsx` permite copiar el número de guía con un clic y abrir el rastreador oficial de Servientrega desde `/pedido/<número>`, `/cuenta` y `/miami/seguimiento`.
+- **Ficha técnica de tecnología**: condición (nuevo, sellado, open box, usado), capacidad, porcentaje de batería, ciclos de carga, chip físico o eSIM, estado físico, garantía y accesorios incluidos.
+- **Pedidos desde Miami**: solicitud con enlace o foto, calculadora de estimado, cotización con desglose, anticipo y seguimiento público con código `MIA-XXXXXX` y celular.
+- **Panel administrativo en español**: tablero operativo, control de roles (`dueno` y `vendedor`), revisión rápida en bloque (`/admin/revision`), alertas de stock bajo, contador de visitas por sesión y avisos automáticos por correo o WhatsApp.
+- **Sistema de diseño documentado**: tokens de color, tipografía (`Alfa Slab One` e `Inter`), elevación y estados definidos en `DESIGN.md` y aplicados con Tailwind CSS 4.
 
 ---
 
 ## 🛠️ Tecnologías Utilizadas
 
-- **Frontend**: Next.js 16 (App Router), React 19, TypeScript 5.7, Tailwind CSS 4, fuentes Alfa Slab One (local) e Inter, íconos `lucide-react`.
-- **Animación**: GSAP 3.15 con `@gsap/react` y Lenis para el desplazamiento suave.
-- **Backend y panel**: Payload CMS 3.94 dentro de Next.js, editor Lexical, `sharp` para redimensionar fotos y `@payloadcms/email-nodemailer` para los correos.
-- **Base de datos**: PostgreSQL 17 (en Docker para desarrollo) con migraciones de Payload.
-- **Pruebas**: Vitest 4 con Testing Library (lógica, componentes y pruebas contra la base) y Playwright 1.63 (flujos en el navegador).
+- **Frontend**: Next.js 16.4 (App Router, Turbopack), React 19.2, TypeScript 5.7, Tailwind CSS 4.3, fuentes Alfa Slab One (local) e Inter, íconos `lucide-react`.
+- **Animación**: GSAP 3.15 con `@gsap/react` y Lenis 1.3 para desplazamiento suave respetando `prefers-reduced-motion`.
+- **Backend y CMS**: Payload CMS 3.94 integrado en Next.js, editor Lexical, `sharp` para procesamiento de imágenes y `@payloadcms/email-nodemailer` para envío de correos.
+- **Base de datos**: PostgreSQL 17 con adaptador `@payloadcms/db-postgres` y migraciones versionadas en `web/src/migrations/`.
+- **Pruebas**: Vitest 4.0 con Testing Library (30 archivos / 151 pruebas unitarias y de integración) y Playwright 1.63 (pruebas end-to-end en navegador).
 - **Herramientas del catálogo**: Python 3 (solo biblioteca estándar).
-- **Pagos**: PayPhone (botón de pago por redirección) para tarjetas y la API de pagos de DeUna Negocios para DeUna!.
-- **Despliegue**: preparado para Vercel, Neon y Cloudflare R2 con `@payloadcms/storage-s3`; sin publicar (ver la sección Despliegue).
+- **Pagos**: PayPhone (botón de pago por redirección) y API de DeUna Negocios, más simulador local en `web/scripts/demoPayments.ts`.
+- **Despliegue**: Docker + Caddy + Cloudflare Tunnel para vista previa en homelab (`mouseshop.madebyjohan.xyz`), y soporte listo para producción en Vercel + Neon + Cloudflare R2 (`@payloadcms/storage-s3`).
 
 ---
 
@@ -100,24 +93,26 @@ Para el dueño y los vendedores de la tienda, que administran todo desde el pane
 
 ```mermaid
 graph TD
-  WA[Export del grupo de WhatsApp] --> PY[catalogo/tools: parse_chat.py y build_catalog.py]
+  WA[Export de WhatsApp] --> PY[catalogo/tools: parse_chat.py y build_catalog.py]
   PY --> CJ[catalogo.json y fotos/]
   CJ --> IMP[web: npm run import:catalog]
-  IMP --> PL[Payload CMS]
+  IMP --> PL[Payload CMS 3.94]
   ADM[Dueño y vendedores en /admin] --> PL
-  CLI[Clientes en la web] --> NX[Next.js: inicio, catálogo, ficha, Miami]
-  CLI --> CART[Carrito en el navegador]
-  CART --> ACT[Server actions: checkout, comprobante, solicitud Miami]
-  NX --> Q[src/lib/store: consultas]
+  CLI[Clientes en la web] --> CF[Cloudflare Tunnel / Caddy]
+  CF --> NX[Next.js 16: inicio, catálogo, ficha, cuenta, Miami]
+  CLI --> CART[Carrito local en navegador]
+  CART --> ACT[Server Actions: checkout, cuenta, comprobante, Miami]
+  NX --> Q[src/lib/store: queries y caché TTL]
   Q --> PL
-  ACT --> ORD[src/lib/store/order.ts: precio, cupón, envío y stock]
+  ACT --> ORD[src/lib/store/order.ts y customerAccount.ts]
   ORD --> PL
-  PL --> DB[(PostgreSQL)]
-  PL --> MED[Fotos en web/media]
-  ORD --> LIB[src/lib: reglas puras de envío, cupones, cotización]
+  ORD --> PAY[PayPhone / DeUna! o simulador demoPayments]
+  PL --> DB[(PostgreSQL 17)]
+  PL --> MED[Medios locales web/media o Cloudflare R2]
+  ORD --> LIB[src/lib: envío, cupones, cotización Miami, tallas]
 ```
 
-La web y el panel son una sola aplicación Next.js: Payload vive dentro de ella y expone el panel en `/admin` y la API en `/api`. La lógica que no depende de la base (envío, cupones, cotización, tallas, códigos) está en funciones puras de `src/lib/`, con sus propias pruebas. Todo lo que toca dinero o stock se calcula en el servidor: el navegador solo manda producto, talla y cantidad.
+La tienda pública y el panel de administración viven en una misma aplicación Next.js con Payload embebido (`/admin` y `/api`). Las reglas puras de negocio (cálculo de envío, cupones, cotización de Miami, tallas, validación de sesiones y códigos) viven desacopladas en `web/src/lib/` con pruebas automatizadas, y toda operación de precios, stock o pagos se valida exclusivamente en el servidor.
 
 ---
 
@@ -125,73 +120,77 @@ La web y el panel son una sola aplicación Next.js: Payload vive dentro de ella 
 
 ```bash
 mouseshop/
-├── brand/                      # Marca: logos SVG y PNG, fuente, generador y guía de uso
-│   ├── build_logos.py          # Genera los logos con las letras convertidas a trazos
-│   └── logo/                   # Logo principal, sello, monograma y favicon
-├── catalogo/                   # Catálogo extraído del grupo de WhatsApp
-│   ├── catalogo.csv            # Una fila por foto (abre en Excel)
-│   ├── catalogo.json           # Lo mismo en JSON, lo usa el importador
-│   ├── fotos/                  # Fotos por categoría (no se sube a git: se regenera)
-│   └── tools/                  # parse_chat.py, build_catalog.py, gen_html.py y notas de cada foto
-├── .gitattributes              # Finales de línea LF para los archivos que genera Payload
-├── DECISIONES.md               # Registro de cada decisión del proyecto y su motivo
-├── DESIGN.md                   # Especificación del sistema de diseño (tokens, tipografía, superficies y estados)
+├── brand/                          # Identidad visual: logos SVG/PNG, fuente y build_logos.py
+├── catalogo/                       # Catálogo extraído del grupo de WhatsApp
+│   ├── catalogo.csv                # Inventario tabular (compatible con Excel)
+│   ├── catalogo.json               # Catálogo estructurado para el importador
+│   ├── fotos/                      # Fotos locales clasificadas (ignoradas por git)
+│   └── tools/                      # parse_chat.py, build_catalog.py, gen_html.py y notas
+├── .gitattributes                  # Normalización LF para archivos generados por Payload
+├── CLAUDE.md                       # Flujo de trabajo Git y guía del README
+├── DECISIONES.md                   # Registro de decisiones técnicas y de negocio
+├── DESIGN.md                       # Sistema de diseño: paleta, tipografía y componentes
 ├── docs/
-│   ├── capturas/               # Imágenes de este README
-│   ├── despliegue.md           # Guía para publicar: Vercel, Neon, R2, dominio, PayPhone y DeUna!
-│   └── plan-implementacion.md  # Plan por fases, decisiones y pendientes
-└── web/                        # Aplicación Next.js + Payload
-    ├── docker-compose.yml      # PostgreSQL local
-    ├── scripts/db-to-production.sh # Copia la base local a una base de producción vacía
-    ├── .env.example            # Variables de entorno de ejemplo
+│   ├── capturas/                   # Capturas de pantalla usadas en este README
+│   ├── despliegue.md               # Guía de publicación en producción (Vercel, Neon, R2)
+│   └── plan-implementacion.md      # Plan por fases y puntos pendientes por confirmar
+└── web/                            # Aplicación principal Next.js + Payload CMS
+    ├── docker-compose.yml          # PostgreSQL 17 para desarrollo local
+    ├── .env.example                # Plantilla de variables de entorno
+    ├── next.config.ts              # Configuración de Next.js, imágenes y cabeceras
+    ├── playwright.config.ts        # Configuración de pruebas E2E
+    ├── vitest.config.mts           # Configuración de pruebas unitarias e integración
+    ├── scripts/
+    │   ├── db-to-production.sh     # Copia la base local hacia PostgreSQL remoto
+    │   └── demoPayments.ts         # Simuladores locales de PayPhone (9200) y DeUna! (9300)
     ├── src/
-    │   ├── access/             # Reglas de acceso por rol (dueño, vendedor)
-    │   ├── app/(frontend)/     # Tienda: inicio, catalogo, producto, checkout, cuenta (entrar, crear, verificar), pedido, pago (PayPhone y aviso de DeUna!), miami, tienda, envios, sitemap
-    │   ├── app/(payload)/      # Panel /admin, API y estilos del panel (custom.scss)
-    │   ├── app/robots.ts       # robots.txt
-    │   ├── collections/        # Productos, categorías, marcas, fotos, comprobantes privados, clientes, pedidos, cupones, Miami, usuarios
-    │   ├── components/admin/   # Inicio del panel, logo, miniaturas, aviso por WhatsApp y revisión rápida (review/)
-    │   ├── components/catalog/ # Vista de catálogo y barra de filtros
-    │   ├── components/home/    # Hero y cinta de marcas
-    │   ├── components/product/ # Galería y caja de compra
-    │   ├── components/store/   # Encabezado, pie, carrito lateral, botón de WhatsApp
-    │   ├── components/ui/      # Botón, logo, precio, etiquetas, tallas, tarjeta de producto
-    │   ├── fields/slug.ts      # Slug automático y único
-    │   ├── globals/Settings.ts # Configuración de la tienda
-    │   ├── lib/                # Envío y cupones, stock, tallas, cotización Miami, avisos, revisión, PayPhone, DeUna!, fotos en la nube, validación de imágenes, códigos, WhatsApp, formato
-    │   ├── lib/cart/           # Carrito: reglas y estado guardado en el navegador
-    │   ├── lib/store/          # Consultas y caché de la tienda, sesiones y cuentas de clientes, pedidos, pago con tarjeta, cobro con DeUna! y solicitudes de Miami
-    │   ├── migrations/         # Migraciones de la base para producción
-    │   ├── scripts/            # importCatalog.ts, seedDemo.ts y uploadMedia.ts (fotos al bucket)
-    │   └── payload.config.ts   # Configuración de Payload
+    │   ├── access/                 # Control de permisos por rol (dueño y vendedor)
+    │   ├── app/(frontend)/         # Tienda: inicio, catalogo, producto, checkout, cuenta, pedido, pago, miami, tienda, envios, sitemap
+    │   ├── app/(payload)/          # Panel /admin, API REST/GraphQL y estilos custom.scss
+    │   ├── app/robots.ts           # Generación de robots.txt
+    │   ├── collections/            # Productos, categorías, marcas, fotos, comprobantes, clientes, pedidos, cupones, Miami y usuarios
+    │   ├── components/admin/       # Tablero de inicio, miniaturas, aviso WhatsApp y revisión rápida (review/)
+    │   ├── components/catalog/     # CatalogView.tsx y CatalogShell.tsx (barra lateral fija + búsqueda superior)
+    │   ├── components/home/        # Hero.tsx y BrandMarquee.tsx
+    │   ├── components/product/     # Gallery.tsx, Purchase.tsx y ViewTracker.tsx
+    │   ├── components/store/       # Header, Footer, CartDrawer, ServientregaTracking, SmoothScroll y WhatsAppFab
+    │   ├── components/ui/          # Button, Logo, Price, Badge, SizeTag y ProductCard
+    │   ├── fields/slug.ts          # Generador de slugs únicos
+    │   ├── globals/Settings.ts     # Configuración global de tienda, pagos, envíos y Miami
+    │   ├── lib/                    # checkout, customerAuth, miamiQuote, notifications, notify, payphone, deuna, sizes, stock, storage
+    │   ├── lib/cart/               # Lógica y estado persistente del carrito
+    │   ├── lib/store/              # queries, cache TTL, customerAccount, customerSession, order, cardPayment, deunaPayment, miami
+    │   ├── migrations/             # Migraciones SQL/Drizzle de Payload para producción
+    │   ├── scripts/                # importCatalog.ts, seedDemo.ts y uploadMedia.ts
+    │   └── payload.config.ts       # Configuración principal de Payload CMS
     └── tests/
-        ├── int/                # Pruebas de Vitest (reglas puras y contra la base)
-        ├── e2e/                # Playwright: inicio, compra completa, tarjeta, DeUna!, Miami, filtros, revisión y panel
-        └── helpers/            # Usuario y producto de prueba que se borran solos, y PayPhone y DeUna! simulados
+        ├── int/                    # 30 suites de Vitest (lógica pura, UI y base de datos)
+        ├── e2e/                    # Suites de Playwright (inicio, filtros, compra, cuenta, tarjeta, DeUna!, Miami, revisión, admin)
+        └── helpers/                # Utilidades de pruebas y servidores simulados de PayPhone y DeUna!
 ```
 
 ---
 
 ## 💻 Requisitos del Sistema
 
-- Node.js 22.23.5 o superior (también 24.22.3+ o 26.13.1+, según `engines`) y npm.
-- Docker Desktop, para la base de datos local.
-- Python 3, solo para regenerar el catálogo desde el export de WhatsApp.
-- Google Chrome o el Chromium de Playwright, para las pruebas en el navegador.
-- Solo en producción: una base PostgreSQL administrada (Neon o Supabase), un almacenamiento de imágenes (Cloudinary o Cloudflare R2) y el hosting.
+- Node.js `22.23.5` o superior (también `24.22.3+` o `26.13.1+`, según `engines` en `web/package.json`) y npm.
+- Docker y Docker Compose (para PostgreSQL local y despliegue en homelab).
+- Python 3 (opcional, solo para regenerar el catálogo desde un export de WhatsApp).
+- Google Chrome o Chromium de Playwright (para ejecutar pruebas E2E).
+- Solo en producción comercial: PostgreSQL administrado (Neon o Supabase), almacenamiento S3 compatible (Cloudflare R2) y hosting Node.js/Vercel.
 
 ---
 
 ## ⚙️ Instalación y Configuración
 
-1. Clona el repositorio y entra a la aplicación:
+1. Clona el repositorio y entra al directorio de la aplicación:
 
    ```bash
-   git clone <url-del-repositorio> mouseshop
+   git clone https://github.com/kiramman-mp3/mouseshop.git
    cd mouseshop/web
    ```
 
-2. Crea el archivo de entorno y genera una clave para `PAYLOAD_SECRET`:
+2. Crea `.env` a partir de la plantilla y genera un `PAYLOAD_SECRET` seguro:
 
    ```bash
    cp .env.example .env
@@ -200,14 +199,16 @@ mouseshop/
 
    | Variable | Para qué sirve |
    |---|---|
-   | `DATABASE_URL` | Conexión a PostgreSQL. La de `.env.example` apunta a la base de `docker-compose.yml`. |
-   | `PAYLOAD_SECRET` | Firma las sesiones del panel. Debe ser larga y aleatoria. |
-   | `NEXT_PUBLIC_SITE_URL` | Dirección pública de la web, para los enlaces de los correos y el SEO. En local, `http://localhost:3000`. |
-   | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` | Opcionales. Servidor de correo para los avisos (Gmail con contraseña de aplicación, Brevo, Resend, Zoho...). Sin `SMTP_HOST`, los correos solo se escriben en la consola. |
+   | `DATABASE_URL` | Conexión a PostgreSQL. Por defecto apunta al contenedor de `web/docker-compose.yml`. |
+   | `PAYLOAD_SECRET` | Firma las sesiones del panel `/admin` y de clientes (`/cuenta`). Debe ser larga y aleatoria. |
+   | `NEXT_PUBLIC_SITE_URL` | URL pública de la tienda para correos, SEO y retornos de pago (en local, `http://localhost:3000`). |
+   | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` | Opcionales. Servidor SMTP para confirmaciones de cuenta y avisos de pedidos. Sin `SMTP_HOST`, los correos se registran en consola. |
+   | `PAYPHONE_TOKEN`, `PAYPHONE_STORE_ID`, `PAYPHONE_API_URL` | Opcionales. Credenciales de PayPhone para cobro con tarjeta (o URL del simulador local). |
+   | `DEUNA_API_KEY`, `DEUNA_API_SECRET`, `DEUNA_POS_ID`, `DEUNA_API_URL` | Opcionales. Credenciales de DeUna Negocios para QR dinámico y confirmación automática. |
 
-   Los secretos van solo en `.env`, que está en `.gitignore`. Nunca se suben al repositorio.
+   Los secretos se mantienen únicamente en archivos `.env` excluidos por `.gitignore` y nunca deben subirse al repositorio.
 
-3. Levanta la base de datos:
+3. Levanta PostgreSQL con Docker:
 
    ```bash
    docker compose up -d
@@ -219,17 +220,18 @@ mouseshop/
    npm install
    ```
 
-5. Arranca en modo desarrollo y crea el primer usuario en `http://localhost:3000/admin`, con el rol **Dueño**:
+5. Arranca el servidor en desarrollo y crea el primer usuario con rol **Dueño** en `http://localhost:3000/admin`:
 
    ```bash
    npm run dev
    ```
 
-6. Opcional: importa el catálogo. Necesita `catalogo/fotos/`, que se genera con las herramientas de `catalogo/tools/` a partir del export de WhatsApp:
+6. Opcional: importa el catálogo extraído de WhatsApp y aplica la configuración de demostración:
 
    ```bash
-   IMPORT_DRY_RUN=1 npm run import:catalog   # simula, sin escribir
-   npm run import:catalog                    # importa como borradores
+   IMPORT_DRY_RUN=1 npm run import:catalog   # simulación sin escribir
+   npm run import:catalog                    # importa productos como borradores
+   npm run seed:demo                         # publica productos con tallas y zonas de envío
    ```
 
 ---
@@ -244,7 +246,7 @@ docker compose up -d
 npm run dev
 ```
 
-En desarrollo, Payload sincroniza el esquema de la base solo cada vez que cambian las colecciones.
+En desarrollo, Payload sincroniza el esquema con la base de datos automáticamente.
 
 ### Producción local
 
@@ -254,82 +256,90 @@ npm run build
 npm run start
 ```
 
-En producción, las migraciones de `src/migrations/` se aplican al arrancar.
+En producción, las migraciones de `web/src/migrations/` se ejecutan al arrancar. Para probar PayPhone y DeUna! en modo demostración, ejecuta en una terminal paralela `npm run demo:payments` y exporta `PAYPHONE_TOKEN=TOKEN-PRUEBA`, `PAYPHONE_API_URL=http://localhost:9200/api/button`, `DEUNA_API_KEY=KEY-PRUEBA`, `DEUNA_API_SECRET=SECRETO-PRUEBA`, `DEUNA_POS_ID=462` y `DEUNA_API_URL=http://localhost:9300`.
 
 ### Scripts
 
-Todos se corren desde `web/`.
+Todos los comandos se ejecutan dentro de `web/`.
 
 | Comando | Qué hace |
 |---|---|
-| `npm run dev` | Servidor de desarrollo en `http://localhost:3000` |
-| `npm run devsafe` | Borra la caché `.next` y arranca el servidor de desarrollo |
-| `npm run build` | Compila para producción |
-| `npm run start` | Sirve la versión compilada |
-| `npm run lint` | Revisa el código con ESLint |
-| `npm run test:int` | Pruebas de Vitest (necesita la base levantada) |
-| `npm run test:e2e` | Pruebas de Playwright; con `PW_CHANNEL=chrome` usa el Chrome instalado |
-| `npm test` | Corre las dos suites de pruebas |
-| `npm run import:catalog` | Importa `catalogo/catalogo.json` como productos en borrador |
-| `npm run seed:demo` | Publica los productos importados con una variante por talla (stock 1), marca 12 destacados y carga una configuración de ejemplo |
-| `npm run generate:types` | Regenera `src/payload-types.ts` después de cambiar colecciones |
-| `npm run generate:importmap` | Regenera el mapa de componentes del panel |
-| `npm run payload -- migrate:create <nombre>` | Crea una migración nueva |
-| `npm run media:upload` | Sube `web/media` al bucket de producción (lee `.env.production`; `DRY_RUN=1` solo cuenta) |
-| `bash scripts/db-to-production.sh` | Copia la base local a una base de producción vacía (`PROD_DATABASE_URL`) |
-| `PAYPHONE_E2E=1 npm run test:e2e` | Incluye la prueba del pago con tarjeta; el servidor debe arrancar con `PAYPHONE_TOKEN=TOKEN-PRUEBA` y `PAYPHONE_API_URL=http://localhost:9200/api/button` |
-| `DEUNA_E2E=1 npm run test:e2e -- deuna` | Prueba del cobro con DeUna!; el servidor debe arrancar con `DEUNA_API_KEY=KEY-PRUEBA`, `DEUNA_API_SECRET=SECRETO-PRUEBA`, `DEUNA_POS_ID=462` y `DEUNA_API_URL=http://localhost:9300` |
+| `npm run dev` | Inicia el servidor de desarrollo en `http://localhost:3000` |
+| `npm run devsafe` | Limpia `.next` e inicia el servidor de desarrollo |
+| `npm run build` | Compila la aplicación Next.js para producción |
+| `npm run start` | Sirve la compilación de producción |
+| `npm run demo:payments` | Levanta simuladores locales de PayPhone (`:9200`) y DeUna! (`:9300`) para demostraciones |
+| `npm run lint` | Ejecuta ESLint sobre todo el proyecto |
+| `npm run test:int` | Corre las pruebas unitarias y de integración con Vitest (requiere PostgreSQL activo) |
+| `npm run test:e2e` | Corre las pruebas de navegador con Playwright (`PW_CHANNEL=chrome` usa Chrome local) |
+| `npm test` | Ejecuta ambas suites (`test:int` y `test:e2e`) |
+| `npm run import:catalog` | Importa `catalogo/catalogo.json` como borradores en Payload |
+| `npm run seed:demo` | Publica productos con variantes por talla y carga zonas de envío y datos de ejemplo |
+| `npm run generate:types` | Regenera `src/payload-types.ts` tras modificar colecciones |
+| `npm run generate:importmap` | Regenera el mapa de componentes personalizados del panel `/admin` |
+| `npm run payload -- migrate:create <nombre>` | Crea una migración nueva de PostgreSQL |
+| `npm run media:upload` | Sube `web/media` al bucket S3/R2 configurado en `.env.production` (`DRY_RUN=1` solo cuenta) |
+| `bash scripts/db-to-production.sh` | Copia la base local hacia `PROD_DATABASE_URL` |
+| `PAYPHONE_E2E=1 npm run test:e2e` | Ejecuta las pruebas E2E incluyendo el flujo de pago con tarjeta simulado |
+| `DEUNA_E2E=1 npm run test:e2e -- deuna` | Ejecuta la prueba E2E del flujo automático de DeUna! |
 
 ---
 
 ## ☁️ Despliegue
 
-El código está listo para publicar, pero todavía no se publicó: faltan las cuentas del dueño. La guía paso a paso está en `docs/despliegue.md`. El stack recomendado es Vercel Pro (el plan gratis no permite uso comercial), Neon para PostgreSQL y Cloudflare R2 para las fotos.
+### Vista previa en homelab (Docker + Cloudflare Tunnel)
+
+El entorno de demostración corre en el servidor `homelab` bajo `/home/johan/apps/mouseshop/` con tres servicios en Docker Compose:
+
+- `mouseshop-db`: PostgreSQL 17 con volumen persistente y la base de demostración restaurada.
+- `mouseshop-app`: aplicación Next.js + Payload en producción con volumen persistente para `web/media` y `web/private-media`, conectada a los simuladores de pago internos (`mouseshop-payments`) para demostrar PayPhone y DeUna! en vivo.
+- `mouseshop-web`: proxy inverso Caddy en el puerto `80`, conectado a la red compartida `edge` para exponer `https://mouseshop.madebyjohan.xyz` a través del túnel de Cloudflare (`mouseshop.madebyjohan.xyz -> http://mouseshop-web:80`).
+
+### Producción comercial (Vercel + Neon + Cloudflare R2)
+
+La guía completa para publicar en el dominio propio del negocio está en `docs/despliegue.md`.
 
 | Variable | Obligatoria | Valor |
 |---|---|---|
-| `DATABASE_URL` | Sí | Conexión a la base de producción (con pooling) |
-| `PAYLOAD_SECRET` | Sí | Clave aleatoria distinta a la de desarrollo |
-| `NEXT_PUBLIC_SITE_URL` | Sí | Dominio de la tienda, por ejemplo `https://mouseshop.ec` |
-| `S3_BUCKET`, `S3_ENDPOINT`, `S3_REGION`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `S3_PUBLIC_URL` | Sí | Bucket de fotos y su dominio público |
-| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` | No | Cuenta de correo para los avisos |
-| `PAYPHONE_TOKEN`, `PAYPHONE_STORE_ID` | No | Cobro con tarjeta |
-| `DEUNA_API_KEY`, `DEUNA_API_SECRET`, `DEUNA_POS_ID` | No | Cobro directo con DeUna! |
-| `DEUNA_ENV`, `DEUNA_WEBHOOK_SECRET` | No | `pruebas` para el servidor de pruebas de DeUna; clave secreta de la dirección del aviso |
-
-Las migraciones se aplican solas al arrancar. Para llevar lo hecho en local: `scripts/db-to-production.sh` copia la base y `npm run media:upload` sube las fotos.
+| `DATABASE_URL` | Sí | Cadena de conexión PostgreSQL con pooling |
+| `PAYLOAD_SECRET` | Sí | Clave aleatoria exclusiva de producción |
+| `NEXT_PUBLIC_SITE_URL` | Sí | Dominio público, por ejemplo `https://mouseshop.madebyjohan.xyz` o `https://mouseshop.ec` |
+| `S3_BUCKET`, `S3_ENDPOINT`, `S3_REGION`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `S3_PUBLIC_URL` | Solo sin volumen local | Bucket compatible con S3 (Cloudflare R2) y su dominio público |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` | No | Servidor de correo para verificación de cuentas y avisos de pedidos |
+| `PAYPHONE_TOKEN`, `PAYPHONE_STORE_ID` | No | Credenciales de PayPhone para cobro con tarjeta |
+| `DEUNA_API_KEY`, `DEUNA_API_SECRET`, `DEUNA_POS_ID`, `DEUNA_ENV`, `DEUNA_WEBHOOK_SECRET` | No | Credenciales de DeUna Negocios y secreto de notificación |
 
 ---
 
 ## 🧭 Recorrido de la tienda
 
-| Ruta | Qué hay |
+| Ruta | Qué ofrece |
 |---|---|
-| `/` | Inicio con portada de marca, categorías, recién llegados, marcas, tecnología, Miami y cómo llegar |
-| `/catalogo` y `/catalogo/<categoría>` | Catálogo con filtros (`?talla=`, `?marca=`, `?publico=`, `?conprecio=1`, `?orden=`), búsqueda (`?q=`) y paginación |
-| `/producto/<slug>` | Ficha del producto |
-| `/checkout` | Finalizar compra (invitado o con cuenta, direcciones y método de pago guardados) |
-| `/cuenta`, `/cuenta/entrar`, `/cuenta/crear`, `/cuenta/verificar` | Portal del cliente: inicio de sesión, registro con confirmación por correo, direcciones guardadas, preferencias e historial de pedidos |
-| `/pedido/<número>?t=<token>` | Estado del pedido, cómo pagar y subida del comprobante |
-| `/miami` | Formulario de pedidos desde Miami y calculadora de estimado |
-| `/miami/seguimiento` | Seguimiento con código y celular |
-| `/tienda` | Dirección, horario y botones de mapas |
-| `/envios` | Tarifas por provincia, formas de pago y preguntas frecuentes |
-| `/admin` | Panel de administración |
-| `/sitemap.xml` y `/robots.txt` | Para buscadores |
+| `/` | Portada con el sello de Mouse Shop, categorías, recién llegados, marcas, tecnología, Miami y ubicación |
+| `/catalogo` y `/catalogo/<categoría>` | Catálogo con barra lateral fija (`?talla=`, `?marca=`, `?publico=`, `?min=`, `?max=`, `?conprecio=1`, `?oferta=1`, `?orden=`), buscador superior (`?q=`) y paginación |
+| `/producto/<slug>` | Ficha del producto, galería con zoom, selector de talla y ficha técnica de tecnología |
+| `/checkout` | Finalizar compra como invitado o con cuenta, direcciones guardadas, envío dinámico por provincia y métodos de pago |
+| `/cuenta`, `/cuenta/entrar`, `/cuenta/crear`, `/cuenta/verificar` | Portal del cliente: registro, inicio de sesión, verificación de correo, direcciones, preferencias e historial de pedidos |
+| `/pedido/<número>?t=<token>` | Estado del pedido, pago con tarjeta o DeUna!, subida de comprobante y rastreo de guía Servientrega |
+| `/miami` | Formulario de encargos desde Miami con calculadora de estimado |
+| `/miami/seguimiento` | Seguimiento de solicitudes de Miami con código y celular, incluyendo guía Servientrega |
+| `/tienda` | Dirección, horario y accesos a mapas de la tienda física en Quero |
+| `/envios` | Tabla de tarifas por provincia, formas de pago y preguntas frecuentes |
+| `/admin` y `/admin/revision` | Panel de administración de Payload CMS y vista de revisión rápida en bloque |
+| `/sitemap.xml` y `/robots.txt` | Mapa del sitio y reglas para buscadores |
 
 ### Reglas del checkout
 
 | Regla | Detalle |
 |---|---|
-| Precios | Se toman de la base; el precio de oferta manda si existe |
-| Stock | Se resta al crear el pedido, en la misma transacción; vuelve solo si el pedido se cancela |
-| Envío | Retiro en Quero gratis; Servientrega según la zona de la provincia; gratis desde el monto configurado; provincia sin zona: "a coordinar" |
-| Cupones | % o monto fijo, vigencia por día en hora de Ecuador, compra mínima y categorías excluidas |
-| Pagos | Contra entrega solo con envío; en el local solo con retiro; tarjeta solo si PayPhone está configurado; DeUna! por la app solo si DeUna Negocios está configurado |
-| Tarjeta | Se confirma con PayPhone al volver; pasa a "Pagado" solo si el estado es aprobado y el monto y el id del intento coinciden |
-| DeUna! | Cobro de 15 minutos que se reutiliza al recargar; se consulta cada 20 s (DeUna permite 3 por minuto) y pasa a "Pagado" solo si DeUna dice APPROVED y el monto y la referencia coinciden. El aviso de DeUna solo dispara esa consulta |
-| Datos | Celular de Ecuador de 10 dígitos; dirección obligatoria si hay envío |
+| Precios | Se consultan siempre en el servidor; si existe precio de oferta, prevalece |
+| Stock | Se descuenta al crear el pedido dentro de una transacción y se restituye al cancelar |
+| Envío | Retiro en Quero gratis; Servientrega cobra la tarifa real configurada para la provincia (Tungurahua `$3`, Sierra `$5`, Costa `$6`, Amazonía `$7`, Galápagos `$15`); si se configura un monto de envío gratis en el panel, se aplica automáticamente |
+| Cupones | Porcentaje o monto fijo, vigencia por calendario en zona horaria de Ecuador, compra mínima y categorías excluidas |
+| Pagos | Contra entrega solo con envío; en el local solo con retiro; tarjeta si PayPhone está configurado; DeUna! automático si DeUna Negocios está configurado |
+| Tarjeta | Se confirma contra PayPhone al retornar y pasa a `Pagado` solo si el estado es aprobado y monto e identificador coinciden |
+| DeUna! | Genera cobro válido por 15 minutos con QR dinámico y enlace a la app; pasa a `Pagado` solo al confirmar `APPROVED` y coincidencia de monto y referencia |
+| Datos | Celular ecuatoriano de 10 dígitos (`09XXXXXXXX`); provincia, ciudad y dirección obligatorias para envío |
 
 ---
 
@@ -339,17 +349,17 @@ Las migraciones se aplican solas al arrancar. Para llevar lo hecho en local: `sc
 
 | Colección | Grupo en el panel | Quién la edita | Qué guarda |
 |---|---|---|---|
-| Productos | Catálogo | Dueño y vendedor (borrar: dueño) | Nombre, marca, categoría, público, fotos, precio, oferta, variantes, ficha técnica, estado, origen |
-| Categorías | Catálogo | Dueño y vendedor | Categorías principales y subcategorías (campo padre) |
-| Marcas | Catálogo | Dueño y vendedor | Nombre y logo |
-| Fotos | Catálogo | Dueño y vendedor | Imagen original más versiones de 400 y 800 px, y de 1600 px si la foto es más grande |
-| Comprobantes | Ventas | Dueño y vendedor (borrar: dueño) | Comprobantes de pago y fotos privadas de clientes (solo visibles para el personal) |
-| Pedidos | Ventas | Dueño y vendedor | Cliente, productos, totales, pago, comprobante, entrega, estado |
-| Pedidos desde Miami | Ventas | Dueño y vendedor | Cliente, producto pedido, cotización, pagos, guías, estado e historial |
-| Clientes | Ventas | Dueño y vendedor | Nombre, WhatsApp, correo, cédula o RUC, direcciones guardadas, preferencias de pago y entrega, estado de cuenta y verificación de correo |
-| Cupones | Ventas | Dueño | Código, % o monto, vigencia, compra mínima, categorías excluidas |
-| Usuarios | Administración | Dueño | Nombre, correo y rol |
-| Configuración | Administración | Dueño | Tienda, pagos, envíos y valores de la cotización de Miami |
+| Productos | Catálogo | Dueño y vendedor (borrar: dueño) | Nombre, marca, categoría, público, fotos, precio, oferta, variantes con stock, ficha técnica, estado y origen |
+| Categorías | Catálogo | Dueño y vendedor | Categorías principales y subcategorías jerárquicas |
+| Marcas | Catálogo | Dueño y vendedor | Nombre, slug y logo |
+| Fotos | Catálogo | Dueño y vendedor | Imagen original y versiones optimizadas (400, 800 y 1600 px) |
+| Comprobantes | Ventas | Dueño y vendedor (borrar: dueño) | Comprobantes privados de pago visibles solo para el personal |
+| Pedidos | Ventas | Dueño y vendedor | Cliente, ítems, subtotal, descuento, envío, total, pago, comprobante, guía Servientrega y estado |
+| Pedidos desde Miami | Ventas | Dueño y vendedor | Cliente, producto solicitado, cotización, pagos, guías, estado e historial |
+| Clientes | Ventas | Dueño y vendedor | Contacto, cédula/RUC, direcciones guardadas, preferencias, estado de cuenta y verificación de correo |
+| Cupones | Ventas | Dueño | Código, tipo, valor, vigencia, compra mínima y categorías excluidas |
+| Usuarios | Administración | Dueño | Personal del panel con rol `dueno` o `vendedor` |
+| Configuración | Administración | Dueño | Datos de tienda, cuentas bancarias, DeUna!, zonas de envío y parámetros de Miami |
 
 ### Visibilidad de productos
 
@@ -362,80 +372,61 @@ Las migraciones se aplican solas al arrancar. Para llevar lo hecho en local: `sc
 
 ### Estados de un pedido
 
-Pendiente de pago → Pago por confirmar → Pagado → Preparando → Enviado → Entregado. En cualquier momento puede pasar a Cancelado.
+Pendiente de pago -> Pago por confirmar -> Pagado -> Preparando -> Enviado -> Entregado. En cualquier etapa puede pasar a Cancelado.
 
 ### Avisos
 
 | Cuándo | A quién | Cómo |
 |---|---|---|
-| Pedido nuevo o solicitud de Miami nueva | Tienda | Correo a "Correo para avisos de la tienda" (Configuración); vacío = sin aviso |
-| Pedido nuevo y cada cambio de estado | Cliente | Correo, si dejó su correo; con enlace a su pedido |
-| Cuando el dueño quiera | Cliente | Botón "Avisar por WhatsApp" en el pedido o la solicitud, con el aviso del estado guardado |
-
-Los textos están en `src/lib/notifications.ts` y los envía `src/lib/notify.ts`, sin esperar la respuesta: si el correo falla, el pedido se guarda igual y el error queda en el registro.
+| Pedido nuevo o solicitud de Miami nueva | Tienda | Correo a la dirección configurada en Configuración |
+| Registro de cuenta, pedido nuevo y cambios de estado | Cliente | Correo electrónico con enlace de verificación o seguimiento |
+| A criterio del personal | Cliente | Botón "Avisar por WhatsApp" en `/admin` con el mensaje ya redactado |
 
 ### Estados de un pedido desde Miami
 
-Solicitado → Cotizado → Aceptado → Anticipo pagado → Comprado en EE. UU. → En tránsito → En Ecuador → Listo para entrega → Entregado. También puede quedar Rechazado o Cancelado, con un motivo.
+Solicitado -> Cotizado -> Aceptado -> Anticipo pagado -> Comprado en EE. UU. -> En tránsito -> En Ecuador -> Listo para entrega -> Entregado (o Rechazado / Cancelado con motivo).
 
 ### Cotización de Miami
 
-`src/lib/miamiQuote.ts` calcula, redondeando a centavos:
+`web/src/lib/miamiQuote.ts` calcula cada concepto redondeado a centavos:
 
 | Concepto | Cálculo |
 |---|---|
-| Productos | precio en EE. UU. × cantidad |
-| Impuesto EE. UU. | productos × % de impuesto de venta |
-| Flete | peso en libras × tarifa del courier por libra |
-| Impuestos de importación | (productos + impuesto + envío a Miami + flete) × % estimado |
-| Costo | suma de todo lo anterior |
-| Margen | costo × % de margen, con una ganancia mínima opcional |
-| Total | costo + margen |
-| Anticipo y saldo | total × % de anticipo, y lo que falta |
+| Productos | Precio en EE. UU. x cantidad |
+| Impuesto EE. UU. | Productos x % de impuesto de venta |
+| Flete | Peso en libras x tarifa del courier por libra |
+| Impuestos de importación | (Productos + impuesto + envío a Miami + flete) x % estimado |
+| Costo | Suma de los conceptos anteriores |
+| Margen | Costo x % de margen (respetando ganancia mínima opcional) |
+| Total | Costo + margen |
+| Anticipo y saldo | Total x % de anticipo y saldo restante |
 
-Los impuestos de importación son una estimación. El valor real depende de la categoría de courier vigente en Ecuador y hay que confirmarlo con el courier.
+### Lo que queda por confirmar para producción comercial
 
-### Importación del catálogo
-
-| Regla | Detalle |
-|---|---|
-| Qué se omite | Las 3 fotos que son afiches o anuncios |
-| Estado | Todo entra como borrador |
-| Duplicados | Se reconoce cada producto por su n.º de foto y no se vuelve a crear |
-| Nombres | La marca del nombre pasa a formato título ("Victoria's Secret"); "iPhone" no se toca |
-| Tallas | El texto original queda en "Tallas publicadas"; las variantes con stock las arma el dueño |
-| Tecnología | Capacidad, batería, chip, condición e "incluye" se leen de las notas de la foto |
-| Si algo falla | Se borra la foto subida para no dejarla huérfana |
-
-### Lo que queda por confirmar
-
-El detalle está en `docs/plan-implementacion.md` y en `DECISIONES.md`. Lo principal: precios y stock real (hoy hay stock 1 por talla como demostración), datos de DeUna! y cuentas bancarias, tarifas de Servientrega, horario, política de cambios de talla, RUC y facturación, garantía de la tecnología usada, condiciones del courier para Miami, la cuenta de correo para los avisos, la cuenta de comercio de PayPhone, el contrato de DeUna Negocios con su documentación de la API, si conviene separar el IVA en los cobros con tarjeta y la licencia del código. Los valores de ejemplo dicen "POR CONFIRMAR" y se cambian en Configuración.
+El detalle completo está en `docs/plan-implementacion.md` y `DECISIONES.md`: precios y stock definitivos del negocio, cuentas bancarias y datos reales de DeUna!, tarifas finales de Servientrega, horario oficial, RUC y facturación electrónica, credenciales productivas de PayPhone y DeUna Negocios, cuenta SMTP propia y licencia del código.
 
 ---
 
 ## 🗺️ Roadmap de Funcionalidades
 
-- [x] Marca: logo, sello, colores y tipografía
+- [x] Marca: logo, sello, colores, tipografía y `DESIGN.md`
 - [x] Catálogo extraído de las 475 fotos del grupo de WhatsApp
-- [x] Fase 1: base técnica (Next.js, Payload, PostgreSQL, tokens de marca y componentes)
-- [x] Fase 2: importación del catálogo como borradores
-- [x] Datos de demostración publicados en local
-- [x] Fase 3: tienda pública (inicio, catálogo con filtros, ficha de producto, carrito, checkout)
-- [x] Fase 4: animación de entrada con GSAP y desplazamiento suave con Lenis
-- [x] Fase 5: pedidos con reserva de stock y pagos v1 (contra entrega, DeUna!, transferencia, en el local) con comprobante
-- [x] Fase 6: página pública de pedidos desde Miami con seguimiento
-- [x] Inicio del panel con tareas del día y miniaturas de productos
-- [x] SEO básico: metadatos, datos estructurados, sitemap y robots
-- [x] Filtro por talla, aviso de stock bajo y productos más vistos
-- [x] Pantalla de revisión rápida del catálogo en el panel
-- [ ] Revisión del catálogo por el dueño (stock, precios, fotos con varios productos)
-- [x] Avisos automáticos por correo y botón de aviso por WhatsApp al cambiar el estado de un pedido
-- [x] Fase 7: preparación del lanzamiento (fotos en R2, migraciones probadas, scripts de copia, guía de despliegue)
-- [ ] Fase 7: publicar (cuentas de Vercel, Neon, R2 y dominio del dueño)
-- [x] Fase 8: pago con tarjeta por PayPhone (probado con un PayPhone simulado)
-- [ ] Fase 8: activar PayPhone con la cuenta de comercio y probar en su entorno de pruebas
-- [x] Cobro directo con DeUna! por la app (probado con un DeUna simulado)
-- [ ] Activar DeUna! con las credenciales de DeUna Negocios y probar en su servidor de pruebas
+- [x] Fase 1: base técnica con Next.js 16, Payload CMS 3.94, PostgreSQL 17 y componentes UI
+- [x] Fase 2: importación idempotente del catálogo como borradores
+- [x] Datos y precios referenciales de demostración publicados
+- [x] Fase 3: tienda pública, ficha de producto, carrito y catálogo estilo Amazon con barra lateral fija
+- [x] Fase 4: animaciones con GSAP, scroll suave con Lenis y optimización con caché TTL
+- [x] Fase 5: pedidos transaccionales, envío dinámico por provincia y pagos con comprobante
+- [x] Cuentas de clientes (`/cuenta`) con direcciones guardadas, preferencias y verificación de correo
+- [x] Fase 6: pedidos desde Miami con calculadora y seguimiento público
+- [x] Rastreo rápido de guías de Servientrega en pedidos, cuenta y Miami
+- [x] Inicio del panel, miniaturas y pantalla de revisión rápida en bloque (`/admin/revision`)
+- [x] SEO básico: metadatos, JSON-LD, `sitemap.xml` y `robots.txt`
+- [x] Avisos automáticos por correo y botón de WhatsApp en el panel
+- [x] Fase 7: entorno de vista previa desplegado en homelab con Docker y Cloudflare Tunnel (`mouseshop.madebyjohan.xyz`)
+- [x] Fase 8: integraciones completas de PayPhone y DeUna! verificadas con simuladores locales
+- [ ] Revisión final de precios y stock real por el dueño
+- [ ] Publicación comercial con cuentas productivas de Vercel, Neon, Cloudflare R2, PayPhone y DeUna Negocios
 
 ---
 
@@ -443,7 +434,7 @@ El detalle está en `docs/plan-implementacion.md` y en `DECISIONES.md`. Lo princ
 
 | Nombre | Commits |
 |---|---|
-| Johan Rodríguez | 263 |
+| Johan Rodríguez | 289 |
 
 ---
 
@@ -457,7 +448,7 @@ El detalle está en `docs/plan-implementacion.md` y en `DECISIONES.md`. Lo princ
 - [Tailwind CSS](https://tailwindcss.com/docs)
 - [Alfa Slab One en Google Fonts](https://fonts.google.com/specimen/Alfa+Slab+One) (licencia OFL, copia en `brand/fonts/OFL.txt`)
 - [Vitest](https://vitest.dev) y [Playwright](https://playwright.dev)
-- [GSAP](https://gsap.com/docs/v3)
+- [GSAP](https://gsap.com/docs/v3) y [Lenis](https://lenis.darkroom.engineering)
 
 </details>
 
