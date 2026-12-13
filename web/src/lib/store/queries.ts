@@ -51,6 +51,9 @@ export type ProductFilters = {
   audience?: string
   q?: string
   priced?: boolean
+  onSale?: boolean
+  minPrice?: number
+  maxPrice?: number
   featured?: boolean
   size?: string // talla, como "42.5 EUR" o "M"
   sort?: 'nuevos' | 'precio-asc' | 'precio-desc' | 'nombre'
@@ -152,6 +155,23 @@ export async function getProducts(filters: ProductFilters = {}) {
   if (filters.brand) and.push({ 'brand.slug': { equals: filters.brand } })
   if (filters.audience) and.push({ audience: { equals: filters.audience } })
   if (filters.priced) and.push({ price: { exists: true } })
+  if (filters.onSale) and.push({ salePrice: { exists: true } })
+  if (filters.minPrice != null) {
+    and.push({
+      or: [
+        { and: [{ salePrice: { exists: true } }, { salePrice: { greater_than_equal: filters.minPrice } }] },
+        { and: [{ salePrice: { exists: false } }, { price: { greater_than_equal: filters.minPrice } }] },
+      ],
+    })
+  }
+  if (filters.maxPrice != null) {
+    and.push({
+      or: [
+        { and: [{ salePrice: { exists: true } }, { salePrice: { less_than_equal: filters.maxPrice } }] },
+        { and: [{ salePrice: { exists: false } }, { price: { less_than_equal: filters.maxPrice } }] },
+      ],
+    })
+  }
   if (filters.featured) and.push({ featured: { equals: true } })
   if (filters.size) {
     // Talla y stock tienen que coincidir en la misma variante: se resuelve aquí y se filtra por id.
