@@ -23,7 +23,7 @@ export function ProductCard({ href, name, brand, image, price, salePrice, isNew,
   return (
     <Link
       href={href}
-      className="group flex flex-col overflow-hidden rounded-tarjeta bg-blanco text-tinta shadow-tarjeta transition duration-300 ease-salto hover:-translate-y-1"
+      className="group flex flex-col overflow-hidden rounded-tarjeta bg-blanco text-tinta ring-1 ring-tinta/8 shadow-tarjeta transition duration-300 ease-salto hover:-translate-y-1 hover:ring-tinta/20"
     >
       <div className="relative aspect-square overflow-hidden bg-hueso-oscuro">
         <Image
@@ -40,8 +40,8 @@ export function ProductCard({ href, name, brand, image, price, salePrice, isNew,
         </div>
       </div>
       <div className="flex flex-1 flex-col gap-1 p-4">
-        {brand && <span className="text-sm font-semibold text-raton">{brand}</span>}
-        <h3 className="font-sans text-base font-semibold leading-snug">{name}</h3>
+        {brand && <span className="text-xs font-semibold text-raton">{brand}</span>}
+        <h3 className="line-clamp-2 font-sans text-base font-semibold leading-snug">{name}</h3>
         <div className="mt-auto flex items-end justify-between gap-2 pt-2">
           <Price price={price} salePrice={salePrice} />
           {!soldOut && stockLeft != null && stockLeft > 0 && stockLeft <= 2 && (
