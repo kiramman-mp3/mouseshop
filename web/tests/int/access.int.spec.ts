@@ -2,6 +2,9 @@ import type { AccessArgs, FieldAccess } from 'payload'
 import { describe, expect, it } from 'vitest'
 
 import { hasRole, isOwner, isStaff, isStaffField, neverField, type Role } from '@/access/roles'
+import { CashflowEntries } from '@/collections/CashflowEntries'
+import { InStoreSales } from '@/collections/InStoreSales'
+import { InventoryMovements } from '@/collections/InventoryMovements'
 import { Orders } from '@/collections/Orders'
 import { Products } from '@/collections/Products'
 import { Users } from '@/collections/Users'
@@ -56,5 +59,19 @@ describe('control de acceso y permisos', () => {
     expect(isOwner({ req: asReq(null) } as AccessArgs)).toBe(false)
     expect(isStaff({ req: asReq({ id: 2, role: 'vendedor' }) } as AccessArgs)).toBe(true)
     expect(isStaffField({ req: asReq(null) } as Parameters<FieldAccess>[0])).toBe(false)
+  })
+
+  it('mantiene ventas en local, Kardex y flujo de caja estrictamente privados del negocio', () => {
+    for (const col of [InStoreSales, InventoryMovements, CashflowEntries]) {
+      expect(col.access!.read!({ req: asReq(null) } as AccessArgs)).toBe(false)
+      expect(col.access!.create!({ req: asReq(null) } as AccessArgs)).toBe(false)
+      expect(col.access!.update!({ req: asReq(null) } as AccessArgs)).toBe(false)
+      expect(col.access!.delete!({ req: asReq(null) } as AccessArgs)).toBe(false)
+      expect(col.access!.read!({ req: asReq({ id: 2, role: 'vendedor' }) } as AccessArgs)).toBe(true)
+      expect(col.access!.delete!({ req: asReq({ id: 2, role: 'vendedor' }) } as AccessArgs)).toBe(false)
+      expect(col.access!.delete!({ req: asReq({ id: 1, role: 'dueno' }) } as AccessArgs)).toBe(true)
+    }
+    // El Kardex de inventario es inmutable (no permite editar movimientos pasados)
+    expect(InventoryMovements.access!.update!({ req: asReq({ id: 1, role: 'dueno' }) } as AccessArgs)).toBe(false)
   })
 })

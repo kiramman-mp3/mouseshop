@@ -71,7 +71,7 @@ Para el dueño y los vendedores de Mouse Shop, que administran catálogo, invent
 - **Rastreo de guía Servientrega**: `ServientregaTracking.tsx` permite copiar el número de guía con un clic y abrir el rastreador oficial de Servientrega desde `/pedido/<número>`, `/cuenta` y `/miami/seguimiento`.
 - **Ficha técnica de tecnología**: condición (nuevo, sellado, open box, usado), capacidad, porcentaje de batería, ciclos de carga, chip físico o eSIM, estado físico, garantía y accesorios incluidos.
 - **Pedidos desde Miami**: solicitud con enlace o foto, calculadora de estimado, cotización con desglose, anticipo y seguimiento público con código `MIA-XXXXXX` y celular.
-- **Panel administrativo en español**: tablero operativo, control de roles (`dueno` y `vendedor`), revisión rápida en bloque (`/admin/revision`), alertas de stock bajo, contador de visitas por sesión y avisos automáticos por correo o WhatsApp.
+- **Panel administrativo en español**: tablero operativo, control de roles (`dueno` y `vendedor`), revisión rápida en bloque (`/admin/revision`), módulo privado de caja, ventas en local físico con registro de descuentos y Kardex de inventario (`/admin/caja`), alertas de stock bajo, contador de visitas por sesión y avisos automáticos por correo o WhatsApp.
 - **Sistema de diseño documentado**: tokens de color, tipografía (`Alfa Slab One` e `Inter`), elevación y estados definidos en `DESIGN.md` y aplicados con Tailwind CSS 4.
 
 ---
@@ -148,8 +148,8 @@ mouseshop/
     │   ├── app/(frontend)/         # Tienda: inicio, catalogo, producto, checkout, cuenta, pedido, pago, miami, tienda, envios, sitemap
     │   ├── app/(payload)/          # Panel /admin, API REST/GraphQL y estilos custom.scss
     │   ├── app/robots.ts           # Generación de robots.txt
-    │   ├── collections/            # Productos, categorías, marcas, fotos, comprobantes, clientes, pedidos, cupones, Miami y usuarios
-    │   ├── components/admin/       # Tablero de inicio, miniaturas, aviso WhatsApp y revisión rápida (review/)
+    │   ├── collections/            # Productos, categorías, marcas, fotos, comprobantes, clientes, pedidos, ventas en local, Kardex, flujo de caja, cupones, Miami y usuarios
+    │   ├── components/admin/       # Tablero de inicio, miniaturas, aviso WhatsApp, revisión rápida (review/) y caja/POS privado (pos/)
     │   ├── components/catalog/     # CatalogView.tsx y CatalogShell.tsx (barra lateral fija + búsqueda superior)
     │   ├── components/home/        # Hero.tsx y BrandMarquee.tsx
     │   ├── components/product/     # Gallery.tsx, Purchase.tsx y ViewTracker.tsx
@@ -325,7 +325,7 @@ La guía completa para publicar en el dominio propio del negocio está en `docs/
 | `/miami/seguimiento` | Seguimiento de solicitudes de Miami con código y celular, incluyendo guía Servientrega |
 | `/tienda` | Dirección, horario y accesos a mapas de la tienda física en Quero |
 | `/envios` | Tabla de tarifas por provincia, formas de pago y preguntas frecuentes |
-| `/admin` y `/admin/revision` | Panel de administración de Payload CMS y vista de revisión rápida en bloque |
+| `/admin`, `/admin/revision` y `/admin/caja` | Panel de administración, revisión rápida en bloque y módulo privado de caja/POS e inventario (solo personal) |
 | `/sitemap.xml` y `/robots.txt` | Mapa del sitio y reglas para buscadores |
 
 ### Reglas del checkout
@@ -355,6 +355,9 @@ La guía completa para publicar en el dominio propio del negocio está en `docs/
 | Fotos | Catálogo | Dueño y vendedor | Imagen original y versiones optimizadas (400, 800 y 1600 px) |
 | Comprobantes | Ventas | Dueño y vendedor (borrar: dueño) | Comprobantes privados de pago visibles solo para el personal |
 | Pedidos | Ventas | Dueño y vendedor | Cliente, ítems, subtotal, descuento, envío, total, pago, comprobante, guía Servientrega y estado |
+| Ventas en local | Caja e inventario | Dueño y vendedor (privado) | Ventas físicas en mostrador con precio de catálogo, precio real cobrado, descuento otorgado y anulación con devolución de stock |
+| Movimientos de inventario | Caja e inventario | Dueño y vendedor (inmutable, privado) | Kardex con cada entrada, salida, venta web, venta local, ajuste o merma y evolución del stock |
+| Flujo de caja | Caja e inventario | Dueño y vendedor (privado) | Ingresos y egresos manuales del local consolidados con ventas web y físicas |
 | Pedidos desde Miami | Ventas | Dueño y vendedor | Cliente, producto solicitado, cotización, pagos, guías, estado e historial |
 | Clientes | Ventas | Dueño y vendedor | Contacto, cédula/RUC, direcciones guardadas, preferencias, estado de cuenta y verificación de correo |
 | Cupones | Ventas | Dueño | Código, tipo, valor, vigencia, compra mínima y categorías excluidas |
@@ -434,7 +437,7 @@ El detalle completo está en `docs/plan-implementacion.md` y `DECISIONES.md`: pr
 
 | Nombre | Commits |
 |---|---|
-| Johan Rodríguez | 296 |
+| Johan Rodríguez | 302 |
 
 ---
 

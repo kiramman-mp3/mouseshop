@@ -236,7 +236,7 @@ export async function placeOrder(payload: Payload, input: CheckoutInput): Promis
       throw new StockError(priced.problems[0] ?? 'Revisa tu carrito: algo cambió.')
     }
 
-    await adjustStock(
+    const stockChanges = await adjustStock(
       payload,
       req,
       priced.lines.map((l) => ({ productId: l.product.id, variantId: l.variantId, quantity: l.quantity })),
@@ -314,6 +314,28 @@ export async function placeOrder(payload: Payload, input: CheckoutInput): Promis
       overrideAccess: true,
       depth: 0,
     })
+
+    for (const c of stockChanges) {
+      const matchedLine = priced.lines.find((l) => l.product.id === c.productId && l.variantId === c.variantId)
+      await payload.create({
+        collection: 'inventory-movements',
+        data: {
+          product: c.productId,
+          variantLabel: c.variantLabel,
+          variantId: c.variantId ?? undefined,
+          type: 'venta-web',
+          quantityDelta: c.quantityDelta,
+          previousStock: c.previousStock,
+          newStock: c.newStock,
+          unitValue: matchedLine?.unitPrice,
+          reference: order.orderNumber ?? undefined,
+          notes: 'Reserva automática por pedido en la tienda web.',
+        },
+        req,
+        overrideAccess: true,
+        depth: 0,
+      })
+    }
 
     if (transactionID) await payload.db.commitTransaction(transactionID)
     return { ok: true, orderNumber: order.orderNumber!, accessToken }

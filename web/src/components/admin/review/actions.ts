@@ -20,6 +20,7 @@ export async function saveReview(productId: number, input: ReviewInput): Promise
 
   try {
     const current = await payload.findByID({ collection: 'products', id: productId, depth: 0, user, overrideAccess: false })
+    const nextVariants = applyStocks(current.variants ?? [], parsed.data.stocks)
     await payload.update({
       collection: 'products',
       id: productId,
@@ -27,12 +28,37 @@ export async function saveReview(productId: number, input: ReviewInput): Promise
         price: parsed.data.price,
         salePrice: parsed.data.salePrice,
         status: parsed.data.status,
-        variants: applyStocks(current.variants ?? [], parsed.data.stocks),
+        variants: nextVariants,
       },
       user,
       overrideAccess: false,
       depth: 0,
     })
+    // Registra en Kardex solo las variantes cuyo stock cambió realmente.
+    for (const nextV of nextVariants) {
+      const prevV = (current.variants ?? []).find((v) => v.id === nextV.id)
+      const prevStock = prevV?.stock ?? 0
+      const nextStock = nextV.stock ?? 0
+      if (prevStock !== nextStock) {
+        await payload.create({
+          collection: 'inventory-movements',
+          data: {
+            product: productId,
+            variantLabel: [nextV.size, nextV.color].filter(Boolean).join(' · ') || 'Única',
+            variantId: nextV.id ?? undefined,
+            type: 'ajuste',
+            quantityDelta: nextStock - prevStock,
+            previousStock: prevStock,
+            newStock: nextStock,
+            reference: 'Revisión rápida',
+            notes: 'Stock actualizado desde Revisión rápida.',
+            performedBy: user?.id,
+          },
+          overrideAccess: true,
+          depth: 0,
+        })
+      }
+    }
     return { ok: true, message: 'Guardado', savedAt: Date.now() }
   } catch (err) {
     payload.logger.error({ err }, `No se pudo guardar la revisión del producto ${productId}`)
