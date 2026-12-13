@@ -7,6 +7,8 @@ import { REVIEW_STATUSES, type ReviewInput } from '@/lib/review'
 
 import { saveReview, type SaveReviewState } from './actions'
 
+export type ReviewBranchOption = { id: number; name: string }
+
 export type ReviewRowProduct = {
   id: number
   name: string
@@ -16,6 +18,7 @@ export type ReviewRowProduct = {
   salePrice: number | null
   status: string
   views: number
+  branchIds: number[]
   variants: { id: string; label: string; stock: number }[]
 }
 
@@ -29,12 +32,13 @@ const STATUS_LABELS: Record<string, string> = {
 const str = (n: number | null) => (n == null ? '' : String(n).replace('.', ','))
 
 /** Una fila editable: se guarda con el botón o con Enter en cualquier campo. */
-export function ReviewRow({ product }: { product: ReviewRowProduct }) {
+export function ReviewRow({ product, branches = [] }: { product: ReviewRowProduct; branches?: ReviewBranchOption[] }) {
   const initial: ReviewInput = {
     price: str(product.price),
     salePrice: str(product.salePrice),
     status: product.status,
     stocks: Object.fromEntries(product.variants.map((v) => [v.id, String(v.stock)])),
+    branchIds: product.branchIds,
   }
   const [values, setValues] = useState(initial)
   const [saved, setSaved] = useState(initial)
@@ -71,6 +75,27 @@ export function ReviewRow({ product }: { product: ReviewRowProduct }) {
           {product.category ?? 'Sin categoría'}
           {product.views > 0 ? ` · ${product.views} visita${product.views === 1 ? '' : 's'}` : ''}
         </span>
+        {branches.length > 0 && (
+          <div className="ms-review__branches" aria-label="Sucursales disponibles">
+            {branches.map((b) => {
+              const checked = (values.branchIds ?? []).includes(b.id)
+              return (
+                <label key={b.id} className={`ms-review__branch${checked ? ' is-on' : ''}`}>
+                  <input
+                    type="checkbox"
+                    checked={checked}
+                    onChange={(e) => {
+                      const prev = values.branchIds ?? []
+                      const next = e.target.checked ? [...prev, b.id] : prev.filter((id) => id !== b.id)
+                      setValues({ ...values, branchIds: next })
+                    }}
+                  />
+                  <span>{b.name}</span>
+                </label>
+              )
+            })}
+          </div>
+        )}
       </div>
 
       <label className="ms-review__field ms-review__field--price">

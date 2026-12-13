@@ -23,6 +23,25 @@ const fetchSettings = cachedQuery(
 
 export const getSettings = cache(fetchSettings)
 
+const fetchBranches = cachedQuery(
+  async () => {
+    const payload = await getPayloadClient()
+    const { docs } = await payload.find({
+      collection: 'branches',
+      where: { active: { equals: true } },
+      pagination: false,
+      depth: 0,
+      sort: ['order', 'name'],
+    })
+    return docs
+  },
+  ['store-branches'],
+  { revalidate: 300, tags: [CACHE_TAGS.settings] },
+)
+
+/** Sucursales activas visibles en la tienda. */
+export const getBranches = cache(fetchBranches)
+
 export type CategoryNode = Category & { children: Category[] }
 
 const fetchCategoryTree = cachedQuery(
@@ -48,6 +67,7 @@ export type ProductFilters = {
   category?: string // slug de categoría principal o subcategoría
   categoryId?: number // id directo cuando ya se conoce la categoría
   brand?: string // slug de marca
+  branch?: string // slug de sucursal
   audience?: string
   q?: string
   priced?: boolean
@@ -78,6 +98,7 @@ const CARD_SELECT = {
   salePrice: true,
   status: true,
   variants: true,
+  branches: true,
   createdAt: true,
   source: { publishedAt: true },
 } as const
@@ -153,6 +174,11 @@ export async function getProducts(filters: ProductFilters = {}) {
     and.push({ category: { in: ids.length ? ids : [-1] } })
   }
   if (filters.brand) and.push({ 'brand.slug': { equals: filters.brand } })
+  if (filters.branch) {
+    const branches = await getBranches()
+    const matched = branches.find((b) => b.slug === filters.branch)
+    and.push({ branches: { contains: matched ? matched.id : -1 } })
+  }
   if (filters.audience) and.push({ audience: { equals: filters.audience } })
   if (filters.priced) and.push({ price: { exists: true } })
   if (filters.onSale) and.push({ salePrice: { exists: true } })

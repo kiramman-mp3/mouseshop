@@ -8,6 +8,7 @@ describe('parámetros del catálogo', () => {
       parseCatalogParams({
         q: 'nike',
         marca: 'nike',
+        sucursal: 'quero',
         orden: 'precio-asc',
         pagina: '2',
         conprecio: '1',
@@ -19,6 +20,7 @@ describe('parámetros del catálogo', () => {
     ).toEqual({
       q: 'nike',
       brand: 'nike',
+      branch: 'quero',
       audience: undefined,
       priced: true,
       onSale: true,

@@ -189,6 +189,18 @@ export const Products: CollectionConfig = {
     },
     { name: 'featured', label: 'Destacado en inicio', type: 'checkbox', admin: { position: 'sidebar' } },
     {
+      name: 'branches',
+      label: 'Disponible en sucursales',
+      type: 'relationship',
+      relationTo: 'branches',
+      hasMany: true,
+      index: true,
+      admin: {
+        position: 'sidebar',
+        description: 'Locales físicos donde está disponible este producto. Se muestra al cliente en la tienda.',
+      },
+    },
+    {
       name: 'views',
       label: 'Visitas',
       type: 'number',

@@ -52,6 +52,7 @@ export const InventoryMovements: CollectionConfig = {
       fields: [
         { name: 'unitValue', label: 'Valor unitario (USD)', type: 'number', min: 0 },
         { name: 'reference', label: 'Referencia', type: 'text', index: true },
+        { name: 'branch', label: 'Sucursal', type: 'relationship', relationTo: 'branches', index: true },
         { name: 'performedBy', label: 'Usuario', type: 'relationship', relationTo: 'users' },
       ],
     },

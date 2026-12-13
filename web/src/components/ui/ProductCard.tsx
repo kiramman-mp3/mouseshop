@@ -1,3 +1,4 @@
+import { MapPin } from 'lucide-react'
 import Image from 'next/image'
 import Link from 'next/link'
 
@@ -10,6 +11,7 @@ export type ProductCardData = {
   href: string
   name: string
   brand?: string | null
+  branches?: string[]
   image: { src: string; alt: string }
   price?: number | null
   salePrice?: number | null
@@ -18,7 +20,7 @@ export type ProductCardData = {
   stockLeft?: number | null
 }
 
-export function ProductCard({ href, name, brand, image, price, salePrice, isNew, soldOut, stockLeft }: ProductCardData) {
+export function ProductCard({ href, name, brand, branches, image, price, salePrice, isNew, soldOut, stockLeft }: ProductCardData) {
   const pct = price != null && salePrice != null ? discountPct(price, salePrice) : 0
   return (
     <Link
@@ -42,6 +44,12 @@ export function ProductCard({ href, name, brand, image, price, salePrice, isNew,
       <div className="flex flex-1 flex-col gap-1 p-4">
         {brand && <span className="text-xs font-semibold text-raton">{brand}</span>}
         <h3 className="line-clamp-2 font-sans text-base font-semibold leading-snug">{name}</h3>
+        {!soldOut && branches && branches.length > 0 && (
+          <p className="mt-0.5 flex items-center gap-1 text-xs font-medium text-raton">
+            <MapPin className="size-3 shrink-0 text-tinta/70" aria-hidden="true" />
+            <span className="truncate">Disponible en {branches.join(' · ')}</span>
+          </p>
+        )}
         <div className="mt-auto flex items-end justify-between gap-2 pt-2">
           <Price price={price} salePrice={salePrice} />
           {!soldOut && stockLeft != null && stockLeft > 0 && stockLeft <= 2 && (

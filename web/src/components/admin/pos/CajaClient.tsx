@@ -21,11 +21,14 @@ import {
 
 import { adjustInventoryAction, recordCashflowEntry, registerInStoreSale, voidInStoreSale } from './actions'
 
+export type PosBranchOption = { id: number; name: string; isPrimary: boolean }
+
 export type PosProduct = {
   id: number
   name: string
   brand: string | null
   category: string | null
+  branches?: string[]
   thumb: string | null
   listPrice: number | null
   status: string
@@ -43,6 +46,7 @@ export type PosRecentSale = {
   totalDiscount: number
   total: number
   notes: string | null
+  branchName?: string | null
   soldBy: string | null
   itemsSummary: string
 }
@@ -76,6 +80,8 @@ type TicketLine = {
 
 type Props = {
   period: PosPeriod
+  branches?: PosBranchOption[]
+  activeBranchId?: number | null
   products: PosProduct[]
   recentSales: PosRecentSale[]
   movements: PosMovementRow[]
@@ -113,11 +119,13 @@ function fmtDate(iso: string) {
   }
 }
 
-export function CajaClient({ period, products, recentSales, movements, summary, ledger, inventoryStats }: Props) {
+export function CajaClient({ period, branches = [], activeBranchId = null, products, recentSales, movements, summary, ledger, inventoryStats }: Props) {
   const router = useRouter()
   const [tab, setTab] = useState<'pos' | 'inventario' | 'flujo'>('pos')
   const [pending, startTransition] = useTransition()
   const [feedback, setFeedback] = useState<{ ok: boolean; text: string } | null>(null)
+  const defaultBranch = activeBranchId ?? branches.find((b) => b.isPrimary)?.id ?? branches[0]?.id ?? null
+  const [selectedBranchId, setSelectedBranchId] = useState<string>(defaultBranch ? String(defaultBranch) : '')
 
   // --- Estado POS (Venta en local) ---
   const [search, setSearch] = useState('')
@@ -242,6 +250,7 @@ export function CajaClient({ period, products, recentSales, movements, summary, 
         })),
         extraDiscount: Number(extraDiscount) || 0,
         paymentMethod,
+        branchId: selectedBranchId ? Number(selectedBranchId) : null,
         customerName,
         notes: saleNotes,
       })
@@ -277,6 +286,7 @@ export function CajaClient({ period, products, recentSales, movements, summary, 
         variantId: invVariantId,
         type: invType,
         quantity: Number(invQty),
+        branchId: selectedBranchId ? Number(selectedBranchId) : null,
         unitValue: invUnitValue.trim() ? Number(invUnitValue) : undefined,
         reference: invRef,
         notes: invNotes,
@@ -303,6 +313,7 @@ export function CajaClient({ period, products, recentSales, movements, summary, 
         category: cfCategory,
         amount: Number(cfAmount),
         paymentMethod: cfPayment,
+        branchId: selectedBranchId ? Number(selectedBranchId) : null,
         description: cfDesc,
         reference: cfRef,
       })
@@ -339,18 +350,39 @@ export function CajaClient({ period, products, recentSales, movements, summary, 
             Registra ventas presenciales con precio real o descuento, controla el stock (Kardex) y revisa el flujo de caja. Esta información nunca se muestra a clientes.
           </p>
         </div>
-        <nav className="ms-review__tabs" aria-label="Periodo del resumen">
-          {POS_PERIODS.map((p) => (
-            <Link
-              key={p.value}
-              href={`/admin/caja?periodo=${p.value}`}
-              className={`ms-review__tab${p.value === period ? ' is-active' : ''}`}
-              aria-current={p.value === period ? 'page' : undefined}
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
+          {branches.length > 0 && (
+            <select
+              aria-label="Filtrar caja por sucursal"
+              value={activeBranchId ? String(activeBranchId) : ''}
+              onChange={(e) => {
+                const v = e.target.value
+                router.push(v ? `/admin/caja?periodo=${period}&sucursal=${v}` : `/admin/caja?periodo=${period}`)
+              }}
+              className="ms-pos__input"
+              style={{ width: 'auto', minWidth: '11rem' }}
             >
-              {p.label}
-            </Link>
-          ))}
-        </nav>
+              <option value="">Todas las sucursales</option>
+              {branches.map((b) => (
+                <option key={b.id} value={String(b.id)}>
+                  Sucursal: {b.name}
+                </option>
+              ))}
+            </select>
+          )}
+          <nav className="ms-review__tabs" aria-label="Periodo del resumen">
+            {POS_PERIODS.map((p) => (
+              <Link
+                key={p.value}
+                href={`/admin/caja?periodo=${p.value}${activeBranchId ? `&sucursal=${activeBranchId}` : ''}`}
+                className={`ms-review__tab${p.value === period ? ' is-active' : ''}`}
+                aria-current={p.value === period ? 'page' : undefined}
+              >
+                {p.label}
+              </Link>
+            ))}
+          </nav>
+        </div>
       </header>
 
       {/* Tarjetas de flujo de caja */}
@@ -457,6 +489,7 @@ export function CajaClient({ period, products, recentSales, movements, summary, 
                       <span className="ms-dash__muted">
                         {[p.brand, p.category].filter(Boolean).join(' · ')}{' '}
                         {p.listPrice != null ? `· Catálogo ${formatUSD(p.listPrice)}` : '· Sin precio web'}
+                        {p.branches?.length ? ` · En ${p.branches.join(', ')}` : ''}
                       </span>
                       <div className="ms-pos__sizes">
                         {p.variants.map((v) => (
@@ -556,6 +589,22 @@ export function CajaClient({ period, products, recentSales, movements, summary, 
                     className="ms-pos__input"
                   />
                 </label>
+                {branches.length > 0 && (
+                  <label className="ms-review__field">
+                    Sucursal donde se vende
+                    <select
+                      value={selectedBranchId}
+                      onChange={(e) => setSelectedBranchId(e.target.value)}
+                      className="ms-pos__input"
+                    >
+                      {branches.map((b) => (
+                        <option key={b.id} value={String(b.id)}>
+                          {b.name}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                )}
                 <label className="ms-review__field">
                   Método de pago
                   <select
@@ -652,6 +701,7 @@ export function CajaClient({ period, products, recentSales, movements, summary, 
                           <div>{s.itemsSummary}</div>
                           <span className="ms-dash__muted">
                             {s.customerName}
+                            {s.branchName ? ` · Local ${s.branchName}` : ''}
                             {s.notes ? ` · ${s.notes}` : ''}
                             {s.soldBy ? ` · Por ${s.soldBy}` : ''}
                           </span>
