@@ -18,7 +18,6 @@ export function RegisterForm({ nextPath }: { nextPath: string }) {
   return (
     <form action={formAction} noValidate className="flex flex-col gap-5 rounded-tarjeta bg-blanco p-6 ring-1 ring-tinta/8 shadow-tarjeta sm:p-8">
       <input type="hidden" name="next" value={nextPath} />
-      <input name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="absolute -left-[9999px] size-px" />
 
       <div className="grid gap-4 sm:grid-cols-2">
         <label className="flex flex-col gap-1.5 sm:col-span-2">
