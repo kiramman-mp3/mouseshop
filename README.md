@@ -62,7 +62,8 @@ Para el dueño y los vendedores de Mouse Shop, que administran catálogo, invent
 
 - **Catálogo desde WhatsApp**: los scripts en `catalogo/tools/` convierten el export del grupo en un catálogo estructurado (`catalogo.csv`, `catalogo.json` y carpetas de fotos).
 - **Importación idempotente como borradores**: `npm run import:catalog` crea categorías, marcas, medios y productos sin duplicarlos si se ejecuta más de una vez.
-- **Catálogo estilo Amazon con barra lateral fija**: filtros fijos a la izquierda en escritorio (y cajón deslizante en móvil) con árbol de categorías, rangos de precio predefinidos y personalizados (`$ Mín – $ Máx`), solo con precio, solo en oferta, público, cuadrícula de tallas con stock y buscador de marcas; barra de búsqueda integrada en la parte superior.
+- **Catálogo estilo Amazon con barra lateral fija**: filtros fijos a la izquierda en escritorio (y cajón deslizante en móvil) con árbol de categorías, disponibilidad por sucursal/local, rangos de precio predefinidos y personalizados (`$ Mín – $ Máx`), solo con precio, solo en oferta, público, cuadrícula de tallas con stock y buscador de marcas; barra de búsqueda integrada en la parte superior.
+- **Multisucursal y disponibilidad por local**: gestión de sucursales (`Quero` matriz y futuras sucursales) desde `/admin/collections/branches`, con disponibilidad visible en tarjetas, fichas de producto, filtro `?sucursal=`, página `/tienda` y seguimiento separado en `/admin/caja` y `/admin/revision`.
 - **Rendimiento con caché en memoria**: `src/lib/store/cache.ts` mantiene caché TTL con invalidación por etiquetas al actualizar productos, categorías, marcas o configuración, junto con `loading.tsx` en catálogo y ficha de producto.
 - **Envío dinámico por provincia**: tarifas de Servientrega configurables por zona en el panel (Tungurahua, Sierra, Costa, Amazonía y Galápagos) calculadas al instante al elegir provincia o dirección guardada, además de retiro gratis en Quero.
 - **Cuentas de clientes y checkout guardado**: registro, inicio de sesión con sesión separada del panel (`ms_customer_session`), verificación de correo electrónico, libreta de direcciones guardadas, preferencias de entrega y pago, e historial de pedidos en `/cuenta`.
@@ -148,7 +149,7 @@ mouseshop/
     │   ├── app/(frontend)/         # Tienda: inicio, catalogo, producto, checkout, cuenta, pedido, pago, miami, tienda, envios, sitemap
     │   ├── app/(payload)/          # Panel /admin, API REST/GraphQL y estilos custom.scss
     │   ├── app/robots.ts           # Generación de robots.txt
-    │   ├── collections/            # Productos, categorías, marcas, fotos, comprobantes, clientes, pedidos, ventas en local, Kardex, flujo de caja, cupones, Miami y usuarios
+    │   ├── collections/            # Productos, categorías, marcas, sucursales, fotos, comprobantes, clientes, pedidos, ventas en local, Kardex, flujo de caja, cupones, Miami y usuarios
     │   ├── components/admin/       # Tablero de inicio, miniaturas, aviso WhatsApp, revisión rápida (review/) y caja/POS privado (pos/)
     │   ├── components/catalog/     # CatalogView.tsx y CatalogShell.tsx (barra lateral fija + búsqueda superior)
     │   ├── components/home/        # Hero.tsx y BrandMarquee.tsx
@@ -316,7 +317,7 @@ La guía completa para publicar en el dominio propio del negocio está en `docs/
 | Ruta | Qué ofrece |
 |---|---|
 | `/` | Portada con el sello de Mouse Shop, categorías, recién llegados, marcas, tecnología, Miami y ubicación |
-| `/catalogo` y `/catalogo/<categoría>` | Catálogo con barra lateral fija (`?talla=`, `?marca=`, `?publico=`, `?min=`, `?max=`, `?conprecio=1`, `?oferta=1`, `?orden=`), buscador superior (`?q=`) y paginación |
+| `/catalogo` y `/catalogo/<categoría>` | Catálogo con barra lateral fija (`?sucursal=`, `?talla=`, `?marca=`, `?publico=`, `?min=`, `?max=`, `?conprecio=1`, `?oferta=1`, `?orden=`), buscador superior (`?q=`) y paginación |
 | `/producto/<slug>` | Ficha del producto, galería con zoom, selector de talla y ficha técnica de tecnología |
 | `/checkout` | Finalizar compra como invitado o con cuenta, direcciones guardadas, envío dinámico por provincia y métodos de pago |
 | `/cuenta`, `/cuenta/entrar`, `/cuenta/crear`, `/cuenta/verificar` | Portal del cliente: registro, inicio de sesión, verificación de correo, direcciones, preferencias e historial de pedidos |
@@ -362,6 +363,7 @@ La guía completa para publicar en el dominio propio del negocio está en `docs/
 | Clientes | Ventas | Dueño y vendedor | Contacto, cédula/RUC, direcciones guardadas, preferencias, estado de cuenta y verificación de correo |
 | Cupones | Ventas | Dueño | Código, tipo, valor, vigencia, compra mínima y categorías excluidas |
 | Usuarios | Administración | Dueño | Personal del panel con rol `dueno` o `vendedor` |
+| Sucursales | Administración | Dueño (lectura pública) | Locales físicos (`Quero` matriz y futuras sucursales) para disponibilidad de productos y caja por local |
 | Configuración | Administración | Dueño | Datos de tienda, cuentas bancarias, DeUna!, zonas de envío y parámetros de Miami |
 
 ### Visibilidad de productos
@@ -437,7 +439,7 @@ El detalle completo está en `docs/plan-implementacion.md` y `DECISIONES.md`: pr
 
 | Nombre | Commits |
 |---|---|
-| Johan Rodríguez | 302 |
+| Johan Rodríguez | 308 |
 
 ---
 
