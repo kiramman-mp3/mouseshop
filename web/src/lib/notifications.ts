@@ -107,6 +107,33 @@ export function storeAlert(kind: 'pedido' | 'miami', data: { code: string; custo
   }
 }
 
+/** Correo para confirmar la dirección de correo electrónico al crear una cuenta. */
+export function accountVerificationNotice(data: { customerName?: string | null; url: string }): Notice {
+  const hi = firstName(data.customerName)
+  return {
+    subject: 'Confirma tu correo en Mouse Shop',
+    lines: [
+      `${hi ? `Hola, ${hi}. ` : ''}Gracias por crear tu cuenta en Mouse Shop.`,
+      'Confirma tu correo electrónico para recibir tus comprobantes, avisos de envío y agilizar tus próximas compras.',
+      'Este enlace vence en 24 horas. Si no creaste esta cuenta, puedes ignorar este mensaje.',
+    ],
+    cta: { label: 'Confirmar mi correo', url: data.url },
+  }
+}
+
+/** Confirmación enviada cuando el cliente verifica su correo electrónico. */
+export function accountWelcomeNotice(data: { customerName?: string | null; accountUrl: string }): Notice {
+  const hi = firstName(data.customerName)
+  return {
+    subject: 'Tu cuenta de Mouse Shop está confirmada',
+    lines: [
+      `${hi ? `¡Listo, ${hi}! ` : '¡Listo! '}Tu correo electrónico quedó confirmado.`,
+      'Ya puedes guardar tus direcciones de envío, elegir tu método de pago preferido y revisar tus pedidos desde tu cuenta.',
+    ],
+    cta: { label: 'Ir a mi cuenta', url: data.accountUrl },
+  }
+}
+
 /** Texto plano (para WhatsApp y para la versión de texto del correo). */
 export function noticeText(n: Notice): string {
   return [...n.lines, n.cta ? `${n.cta.label}: ${n.cta.url}` : ''].filter(Boolean).join('\n')

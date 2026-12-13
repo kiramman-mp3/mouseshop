@@ -70,7 +70,7 @@ Para el dueño y los vendedores de la tienda, que administran todo desde el pane
 - **Animación y desplazamiento suave**: animación de entrada con GSAP y scroll suave con Lenis que respetan la preferencia de "reducir movimiento".
 - **Catálogo con filtros**: por categoría y subcategoría, talla (solo las que tienen stock, agrupadas por sistema), marca, público, solo con precio y orden; búsqueda por nombre o marca; paginación.
 - **Ficha de producto**: galería con zoom, selector de talla con stock, ficha técnica para tecnología, productos relacionados y datos estructurados para Google.
-- **Carrito y checkout sin cuenta**: el carrito vive en el navegador; el servidor recalcula todo, aplica cupones y la tarifa de envío por provincia, y reserva el stock en una transacción.
+- **Carrito, cuentas y checkout**: el carrito vive en el navegador; el cliente puede comprar como invitado o iniciar sesión / crear cuenta (`/cuenta`) para guardar direcciones, elegir entrega y método de pago preferido, confirmar su correo electrónico y revisar su historial de pedidos. El servidor siempre recalcula precios, cupones y envío y reserva el stock en una transacción.
 - **Seguimiento sin cuenta**: el pedido se abre con un enlace secreto; los pedidos de Miami, con código y celular.
 - **Inicio del panel**: ventas del día y del mes, pedidos por atender, comprobantes por revisar, solicitudes de Miami, productos sin precio, stock bajo (con el límite en Configuración) y los productos más vistos.
 - **Revisión rápida del catálogo**: en `/admin/revision`, una fila por producto con foto, precio, oferta, stock por talla y estado; se guarda con Enter. Filtra sin precio, con tallas agotadas o borradores, y muestra primero los más vistos.
@@ -146,7 +146,7 @@ mouseshop/
     ├── .env.example            # Variables de entorno de ejemplo
     ├── src/
     │   ├── access/             # Reglas de acceso por rol (dueño, vendedor)
-    │   ├── app/(frontend)/     # Tienda: inicio, catalogo, producto, checkout, pedido, pago (PayPhone y aviso de DeUna!), miami, tienda, envios, sitemap
+    │   ├── app/(frontend)/     # Tienda: inicio, catalogo, producto, checkout, cuenta (entrar, crear, verificar), pedido, pago (PayPhone y aviso de DeUna!), miami, tienda, envios, sitemap
     │   ├── app/(payload)/      # Panel /admin, API y estilos del panel (custom.scss)
     │   ├── app/robots.ts       # robots.txt
     │   ├── collections/        # Productos, categorías, marcas, fotos, comprobantes privados, clientes, pedidos, cupones, Miami, usuarios
@@ -160,7 +160,7 @@ mouseshop/
     │   ├── globals/Settings.ts # Configuración de la tienda
     │   ├── lib/                # Envío y cupones, stock, tallas, cotización Miami, avisos, revisión, PayPhone, DeUna!, fotos en la nube, validación de imágenes, códigos, WhatsApp, formato
     │   ├── lib/cart/           # Carrito: reglas y estado guardado en el navegador
-    │   ├── lib/store/          # Consultas y caché de la tienda, pedidos, pago con tarjeta, cobro con DeUna! y solicitudes de Miami
+    │   ├── lib/store/          # Consultas y caché de la tienda, sesiones y cuentas de clientes, pedidos, pago con tarjeta, cobro con DeUna! y solicitudes de Miami
     │   ├── migrations/         # Migraciones de la base para producción
     │   ├── scripts/            # importCatalog.ts, seedDemo.ts y uploadMedia.ts (fotos al bucket)
     │   └── payload.config.ts   # Configuración de Payload
@@ -308,7 +308,8 @@ Las migraciones se aplican solas al arrancar. Para llevar lo hecho en local: `sc
 | `/` | Inicio con portada de marca, categorías, recién llegados, marcas, tecnología, Miami y cómo llegar |
 | `/catalogo` y `/catalogo/<categoría>` | Catálogo con filtros (`?talla=`, `?marca=`, `?publico=`, `?conprecio=1`, `?orden=`), búsqueda (`?q=`) y paginación |
 | `/producto/<slug>` | Ficha del producto |
-| `/checkout` | Finalizar compra (sin cuenta) |
+| `/checkout` | Finalizar compra (invitado o con cuenta, direcciones y método de pago guardados) |
+| `/cuenta`, `/cuenta/entrar`, `/cuenta/crear`, `/cuenta/verificar` | Portal del cliente: inicio de sesión, registro con confirmación por correo, direcciones guardadas, preferencias e historial de pedidos |
 | `/pedido/<número>?t=<token>` | Estado del pedido, cómo pagar y subida del comprobante |
 | `/miami` | Formulario de pedidos desde Miami y calculadora de estimado |
 | `/miami/seguimiento` | Seguimiento con código y celular |
@@ -345,7 +346,7 @@ Las migraciones se aplican solas al arrancar. Para llevar lo hecho en local: `sc
 | Comprobantes | Ventas | Dueño y vendedor (borrar: dueño) | Comprobantes de pago y fotos privadas de clientes (solo visibles para el personal) |
 | Pedidos | Ventas | Dueño y vendedor | Cliente, productos, totales, pago, comprobante, entrega, estado |
 | Pedidos desde Miami | Ventas | Dueño y vendedor | Cliente, producto pedido, cotización, pagos, guías, estado e historial |
-| Clientes | Ventas | Dueño y vendedor | Nombre, WhatsApp, correo, cédula o RUC, provincia, ciudad, dirección |
+| Clientes | Ventas | Dueño y vendedor | Nombre, WhatsApp, correo, cédula o RUC, direcciones guardadas, preferencias de pago y entrega, estado de cuenta y verificación de correo |
 | Cupones | Ventas | Dueño | Código, % o monto, vigencia, compra mínima, categorías excluidas |
 | Usuarios | Administración | Dueño | Nombre, correo y rol |
 | Configuración | Administración | Dueño | Tienda, pagos, envíos y valores de la cotización de Miami |
@@ -442,7 +443,7 @@ El detalle está en `docs/plan-implementacion.md` y en `DECISIONES.md`. Lo princ
 
 | Nombre | Commits |
 |---|---|
-| Johan Rodríguez | 255 |
+| Johan Rodríguez | 263 |
 
 ---
 

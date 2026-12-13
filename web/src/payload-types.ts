@@ -272,6 +272,51 @@ export interface Customer {
     | null;
   city?: string | null;
   address?: string | null;
+  savedAddresses?:
+    | {
+        label: string;
+        recipientName: string;
+        phone: string;
+        province:
+          | 'Azuay'
+          | 'Bolívar'
+          | 'Cañar'
+          | 'Carchi'
+          | 'Chimborazo'
+          | 'Cotopaxi'
+          | 'El Oro'
+          | 'Esmeraldas'
+          | 'Galápagos'
+          | 'Guayas'
+          | 'Imbabura'
+          | 'Loja'
+          | 'Los Ríos'
+          | 'Manabí'
+          | 'Morona Santiago'
+          | 'Napo'
+          | 'Orellana'
+          | 'Pastaza'
+          | 'Pichincha'
+          | 'Santa Elena'
+          | 'Santo Domingo de los Tsáchilas'
+          | 'Sucumbíos'
+          | 'Tungurahua'
+          | 'Zamora Chinchipe';
+        city: string;
+        address: string;
+        reference?: string | null;
+        isDefault?: boolean | null;
+        id?: string | null;
+      }[]
+    | null;
+  preferredDeliveryMethod?: ('servientrega' | 'retiro') | null;
+  preferredPaymentMethod?: ('contra-entrega' | 'deuna' | 'transferencia' | 'local' | 'tarjeta') | null;
+  hasAccount?: boolean | null;
+  emailVerified?: boolean | null;
+  emailVerifiedAt?: string | null;
+  passwordHash?: string | null;
+  verificationToken?: string | null;
+  verificationExpires?: string | null;
   notes?: string | null;
   updatedAt: string;
   createdAt: string;
@@ -836,6 +881,27 @@ export interface CustomersSelect<T extends boolean = true> {
   province?: T;
   city?: T;
   address?: T;
+  savedAddresses?:
+    | T
+    | {
+        label?: T;
+        recipientName?: T;
+        phone?: T;
+        province?: T;
+        city?: T;
+        address?: T;
+        reference?: T;
+        isDefault?: T;
+        id?: T;
+      };
+  preferredDeliveryMethod?: T;
+  preferredPaymentMethod?: T;
+  hasAccount?: T;
+  emailVerified?: T;
+  emailVerifiedAt?: T;
+  passwordHash?: T;
+  verificationToken?: T;
+  verificationExpires?: T;
   notes?: T;
   updatedAt?: T;
   createdAt?: T;

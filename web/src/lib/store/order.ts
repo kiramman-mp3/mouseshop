@@ -173,6 +173,7 @@ export async function priceCart(
 }
 
 export type CheckoutInput = {
+  customerId?: number
   name: string
   phone: string
   email?: string
@@ -248,10 +249,30 @@ export async function placeOrder(payload: Payload, input: CheckoutInput): Promis
       city: input.city?.trim() || undefined,
       address: input.address?.trim() || undefined,
     }
-    const existing = await payload.find({ collection: 'customers', where: { phone: { equals: phone } }, limit: 1, depth: 0, req, overrideAccess: true })
-    const customer = existing.docs[0]
-      ? await payload.update({ collection: 'customers', id: existing.docs[0].id, data: customerData, req, overrideAccess: true, depth: 0 })
-      : await payload.create({ collection: 'customers', data: customerData, req, overrideAccess: true, depth: 0 })
+    let customer
+    if (input.customerId) {
+      // Cliente autenticado: conserva su correo de cuenta y vincula el pedido directamente.
+      const { email: _ignoredEmail, ...profileFields } = customerData
+      customer = await payload.update({
+        collection: 'customers',
+        id: input.customerId,
+        data: profileFields,
+        req,
+        overrideAccess: true,
+        depth: 0,
+      })
+    } else {
+      const existing = await payload.find({ collection: 'customers', where: { phone: { equals: phone } }, limit: 1, depth: 0, req, overrideAccess: true })
+      const matched = existing.docs[0]
+      if (matched?.hasAccount) {
+        // No sobrescribir datos de una cuenta registrada desde un checkout de invitado.
+        customer = matched
+      } else if (matched) {
+        customer = await payload.update({ collection: 'customers', id: matched.id, data: customerData, req, overrideAccess: true, depth: 0 })
+      } else {
+        customer = await payload.create({ collection: 'customers', data: customerData, req, overrideAccess: true, depth: 0 })
+      }
+    }
 
     const accessToken = randomBytes(16).toString('hex')
     const notes = [input.notes?.trim(), priced.shipping.toCoordinate ? 'Envío a coordinar: la provincia no tiene tarifa configurada.' : null]
