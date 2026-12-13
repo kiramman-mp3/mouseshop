@@ -1,9 +1,17 @@
 import { describe, expect, it } from 'vitest'
 
-import { applyCoupon, type CouponRule, normalizeEcuadorMobile, quoteShipping, type ShippingZone } from '@/lib/checkout'
+import {
+  applyCoupon,
+  type CouponRule,
+  isBanosDeAguaSanta,
+  isContraEntregaAllowed,
+  normalizeEcuadorMobile,
+  quoteShipping,
+  type ShippingZone,
+} from '@/lib/checkout'
 
 const zones: ShippingZone[] = [
-  { name: 'Tungurahua', price: 3, days: '1 a 2 días', provinces: ['Tungurahua'] },
+  { name: 'Tungurahua', price: 0, days: '1 a 2 días', provinces: ['Tungurahua'] },
   { name: 'Costa', price: 6, provinces: ['Guayas'] },
 ]
 
@@ -11,15 +19,40 @@ describe('quoteShipping', () => {
   it('retiro en el local es gratis', () => {
     expect(quoteShipping('retiro', null, 50, zones)).toMatchObject({ cost: 0, free: true })
   })
-  it('cobra según la zona de la provincia', () => {
+  it('en Tungurahua es gratis salvo en Baños de Agua Santa ($5)', () => {
+    expect(quoteShipping('servientrega', 'Tungurahua', 50, zones, null, 'Ambato')).toMatchObject({ cost: 0, zone: 'Tungurahua', free: true })
+    expect(quoteShipping('servientrega', 'Tungurahua', 50, zones, null, 'Quero')).toMatchObject({ cost: 0, zone: 'Tungurahua', free: true })
+    expect(quoteShipping('servientrega', 'Tungurahua', 50, zones, null, 'Baños de Agua Santa')).toMatchObject({
+      cost: 5,
+      zone: 'Tungurahua · Baños de Agua Santa',
+      free: false,
+    })
+    expect(quoteShipping('servientrega', 'Tungurahua', 50, zones, null, 'banos')).toMatchObject({ cost: 5, free: false })
+  })
+  it('cobra según la zona de la provincia fuera de Tungurahua', () => {
     expect(quoteShipping('servientrega', 'Guayas', 50, zones, 150)).toMatchObject({ cost: 6, zone: 'Costa', free: false })
   })
-  it('es gratis desde el monto configurado', () => {
-    expect(quoteShipping('servientrega', 'Tungurahua', 150, zones, 150)).toMatchObject({ cost: 0, free: true })
+  it('es gratis desde el monto configurado en otras provincias', () => {
+    expect(quoteShipping('servientrega', 'Guayas', 150, zones, 150)).toMatchObject({ cost: 0, free: true })
   })
   it('devuelve null si la provincia no tiene zona', () => {
     expect(quoteShipping('servientrega', 'Galápagos', 50, zones)).toBeNull()
     expect(quoteShipping('servientrega', '', 50, zones)).toBeNull()
+  })
+})
+
+describe('reglas de Tungurahua y contra entrega', () => {
+  it('detecta Baños de Agua Santa sin importar tildes o mayúsculas', () => {
+    expect(isBanosDeAguaSanta('Baños de Agua Santa')).toBe(true)
+    expect(isBanosDeAguaSanta('banos')).toBe(true)
+    expect(isBanosDeAguaSanta('Ambato')).toBe(false)
+    expect(isBanosDeAguaSanta('')).toBe(false)
+  })
+  it('permite contra entrega solo con envío en Tungurahua', () => {
+    expect(isContraEntregaAllowed('servientrega', 'Tungurahua')).toBe(true)
+    expect(isContraEntregaAllowed('servientrega', 'Pichincha')).toBe(false)
+    expect(isContraEntregaAllowed('servientrega', '')).toBe(false)
+    expect(isContraEntregaAllowed('retiro', 'Tungurahua')).toBe(false)
   })
 })
 
