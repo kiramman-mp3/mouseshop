@@ -39,6 +39,7 @@ export async function Footer() {
         <div>
           <h2 className="mb-4 font-sans text-sm font-semibold text-hueso/60">Ayuda</h2>
           <ul className="flex flex-col gap-2.5">
+            <li><Link href="/cuenta" className="hover:text-queso">Mi cuenta y pedidos</Link></li>
             <li><Link href="/miami" className="hover:text-queso">Pedidos desde Miami</Link></li>
             <li><Link href="/miami/seguimiento" className="hover:text-queso">Seguir mi pedido de Miami</Link></li>
             <li><Link href="/envios" className="hover:text-queso">Envíos y pagos</Link></li>

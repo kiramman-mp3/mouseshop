@@ -1,6 +1,6 @@
 'use client'
 
-import { Menu, Search, ShoppingBag, X } from 'lucide-react'
+import { Menu, Search, ShoppingBag, User, X } from 'lucide-react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
@@ -11,7 +11,7 @@ import { cart, useCart } from '@/lib/cart/store'
 
 type Cat = { name: string; slug: string; children: { name: string; slug: string }[] }
 
-export function HeaderClient({ categories }: { categories: Cat[] }) {
+export function HeaderClient({ categories, customerFirstName }: { categories: Cat[]; customerFirstName?: string | null }) {
   const pathname = usePathname()
   const router = useRouter()
   const { items, lastAdded } = useCart()
@@ -94,6 +94,14 @@ export function HeaderClient({ categories }: { categories: Cat[] }) {
           >
             <Search className="size-5" />
           </button>
+          <Link
+            href={customerFirstName ? '/cuenta' : '/cuenta/entrar'}
+            aria-label={customerFirstName ? `Mi cuenta (${customerFirstName})` : 'Iniciar sesión'}
+            className="inline-flex h-10 items-center gap-2 rounded-full px-3 text-sm font-semibold text-hueso/85 transition hover:bg-white/10 hover:text-hueso"
+          >
+            <User className="size-4 shrink-0 text-queso" />
+            <span className="hidden sm:inline">{customerFirstName ?? 'Entrar'}</span>
+          </Link>
           <button
             type="button"
             onClick={cart.open}
@@ -150,6 +158,14 @@ export function HeaderClient({ categories }: { categories: Cat[] }) {
                 {n.label}
               </Link>
             ))}
+            <Link
+              href={customerFirstName ? '/cuenta' : '/cuenta/entrar'}
+              onClick={() => setMenuOpen(false)}
+              className="rounded-xl px-3 py-3 font-display text-2xl text-queso hover:bg-white/5"
+              tabIndex={menuOpen ? 0 : -1}
+            >
+              {customerFirstName ? `Mi cuenta (${customerFirstName})` : 'Iniciar sesión / Crear cuenta'}
+            </Link>
           </nav>
           <div className="mt-8 border-t border-white/10 pt-6">
             <p className="mb-3 text-sm text-hueso/60">Categorías</p>

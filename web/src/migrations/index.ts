@@ -8,6 +8,7 @@ import * as migration_20261205_171505_media_storage_fields from './20261205_1715
 import * as migration_20261205_172529_order_card_payment from './20261205_172529_order_card_payment';
 import * as migration_20261205_204714_order_deuna_payment from './20261205_204714_order_deuna_payment';
 import * as migration_20261207_142223_payment_proofs_collection from './20261207_142223_payment_proofs_collection';
+import * as migration_20261213_023638_customer_accounts from './20261213_023638_customer_accounts';
 
 export const migrations = [
   {
@@ -58,6 +59,11 @@ export const migrations = [
   {
     up: migration_20261207_142223_payment_proofs_collection.up,
     down: migration_20261207_142223_payment_proofs_collection.down,
-    name: '20261207_142223_payment_proofs_collection'
+    name: '20261207_142223_payment_proofs_collection',
+  },
+  {
+    up: migration_20261213_023638_customer_accounts.up,
+    down: migration_20261213_023638_customer_accounts.down,
+    name: '20261213_023638_customer_accounts'
   },
 ];
