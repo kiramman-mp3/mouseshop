@@ -24,6 +24,7 @@ import {
 import Link from 'next/link'
 import React, { useState, useTransition } from 'react'
 
+import { ServientregaTracking } from '@/components/store/ServientregaTracking'
 import { Badge } from '@/components/ui/Badge'
 import { Button, buttonClasses } from '@/components/ui/Button'
 import { formatUSD } from '@/lib/format'
@@ -420,7 +421,7 @@ export function AccountPortal({
                       {formatDateEC(o.createdAt)} · {o.itemCount} {o.itemCount === 1 ? 'producto' : 'productos'} · {PAYMENT_LABELS[o.paymentMethod] ?? o.paymentMethod}
                     </p>
                     {o.trackingNumber && (
-                      <p className="text-xs font-semibold text-tinta">Guía Servientrega: {o.trackingNumber}</p>
+                      <ServientregaTracking trackingNumber={o.trackingNumber} compact />
                     )}
                   </div>
                   <div className="flex items-center gap-4">

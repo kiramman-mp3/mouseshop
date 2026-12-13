@@ -4,6 +4,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 
+import { ServientregaTracking } from '@/components/store/ServientregaTracking'
 import { buttonClasses } from '@/components/ui/Button'
 import { deunaEnabled } from '@/lib/deuna'
 import { formatUSD } from '@/lib/format'
@@ -173,6 +174,10 @@ export default async function PedidoPage({ params, searchParams }: Props) {
                 <ProofForm orderNumber={order.orderNumber!} token={t!} />
               )}
             </section>
+          )}
+
+          {order.shipping?.trackingNumber && (
+            <ServientregaTracking trackingNumber={order.shipping.trackingNumber} />
           )}
 
           {order.paymentMethod === 'contra-entrega' && !cancelled && (
