@@ -334,9 +334,9 @@ La guía completa para publicar en el dominio propio del negocio está en `docs/
 |---|---|
 | Precios | Se consultan siempre en el servidor; si existe precio de oferta, prevalece |
 | Stock | Se descuenta al crear el pedido dentro de una transacción y se restituye al cancelar |
-| Envío | Retiro en Quero gratis; Servientrega cobra la tarifa real configurada para la provincia (Tungurahua `$3`, Sierra `$5`, Costa `$6`, Amazonía `$7`, Galápagos `$15`); si se configura un monto de envío gratis en el panel, se aplica automáticamente |
+| Envío | Retiro en Quero gratis; en Tungurahua envío gratis en toda la provincia salvo Baños de Agua Santa (`$5`); en el resto del país Servientrega cobra por zona (Sierra `$5`, Costa `$6`, Amazonía `$7`, Galápagos `$15`) |
 | Cupones | Porcentaje o monto fijo, vigencia por calendario en zona horaria de Ecuador, compra mínima y categorías excluidas |
-| Pagos | Contra entrega solo con envío; en el local solo con retiro; tarjeta si PayPhone está configurado; DeUna! automático si DeUna Negocios está configurado |
+| Pagos | Contra entrega solo en Tungurahua; en el local solo con retiro; tarjeta si PayPhone está configurado; DeUna! con QR + comprobante (o automático si se configura la API de DeUna Negocios) |
 | Tarjeta | Se confirma contra PayPhone al retornar y pasa a `Pagado` solo si el estado es aprobado y monto e identificador coinciden |
 | DeUna! | Genera cobro válido por 15 minutos con QR dinámico y enlace a la app; pasa a `Pagado` solo al confirmar `APPROVED` y coincidencia de monto y referencia |
 | Datos | Celular ecuatoriano de 10 dígitos (`09XXXXXXXX`); provincia, ciudad y dirección obligatorias para envío |
@@ -434,7 +434,7 @@ El detalle completo está en `docs/plan-implementacion.md` y `DECISIONES.md`: pr
 
 | Nombre | Commits |
 |---|---|
-| Johan Rodríguez | 289 |
+| Johan Rodríguez | 296 |
 
 ---
 
