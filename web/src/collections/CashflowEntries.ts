@@ -75,7 +75,13 @@ export const CashflowEntries: CollectionConfig = {
         { name: 'reference', label: 'Referencia / comprobante', type: 'text' },
       ],
     },
-    { name: 'description', label: 'Descripción', type: 'text', required: true },
+    {
+      type: 'row',
+      fields: [
+        { name: 'description', label: 'Descripción', type: 'text', required: true },
+        { name: 'branch', label: 'Sucursal', type: 'relationship', relationTo: 'branches', index: true },
+      ],
+    },
     { name: 'recordedBy', label: 'Registrado por', type: 'relationship', relationTo: 'users', admin: { readOnly: true } },
   ],
 }

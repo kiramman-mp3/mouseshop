@@ -1,11 +1,12 @@
 'use client'
 
-import { Check, ChevronDown, ChevronRight, Search, SlidersHorizontal, Tag, X } from 'lucide-react'
+import { Check, ChevronDown, ChevronRight, MapPin, Search, SlidersHorizontal, Tag, X } from 'lucide-react'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import React, { useEffect, useMemo, useState, useTransition } from 'react'
 
 export type CatalogBrandOption = { value: string; name: string; count: number }
+export type CatalogBranchOption = { value: string; name: string; city: string; isPrimary?: boolean }
 export type CatalogOption = { value: string; label: string }
 export type CatalogSizeGroup = { group: string; sizes: { value: string; count: number }[] }
 export type CatalogCategoryItem = {
@@ -16,6 +17,7 @@ export type CatalogCategoryItem = {
 export type CatalogCurrent = {
   q: string
   marca: string
+  sucursal: string
   publico: string
   talla: string
   orden: string
@@ -44,6 +46,7 @@ type Props = {
   categories: CatalogCategoryItem[]
   activeCategorySlug?: string
   activeMainSlug?: string
+  branches?: CatalogBranchOption[]
   brands: CatalogBrandOption[]
   audiences: CatalogOption[]
   sizes: CatalogSizeGroup[]
@@ -64,6 +67,7 @@ export function CatalogShell({
   categories,
   activeCategorySlug,
   activeMainSlug,
+  branches = [],
   brands,
   audiences,
   sizes,
@@ -137,6 +141,10 @@ export function CatalogShell({
     if (current.marca) {
       const name = brands.find((b) => b.value === current.marca)?.name ?? current.marca
       list.push({ id: 'marca', label: name, clear: () => apply({ marca: '' }) })
+    }
+    if (current.sucursal) {
+      const name = branches.find((b) => b.value === current.sucursal)?.name ?? current.sucursal
+      list.push({ id: 'sucursal', label: `Disponible en ${name}`, clear: () => apply({ sucursal: '' }) })
     }
     if (current.publico) {
       const label = audiences.find((a) => a.value === current.publico)?.label ?? current.publico
@@ -286,6 +294,51 @@ export function CatalogShell({
           })}
         </ul>
       </section>
+
+      {/* 1b. Disponibilidad por sucursal */}
+      {branches.length > 0 && (
+        <section aria-labelledby="filtro-sucursal" className="py-4">
+          <h2 id="filtro-sucursal" className="mb-2.5 flex items-center gap-1.5 font-sans text-xs font-bold uppercase tracking-wider text-raton">
+            <MapPin className="size-3.5" aria-hidden="true" /> Disponible en local
+          </h2>
+          <ul className="flex flex-col gap-0.5 text-sm">
+            <li>
+              <button
+                type="button"
+                onClick={() => apply({ sucursal: '' })}
+                aria-pressed={!current.sucursal}
+                className={`flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left transition ${
+                  !current.sucursal ? 'bg-queso/35 font-bold text-tinta' : 'text-tinta/85 hover:bg-hueso hover:text-tinta'
+                }`}
+              >
+                <span>Todas las sucursales</span>
+                {!current.sucursal && <Check className="size-3.5 shrink-0" aria-hidden="true" />}
+              </button>
+            </li>
+            {branches.map((b) => {
+              const selected = current.sucursal === b.value
+              return (
+                <li key={b.value}>
+                  <button
+                    type="button"
+                    onClick={() => apply({ sucursal: selected ? '' : b.value })}
+                    aria-pressed={selected}
+                    className={`flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-left transition ${
+                      selected ? 'bg-queso/35 font-bold text-tinta' : 'text-tinta/85 hover:bg-hueso hover:text-tinta'
+                    }`}
+                  >
+                    <span className="truncate">
+                      {b.name}
+                      {b.isPrimary && <span className="ml-1.5 text-[11px] font-normal text-raton">(Matriz)</span>}
+                    </span>
+                    {selected && <Check className="size-3.5 shrink-0" aria-hidden="true" />}
+                  </button>
+                </li>
+              )
+            })}
+          </ul>
+        </section>
+      )}
 
       {/* 2. Precio y ofertas */}
       <section aria-labelledby="filtro-precio" className="py-4">

@@ -39,7 +39,7 @@ export async function ReviewView({ initPageResult, params, searchParams }: Admin
   const page = Math.max(1, Number.parseInt(sp.pagina ?? '1', 10) || 1)
   const canEdit = hasRole(user as { role?: Role }, 'dueno', 'vendedor')
 
-  const [result, ...counts] = await Promise.all([
+  const [result, branchesRes, ...counts] = await Promise.all([
     payload.find({
       collection: 'products',
       where: whereFor(filter, q),
@@ -47,12 +47,23 @@ export async function ReviewView({ initPageResult, params, searchParams }: Admin
       limit: PER_PAGE,
       page,
       depth: 1,
-      select: { name: true, price: true, salePrice: true, status: true, views: true, variants: true, images: true, category: true },
+      select: { name: true, price: true, salePrice: true, status: true, views: true, variants: true, branches: true, images: true, category: true },
+      user,
+      overrideAccess: false,
+    }),
+    payload.find({
+      collection: 'branches',
+      where: { active: { equals: true } },
+      sort: ['order', 'name'],
+      pagination: false,
+      depth: 0,
       user,
       overrideAccess: false,
     }),
     ...REVIEW_FILTERS.map((f) => payload.count({ collection: 'products', where: whereFor(f.value, ''), user, overrideAccess: false })),
   ])
+
+  const branchOptions = branchesRes.docs.map((b) => ({ id: b.id, name: b.name }))
 
   const rows: ReviewRowProduct[] = result.docs.map((p) => {
     const first = Array.isArray(p.images) ? p.images[0] : null
@@ -65,6 +76,7 @@ export async function ReviewView({ initPageResult, params, searchParams }: Admin
       salePrice: p.salePrice ?? null,
       status: p.status,
       views: p.views ?? 0,
+      branchIds: (p.branches ?? []).map((b) => (typeof b === 'object' && b ? b.id : Number(b))).filter((n) => Number.isInteger(n)),
       variants: (p.variants ?? []).map((v, i) => ({
         id: v.id ?? String(i),
         label: [v.size, v.color].filter(Boolean).join(' · ') || 'Única',
@@ -114,7 +126,7 @@ export async function ReviewView({ initPageResult, params, searchParams }: Admin
         ) : (
           <ul className="ms-review__list">
             {rows.map((p) => (
-              <ReviewRow key={p.id} product={p} />
+              <ReviewRow key={p.id} product={p} branches={branchOptions} />
             ))}
           </ul>
         )}

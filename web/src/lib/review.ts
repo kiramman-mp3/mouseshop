@@ -22,6 +22,7 @@ export type ReviewInput = {
   salePrice: string
   status: string
   stocks: Record<string, string>
+  branchIds?: number[]
 }
 
 export type ReviewData = {
@@ -29,6 +30,7 @@ export type ReviewData = {
   salePrice: number | null
   status: ReviewStatus
   stocks: Record<string, number>
+  branchIds?: number[]
 }
 
 export type ReviewResult = { ok: true; data: ReviewData } | { ok: false; errors: Record<string, string> }
@@ -66,7 +68,19 @@ export function parseReviewInput(input: ReviewInput): ReviewResult {
   }
 
   if (Object.keys(errors).length) return { ok: false, errors }
-  return { ok: true, data: { price, salePrice, status: input.status as ReviewStatus, stocks } }
+  const branchIds = Array.isArray(input.branchIds)
+    ? [...new Set(input.branchIds.map(Number).filter((n) => Number.isInteger(n) && n > 0))]
+    : undefined
+  return {
+    ok: true,
+    data: {
+      price,
+      salePrice,
+      status: input.status as ReviewStatus,
+      stocks,
+      ...(branchIds !== undefined ? { branchIds } : {}),
+    },
+  }
 }
 
 /** Aplica el stock nuevo a las variantes, sin perder talla, color ni SKU. */

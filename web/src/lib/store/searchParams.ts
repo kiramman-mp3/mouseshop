@@ -21,6 +21,7 @@ export function parseCatalogParams(params: RawParams): Omit<ProductFilters, 'cat
   return {
     q: one(params.q)?.slice(0, 80),
     brand: one(params.marca),
+    branch: one(params.sucursal),
     audience: one(params.publico),
     priced: one(params.conprecio) === '1',
     onSale: one(params.oferta) === '1',

@@ -1,5 +1,5 @@
 import { RichText } from '@payloadcms/richtext-lexical/react'
-import { Package, RefreshCcw, Store, Truck } from 'lucide-react'
+import { MapPin, Package, RefreshCcw, Store, Truck } from 'lucide-react'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
@@ -20,7 +20,7 @@ import {
   toCard,
 } from '@/lib/store/products'
 import { getProductBySlug, getProducts, getSettings } from '@/lib/store/queries'
-import type { Media } from '@/payload-types'
+import type { Branch, Media } from '@/payload-types'
 
 type Props = { params: Promise<{ slug: string }> }
 
@@ -88,6 +88,10 @@ export default async function ProductPage({ params }: Props) {
         : undefined,
   }
 
+  const availableBranches = (p.branches ?? []).filter(
+    (b): b is Branch => Boolean(b && typeof b === 'object' && b.active !== false),
+  )
+
   return (
     <div className="mx-auto max-w-7xl px-4 pb-20 pt-8 sm:px-6">
       <ViewTracker productId={p.id} />
@@ -133,6 +137,32 @@ export default async function ProductPage({ params }: Props) {
             whatsapp={settings.whatsapp || '0996440430'}
             soldOut={soldOut}
           />
+
+          {!soldOut && availableBranches.length > 0 && (
+            <section aria-labelledby="disponibilidad-local" className="rounded-tarjeta bg-blanco p-4 ring-1 ring-tinta/8">
+              <div className="mb-2.5 flex items-center justify-between gap-2">
+                <h2 id="disponibilidad-local" className="flex items-center gap-2 font-sans text-sm font-bold text-tinta">
+                  <MapPin className="size-4 text-tinta" aria-hidden="true" />
+                  Disponibilidad en locales físicos
+                </h2>
+                <Link href="/tienda" className="text-xs font-semibold text-raton underline decoration-queso decoration-2 underline-offset-4 hover:text-tinta">
+                  Ver direcciones
+                </Link>
+              </div>
+              <ul className="flex flex-col gap-2">
+                {availableBranches.map((b) => (
+                  <li key={b.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-hueso px-3.5 py-2.5 text-sm">
+                    <span className="flex items-center gap-2 font-semibold text-tinta">
+                      <span className="size-2 rounded-full bg-[#1E8E3E]" aria-hidden="true" />
+                      Disponible en {b.name}
+                      {b.isPrimary && <span className="rounded-full bg-queso px-2 py-0.5 text-[11px] font-bold">Matriz</span>}
+                    </span>
+                    <span className="text-xs text-raton">{b.address || `${b.city}, ${b.province}`}</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
 
           {techRows.length > 0 && (
             <section aria-labelledby="ficha" className="rounded-tarjeta bg-tinta p-6 text-hueso">

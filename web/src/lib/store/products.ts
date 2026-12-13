@@ -1,4 +1,4 @@
-import type { Brand, Category, Product } from '@/payload-types'
+import type { Branch, Brand, Category, Product } from '@/payload-types'
 
 import { firstImage } from './media'
 
@@ -38,10 +38,16 @@ export const brandName = (b: Product['brand']) => (b && typeof b === 'object' ? 
 
 export const categoryOf = (c: Product['category']) => (c && typeof c === 'object' ? (c as Category) : null)
 
+/** Nombres de las sucursales activas donde está disponible el producto. */
+export const branchNames = (branches: Product['branches']): string[] =>
+  (branches ?? [])
+    .filter((b): b is Branch => Boolean(b && typeof b === 'object' && b.active !== false))
+    .map((b) => b.name)
+
 export type ProductCardInput = Pick<
   Product,
   'slug' | 'name' | 'brand' | 'images' | 'price' | 'salePrice' | 'status' | 'variants'
->
+> & { branches?: Product['branches'] }
 
 export function toCard(p: ProductCardInput) {
   const image = firstImage(p.images, 'card') ?? { src: '/brand/mouseshop-sello.svg', alt: p.name }
@@ -49,6 +55,7 @@ export function toCard(p: ProductCardInput) {
     href: `/producto/${p.slug}`,
     name: p.name,
     brand: brandName(p.brand),
+    branches: branchNames(p.branches),
     image: { src: image.src, alt: image.alt || p.name },
     price: p.price ?? null,
     salePrice: p.salePrice ?? null,

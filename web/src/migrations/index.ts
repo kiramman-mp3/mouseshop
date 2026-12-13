@@ -10,6 +10,7 @@ import * as migration_20261205_204714_order_deuna_payment from './20261205_20471
 import * as migration_20261207_142223_payment_proofs_collection from './20261207_142223_payment_proofs_collection';
 import * as migration_20261213_023638_customer_accounts from './20261213_023638_customer_accounts';
 import * as migration_20261213_180000_pos_inventory_cashflow from './20261213_180000_pos_inventory_cashflow';
+import * as migration_20261213_190000_branches_and_availability from './20261213_190000_branches_and_availability';
 
 export const migrations = [
   {
@@ -71,5 +72,10 @@ export const migrations = [
     up: migration_20261213_180000_pos_inventory_cashflow.up,
     down: migration_20261213_180000_pos_inventory_cashflow.down,
     name: '20261213_180000_pos_inventory_cashflow'
+  },
+  {
+    up: migration_20261213_190000_branches_and_availability.up,
+    down: migration_20261213_190000_branches_and_availability.down,
+    name: '20261213_190000_branches_and_availability'
   },
 ];
