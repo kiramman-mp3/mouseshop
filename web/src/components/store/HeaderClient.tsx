@@ -144,7 +144,8 @@ export function HeaderClient({ categories, customerFirstName }: { categories: Ca
           role="dialog"
           aria-modal="true"
           aria-label="Menú"
-          className={`absolute inset-y-0 left-0 flex w-[86%] max-w-sm flex-col overflow-y-auto bg-tinta p-6 transition-transform duration-300 ease-salto ${menuOpen ? 'translate-x-0' : '-translate-x-full'}`}
+          data-lenis-prevent
+          className={`absolute inset-y-0 left-0 flex w-[86%] max-w-sm flex-col overflow-y-auto overscroll-contain bg-tinta p-6 transition-transform duration-300 ease-salto ${menuOpen ? 'translate-x-0' : '-translate-x-full'}`}
         >
           <div className="mb-8 flex items-center justify-between">
             <Image src="/brand/mouseshop-logo-negativo.svg" alt="Mouse Shop" width={56} height={56} unoptimized />

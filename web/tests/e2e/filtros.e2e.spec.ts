@@ -7,6 +7,15 @@ test('filtra el calzado desde la barra lateral fija y busca arriba', async ({ pa
   const sidebar = page.getByRole('complementary', { name: 'Filtros del catálogo' })
   await expect(sidebar).toBeVisible()
 
+  // El scroll con la rueda del ratón dentro de la barra lateral funciona (no lo bloquea Lenis).
+  const box = (await sidebar.boundingBox())!
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+  await page.mouse.wheel(0, 400)
+  await expect.poll(() => sidebar.evaluate((el) => el.scrollTop)).toBeGreaterThan(0)
+  await sidebar.evaluate((el) => {
+    el.scrollTop = 0
+  })
+
   // Elige una talla desde los botones de la barra lateral.
   const firstSize = sidebar.locator('button[aria-label^="Talla "]').first()
   const label = (await firstSize.getAttribute('aria-label'))!
