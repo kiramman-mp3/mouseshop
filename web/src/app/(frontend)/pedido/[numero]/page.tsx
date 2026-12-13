@@ -222,7 +222,20 @@ export default async function PedidoPage({ params, searchParams }: Props) {
           <dl className="flex flex-col gap-1.5 border-t border-hueso-oscuro pt-3 text-sm">
             <div className="flex justify-between"><dt className="text-raton">Subtotal</dt><dd>{formatUSD(order.subtotal ?? 0)}</dd></div>
             {(order.discount ?? 0) > 0 && <div className="flex justify-between"><dt className="text-raton">Descuento {order.couponCode}</dt><dd>−{formatUSD(order.discount!)}</dd></div>}
-            <div className="flex justify-between"><dt className="text-raton">Envío</dt><dd>{order.shipping?.method === 'retiro' ? 'Retiro en tienda' : (order.shippingCost ?? 0) === 0 ? 'Gratis / a coordinar' : formatUSD(order.shippingCost!)}</dd></div>
+            <div className="flex justify-between">
+              <dt className="text-raton">
+                Envío {order.shipping?.method === 'servientrega' && order.shipping?.province ? `(${order.shipping.province})` : ''}
+              </dt>
+              <dd className="tabular-nums">
+                {order.shipping?.method === 'retiro'
+                  ? 'Retiro en tienda (Gratis)'
+                  : (order.shippingCost ?? 0) > 0
+                    ? formatUSD(order.shippingCost!)
+                    : order.notes?.includes('Envío a coordinar')
+                      ? 'A coordinar'
+                      : 'Gratis'}
+              </dd>
+            </div>
             <div className="mt-1 flex justify-between border-t border-hueso-oscuro pt-2 text-base font-bold"><dt>Total</dt><dd>{formatUSD(order.total ?? 0)}</dd></div>
           </dl>
           <p className="text-sm text-raton">Pago: {PAYMENT_LABELS[order.paymentMethod]}</p>

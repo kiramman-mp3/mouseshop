@@ -58,7 +58,7 @@ await payload.updateGlobal({
     bankAccounts: settings.bankAccounts?.length
       ? settings.bankAccounts
       : [{ bank: `Banco Pichincha (${POR_CONFIRMAR})`, type: 'ahorros', number: '0000000000', holder: POR_CONFIRMAR }],
-    freeShippingFrom: settings.freeShippingFrom ?? 150,
+    freeShippingFrom: settings.freeShippingFrom ?? null,
     shippingZones: settings.shippingZones?.length
       ? settings.shippingZones
       : [
