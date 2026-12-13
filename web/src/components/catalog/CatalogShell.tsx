@@ -669,7 +669,8 @@ export function CatalogShell({
       <div className="mt-6 lg:grid lg:grid-cols-[276px_minmax(0,1fr)] lg:items-start lg:gap-7">
         <aside
           aria-label="Filtros del catálogo"
-          className="catalog-sidebar-scroll hidden rounded-tarjeta bg-blanco p-5 ring-1 ring-tinta/8 shadow-tarjeta lg:sticky lg:top-20 lg:block lg:max-h-[calc(100dvh-6rem)] lg:overflow-y-auto"
+          data-lenis-prevent
+          className="catalog-sidebar-scroll hidden overscroll-contain rounded-tarjeta bg-blanco p-5 ring-1 ring-tinta/8 shadow-tarjeta lg:sticky lg:top-20 lg:block lg:max-h-[calc(100dvh-6rem)] lg:overflow-y-auto"
         >
           {sidebarContent}
         </aside>
@@ -703,7 +704,7 @@ export function CatalogShell({
               <X className="size-5" />
             </button>
           </div>
-          <div className="flex-1 overflow-y-auto px-5 py-4">{sidebarContent}</div>
+          <div data-lenis-prevent className="flex-1 overflow-y-auto overscroll-contain px-5 py-4">{sidebarContent}</div>
           <div className="border-t border-hueso-oscuro bg-hueso/60 p-4">
             <button
               type="button"
