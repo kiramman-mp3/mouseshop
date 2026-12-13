@@ -432,27 +432,46 @@ export function CheckoutForm({
         <section aria-labelledby="pago" className="rounded-tarjeta bg-blanco p-6 ring-1 ring-tinta/8 shadow-tarjeta">
           <h2 id="pago" className="mb-5 text-2xl">Pago</h2>
           <div role="radiogroup" aria-label="Forma de pago" className="grid gap-3 sm:grid-cols-2">
-            {PAYMENTS.filter((p) => (!p.only || p.only === method) && (!p.card || cardEnabled)).map((p) => (
-              <button
-                key={p.value}
-                type="button"
-                role="radio"
-                aria-checked={payment === p.value}
-                onClick={() => setPayment(p.value)}
-                className="flex gap-3 rounded-xl border-2 border-hueso-oscuro p-4 text-left transition aria-checked:border-tinta aria-checked:bg-hueso"
-              >
-                <p.icon className="mt-0.5 size-5 shrink-0" />
-                <span>
-                  <b className="flex items-center gap-2">
-                    {p.label}
-                    {customer?.preferredPaymentMethod === p.value && (
-                      <span className="rounded-full bg-queso px-2 py-0.5 text-[11px] font-bold text-tinta">Preferido</span>
-                    )}
-                  </b>
-                  <span className="text-sm text-raton">{p.value === 'deuna' && deunaApiEnabled ? 'Pagas en la app DeUna! y se confirma solo.' : p.hint}</span>
-                </span>
-              </button>
-            ))}
+            {PAYMENTS.filter((p) => !p.only || p.only === method).map((p) => {
+              const unavailable = Boolean(p.card && !cardEnabled)
+              return (
+                <button
+                  key={p.value}
+                  type="button"
+                  role="radio"
+                  disabled={unavailable}
+                  aria-checked={payment === p.value}
+                  onClick={() => !unavailable && setPayment(p.value)}
+                  className="flex gap-3 rounded-xl border-2 border-hueso-oscuro p-4 text-left transition aria-checked:border-tinta aria-checked:bg-hueso disabled:cursor-not-allowed disabled:opacity-65"
+                >
+                  <p.icon className="mt-0.5 size-5 shrink-0" />
+                  <span>
+                    <b className="flex flex-wrap items-center gap-2">
+                      {p.label}
+                      {p.card && cardEnabled && (
+                        <span className="rounded-full bg-hueso-oscuro px-2 py-0.5 text-[11px] font-bold text-tinta">PayPhone</span>
+                      )}
+                      {unavailable && (
+                        <span className="rounded-full bg-hueso-oscuro px-2 py-0.5 text-[11px] font-semibold text-raton">Requiere token</span>
+                      )}
+                      {p.value === 'deuna' && deunaApiEnabled && (
+                        <span className="rounded-full bg-queso px-2 py-0.5 text-[11px] font-bold text-tinta">Automático</span>
+                      )}
+                      {customer?.preferredPaymentMethod === p.value && !unavailable && (
+                        <span className="rounded-full bg-queso px-2 py-0.5 text-[11px] font-bold text-tinta">Preferido</span>
+                      )}
+                    </b>
+                    <span className="text-sm text-raton">
+                      {unavailable
+                        ? 'Integración lista con PayPhone · se activa al configurar las credenciales del comercio.'
+                        : p.value === 'deuna' && deunaApiEnabled
+                          ? 'Pagas en la app DeUna! o con QR dinámico y se confirma solo.'
+                          : p.hint}
+                    </span>
+                  </span>
+                </button>
+              )
+            })}
           </div>
           {errors.paymentMethod && <p className="mt-2 text-sm font-semibold text-oferta">{errors.paymentMethod}</p>}
 
