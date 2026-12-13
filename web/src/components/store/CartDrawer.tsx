@@ -56,7 +56,7 @@ export function CartDrawer() {
           </div>
         ) : (
           <>
-            <ul className="flex-1 divide-y divide-hueso-oscuro overflow-y-auto px-5">
+            <ul data-lenis-prevent className="flex-1 divide-y divide-hueso-oscuro overflow-y-auto overscroll-contain px-5">
               {items.map((i) => {
                 const key = itemKey(i)
                 return (
