@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { hasRole, isOwner, isStaff, isStaffField, neverField, type Role } from '@/access/roles'
 import { Branches } from '@/collections/Branches'
 import { CashflowEntries } from '@/collections/CashflowEntries'
+import { Customers } from '@/collections/Customers'
 import { InStoreSales } from '@/collections/InStoreSales'
 import { InventoryMovements } from '@/collections/InventoryMovements'
 import { Orders } from '@/collections/Orders'
@@ -79,5 +80,14 @@ describe('control de acceso y permisos', () => {
     expect(Branches.access!.read!({ req: asReq(null) } as AccessArgs)).toBe(true)
     expect(Branches.access!.create!({ req: asReq({ id: 2, role: 'vendedor' }) } as AccessArgs)).toBe(false)
     expect(Branches.access!.create!({ req: asReq({ id: 1, role: 'dueno' }) } as AccessArgs)).toBe(true)
+
+    // Tokens de recuperación de contraseña de clientes nunca son legibles ni editables por API
+    for (const name of ['resetPasswordToken', 'resetPasswordExpires']) {
+      const field = Customers.fields.find((f) => 'name' in f && f.name === name) as {
+        access?: { read?: FieldAccess; update?: FieldAccess }
+      }
+      expect(field.access?.read).toBe(neverField)
+      expect(field.access?.update).toBe(neverField)
+    }
   })
 })
