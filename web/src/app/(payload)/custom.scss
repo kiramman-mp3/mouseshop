@@ -751,3 +751,238 @@
     background: rgba(246, 195, 67, 0.22);
   }
 }
+
+/* Estudio de fotos Mouse Shop (/admin/estudio) */
+.ms-studio {
+  display: grid;
+  gap: 1.25rem;
+}
+.ms-studio__modes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.ms-studio__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(320px, 0.9fr);
+  gap: 1.25rem;
+  align-items: start;
+}
+.ms-studio__controls {
+  display: grid;
+  gap: 1.25rem;
+}
+.ms-studio__preview {
+  position: sticky;
+  top: 1.5rem;
+}
+.ms-studio__drop {
+  display: grid;
+  gap: 0.35rem;
+  place-items: center;
+  text-align: center;
+  padding: 1.6rem 1rem;
+  border: 2px dashed var(--theme-elevation-250);
+  border-radius: 14px;
+  background: var(--theme-elevation-50);
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+
+  strong {
+    font-size: 0.95rem;
+  }
+  span {
+    font-size: 0.8rem;
+    color: var(--theme-elevation-600);
+  }
+  &:hover,
+  &.is-drag {
+    border-color: var(--ms-queso);
+    background: rgba(246, 195, 67, 0.12);
+  }
+}
+.ms-studio__queue {
+  margin-top: 1rem;
+  display: grid;
+  gap: 0.5rem;
+}
+.ms-studio__queue-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--theme-elevation-600);
+}
+.ms-studio__queue ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.ms-studio__queue li {
+  position: relative;
+  width: 68px;
+  height: 68px;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 2px solid var(--theme-elevation-150);
+
+  &.is-active {
+    border-color: var(--ms-queso);
+    box-shadow: 0 0 0 2px rgba(246, 195, 67, 0.35);
+  }
+  > button:first-child {
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+  }
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+}
+.ms-studio__remove {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  border: 0;
+  background: rgba(18, 18, 18, 0.8);
+  color: #fff;
+  font-size: 13px;
+  line-height: 1;
+  cursor: pointer;
+}
+.ms-studio__existing {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--theme-elevation-150);
+  display: grid;
+  gap: 0.6rem;
+}
+.ms-studio__form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.85rem;
+}
+.ms-studio__full {
+  grid-column: 1 / -1;
+}
+.ms-studio__checks {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  padding-top: 0.25rem;
+
+  label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+}
+.ms-studio__check-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.ms-studio__actions-stack {
+  display: grid;
+  gap: 1rem;
+}
+.ms-studio__draft-box {
+  display: grid;
+  gap: 0.75rem;
+  padding: 1rem;
+  border-radius: 12px;
+  background: var(--theme-elevation-50);
+  border: 1px solid var(--theme-elevation-150);
+
+  strong {
+    font-size: 0.9rem;
+  }
+}
+.ms-studio__canvas-wrap {
+  display: grid;
+  place-items: center;
+  padding: 0.75rem;
+  border-radius: 14px;
+  background: repeating-conic-gradient(var(--theme-elevation-100) 0% 25%, var(--theme-elevation-50) 0% 50%) 50% / 20px 20px;
+}
+.ms-studio__canvas {
+  max-width: 100%;
+  max-height: 540px;
+  width: auto;
+  height: auto;
+  border-radius: 10px;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.22);
+}
+.ms-studio__downloads {
+  margin-top: 1rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+.ms-studio__link {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-color: var(--ms-queso);
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+.ms-studio__status {
+  margin-top: 1rem;
+  padding: 0.85rem 1rem;
+  border-radius: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.88rem;
+  font-weight: 600;
+
+  &.is-ok {
+    background: rgba(47, 122, 62, 0.14);
+    border: 1px solid rgba(47, 122, 62, 0.35);
+    color: var(--theme-text);
+  }
+  &.is-err {
+    background: rgba(229, 72, 47, 0.14);
+    border: 1px solid rgba(229, 72, 47, 0.4);
+    color: var(--theme-text);
+  }
+}
+@media (max-width: 1080px) {
+  .ms-studio__grid {
+    grid-template-columns: 1fr;
+  }
+  .ms-studio__preview {
+    position: static;
+  }
+}
+@media (max-width: 640px) {
+  .ms-studio__form-grid {
+    grid-template-columns: 1fr;
+  }
+}

@@ -55,6 +55,7 @@ export default buildConfig({
       views: {
         revision: { Component: '/components/admin/review/ReviewView#ReviewView', path: '/revision' },
         caja: { Component: '/components/admin/pos/CajaView#CajaView', path: '/caja' },
+        estudio: { Component: '/components/admin/studio/EstudioView#EstudioView', path: '/estudio' },
       },
     },
     importMap: {
