@@ -73,7 +73,7 @@ Para el dueño y los vendedores de Mouse Shop, que administran catálogo, invent
 - **Rastreo de guía Servientrega**: `ServientregaTracking.tsx` permite copiar el número de guía con un clic y abrir el rastreador oficial de Servientrega desde `/pedido/<número>`, `/cuenta` y `/miami/seguimiento`.
 - **Ficha técnica de tecnología**: condición (nuevo, sellado, open box, usado), capacidad, porcentaje de batería, ciclos de carga, chip físico o eSIM, estado físico, garantía y accesorios incluidos.
 - **Pedidos desde Miami**: solicitud con enlace o foto, calculadora de estimado, cotización con desglose, anticipo y seguimiento público con código `MIA-XXXXXX` y celular.
-- **Panel administrativo en español**: tablero operativo, control de roles (`dueno` y `vendedor`), revisión rápida en bloque (`/admin/revision`), módulo privado de caja, ventas en local físico con registro de descuentos y Kardex de inventario (`/admin/caja`), alertas de stock bajo, contador de visitas por sesión y avisos automáticos por correo o WhatsApp.
+- **Panel administrativo en español**: tablero operativo, control de roles (`dueno` y `vendedor`), revisión rápida en bloque (`/admin/revision`), **Estudio de fotos con identidad de marca** (`/admin/estudio`, con modo limpio/marca de agua en lote para catálogo, modo flyer/historia `1:1` y `9:16` con precio y tallas para WhatsApp/Instagram, descarga PNG/JPG y guardado directo en Medios o borrador de producto), módulo privado de caja, ventas en local físico con registro de descuentos y Kardex de inventario (`/admin/caja`), alertas de stock bajo, contador de visitas por sesión y avisos automáticos por correo o WhatsApp.
 - **Sistema de diseño documentado**: tokens de color, tipografía (`Alfa Slab One` e `Inter`), elevación y estados definidos en `DESIGN.md` y aplicados con Tailwind CSS 4.
 
 ---
@@ -151,7 +151,7 @@ mouseshop/
     │   ├── app/(payload)/          # Panel /admin, API REST/GraphQL y estilos custom.scss
     │   ├── app/robots.ts           # Generación de robots.txt
     │   ├── collections/            # Productos, categorías, marcas, sucursales, fotos, comprobantes, clientes, pedidos, ventas en local, Kardex, flujo de caja, cupones, Miami y usuarios
-    │   ├── components/admin/       # Tablero de inicio, miniaturas, aviso WhatsApp, revisión rápida (review/) y caja/POS privado (pos/)
+    │   ├── components/admin/       # Tablero de inicio, miniaturas, aviso WhatsApp, revisión rápida (review/), estudio de fotos (studio/) y caja/POS privado (pos/)
     │   ├── components/catalog/     # CatalogView.tsx y CatalogShell.tsx (barra lateral fija + búsqueda superior)
     │   ├── components/home/        # Hero.tsx y BrandMarquee.tsx
     │   ├── components/product/     # Gallery.tsx, Purchase.tsx y ViewTracker.tsx
