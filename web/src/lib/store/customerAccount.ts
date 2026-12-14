@@ -8,12 +8,18 @@ import {
   hashPassword,
   isValidEmail,
   normalizeEmail,
+  PASSWORD_RESET_TTL_MS,
   validatePassword,
   VERIFICATION_TTL_MS,
   verifyPassword,
 } from '../customerAuth'
 import { PROVINCIAS } from '../ecuador'
-import { accountVerificationNotice, accountWelcomeNotice } from '../notifications'
+import {
+  accountVerificationNotice,
+  accountWelcomeNotice,
+  passwordChangedNotice,
+  passwordResetNotice,
+} from '../notifications'
 import { sendNotice } from '../notify'
 
 export type DeliveryMethod = 'servientrega' | 'retiro'
@@ -322,6 +328,130 @@ export async function changeCustomerPassword(
     overrideAccess: true,
   })
   return { ok: true }
+}
+
+/**
+ * Genera un token de recuperación de contraseña de un solo uso (válido por 1 hora)
+ * y envía el correo correspondiente. Siempre responde con mensaje neutral para no revelar correos registrados.
+ */
+export async function requestCustomerPasswordReset(
+  payload: Payload,
+  rawEmail: string,
+): Promise<{ ok: true; devResetUrl?: string | null } | { ok: false; error: string }> {
+  const email = normalizeEmail(rawEmail)
+  if (!isValidEmail(email)) {
+    return { ok: false, error: 'Escribe un correo electrónico válido.' }
+  }
+
+  const { docs } = await payload.find({
+    collection: 'customers',
+    where: { and: [{ email: { equals: email } }, { hasAccount: { equals: true } }] },
+    limit: 1,
+    depth: 0,
+    overrideAccess: true,
+  })
+  const doc = docs[0]
+  if (!doc) {
+    return { ok: true, devResetUrl: null }
+  }
+
+  const resetToken = generateVerificationToken()
+  const resetExpires = new Date(Date.now() + PASSWORD_RESET_TTL_MS).toISOString()
+
+  await payload.update({
+    collection: 'customers',
+    id: doc.id,
+    data: {
+      resetPasswordToken: resetToken,
+      resetPasswordExpires: resetExpires,
+    },
+    depth: 0,
+    overrideAccess: true,
+  })
+
+  const resetUrl = `${site()}/cuenta/restablecer?token=${resetToken}`
+  void sendNotice(payload, email, passwordResetNotice({ customerName: doc.name, url: resetUrl }))
+
+  return {
+    ok: true,
+    devResetUrl: isLocalNoSmtp() ? `/cuenta/restablecer?token=${resetToken}` : null,
+  }
+}
+
+export async function validatePasswordResetToken(
+  payload: Payload,
+  token: string,
+): Promise<{ valid: true; email: string } | { valid: false; error: string }> {
+  const clean = token.trim()
+  if (!/^[a-f0-9]{64}$/.test(clean)) {
+    return { valid: false, error: 'El enlace de recuperación no es válido.' }
+  }
+
+  const { docs } = await payload.find({
+    collection: 'customers',
+    where: { and: [{ resetPasswordToken: { equals: clean } }, { hasAccount: { equals: true } }] },
+    limit: 1,
+    depth: 0,
+    overrideAccess: true,
+  })
+  const doc = docs[0]
+  if (!doc) {
+    return { valid: false, error: 'Este enlace ya fue usado o no es válido. Solicita uno nuevo.' }
+  }
+  if (!doc.resetPasswordExpires || new Date(doc.resetPasswordExpires).getTime() < Date.now()) {
+    return { valid: false, error: 'Este enlace venció (dura 1 hora). Solicita uno nuevo para restablecer tu contraseña.' }
+  }
+  return { valid: true, email: doc.email ?? '' }
+}
+
+export async function resetCustomerPasswordWithToken(
+  payload: Payload,
+  input: { token: string; newPassword: string },
+): Promise<AuthActionResult> {
+  const clean = input.token.trim()
+  if (!/^[a-f0-9]{64}$/.test(clean)) {
+    return { ok: false, error: 'El enlace de recuperación no es válido.' }
+  }
+
+  const passErr = validatePassword(input.newPassword)
+  if (passErr) {
+    return { ok: false, error: passErr, fieldErrors: { password: passErr } }
+  }
+
+  const { docs } = await payload.find({
+    collection: 'customers',
+    where: { and: [{ resetPasswordToken: { equals: clean } }, { hasAccount: { equals: true } }] },
+    limit: 1,
+    depth: 0,
+    overrideAccess: true,
+  })
+  const doc = docs[0]
+  if (!doc) {
+    return { ok: false, error: 'Este enlace ya fue usado o no es válido. Solicita uno nuevo.' }
+  }
+  if (!doc.resetPasswordExpires || new Date(doc.resetPasswordExpires).getTime() < Date.now()) {
+    return { ok: false, error: 'Este enlace venció. Solicita uno nuevo para cambiar tu contraseña.' }
+  }
+
+  const updated = await payload.update({
+    collection: 'customers',
+    id: doc.id,
+    data: {
+      passwordHash: hashPassword(input.newPassword),
+      resetPasswordToken: null,
+      resetPasswordExpires: null,
+    },
+    depth: 0,
+    overrideAccess: true,
+  })
+
+  void sendNotice(
+    payload,
+    updated.email,
+    passwordChangedNotice({ customerName: updated.name, accountUrl: `${site()}/cuenta` }),
+  )
+
+  return { ok: true, customer: toCustomerAccountView(updated) }
 }
 
 const VALID_DELIVERY: DeliveryMethod[] = ['servientrega', 'retiro']

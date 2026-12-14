@@ -11,6 +11,7 @@ import * as migration_20261207_142223_payment_proofs_collection from './20261207
 import * as migration_20261213_023638_customer_accounts from './20261213_023638_customer_accounts';
 import * as migration_20261213_180000_pos_inventory_cashflow from './20261213_180000_pos_inventory_cashflow';
 import * as migration_20261213_190000_branches_and_availability from './20261213_190000_branches_and_availability';
+import * as migration_20261214_162500_customer_password_reset from './20261214_162500_customer_password_reset';
 
 export const migrations = [
   {
@@ -77,5 +78,10 @@ export const migrations = [
     up: migration_20261213_190000_branches_and_availability.up,
     down: migration_20261213_190000_branches_and_availability.down,
     name: '20261213_190000_branches_and_availability'
+  },
+  {
+    up: migration_20261214_162500_customer_password_reset.up,
+    down: migration_20261214_162500_customer_password_reset.down,
+    name: '20261214_162500_customer_password_reset'
   },
 ];

@@ -325,6 +325,8 @@ export interface Customer {
   passwordHash?: string | null;
   verificationToken?: string | null;
   verificationExpires?: string | null;
+  resetPasswordToken?: string | null;
+  resetPasswordExpires?: string | null;
   notes?: string | null;
   updatedAt: string;
   createdAt: string;
@@ -1128,6 +1130,8 @@ export interface CustomersSelect<T extends boolean = true> {
   passwordHash?: T;
   verificationToken?: T;
   verificationExpires?: T;
+  resetPasswordToken?: T;
+  resetPasswordExpires?: T;
   notes?: T;
   updatedAt?: T;
   createdAt?: T;

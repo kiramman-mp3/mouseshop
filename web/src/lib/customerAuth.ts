@@ -3,6 +3,7 @@ import { createHmac, randomBytes, scryptSync, timingSafeEqual } from 'crypto'
 export const CUSTOMER_SESSION_COOKIE = 'ms_customer_session'
 export const SESSION_MAX_AGE_SECONDS = 60 * 60 * 24 * 30 // 30 días
 export const VERIFICATION_TTL_MS = 1000 * 60 * 60 * 24 // 24 horas
+export const PASSWORD_RESET_TTL_MS = 1000 * 60 * 60 // 1 hora
 
 const SCRYPT_KEYLEN = 64
 
