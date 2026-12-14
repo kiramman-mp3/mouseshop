@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation'
 import type { AdminViewServerProps } from 'payload'
 
 import { hasRole, type Role } from '@/access/roles'
+import { activeAiProvider } from '@/lib/aiStudio'
 import { mediaUrl } from '@/lib/store/media'
 import type { Brand, Category, Media } from '@/payload-types'
 
@@ -114,6 +115,8 @@ export async function EstudioView({ initPageResult, params, searchParams }: Admi
           categories={categories}
           brands={brands}
           whatsapp={settings.whatsapp || '0996440430'}
+          aiProvider={activeAiProvider()}
+          siteUrl={process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'}
         />
       </section>
     </DefaultTemplate>

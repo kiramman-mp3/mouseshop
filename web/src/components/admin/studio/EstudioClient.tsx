@@ -3,6 +3,7 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState, useTransition } from 'react'
 
+import type { AiProvider } from '@/lib/aiStudio'
 import {
   buildExportFilename,
   type CatalogFormat,
@@ -18,6 +19,7 @@ import {
 } from '@/lib/studio'
 
 import { createDraftProductFromStudio, saveStudioMedia, type StudioSaveResult } from './actions'
+import { AiModelPanel } from './AiModelPanel'
 import { renderStudioCanvas, type StudioRenderConfig } from './renderCanvas'
 
 export type StudioProductOption = {
@@ -40,6 +42,7 @@ type QueuedPhoto = {
   id: string
   name: string
   url: string
+  file?: File
   revokeOnCleanup: boolean
 }
 
@@ -78,17 +81,22 @@ export function EstudioClient({
   categories,
   brands,
   whatsapp,
+  aiProvider,
+  siteUrl,
 }: {
   products: StudioProductOption[]
   categories: StudioOption[]
   brands: StudioOption[]
   whatsapp: string
+  aiProvider: AiProvider
+  siteUrl: string
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
   const logoCacheRef = useRef<Partial<Record<WatermarkStyle, HTMLImageElement>>>({})
   const photoCacheRef = useRef<Record<string, HTMLImageElement>>({})
 
+  const [activeTab, setActiveTab] = useState<'catalogo' | 'flyer' | 'ia'>('catalogo')
   const [queue, setQueue] = useState<QueuedPhoto[]>([])
   const [activePhotoId, setActivePhotoId] = useState<string | null>(null)
   const [selectedProductId, setSelectedProductId] = useState<string>('')
@@ -181,12 +189,13 @@ export function EstudioClient({
 
   // Redibuja el lienzo cada vez que cambia configuración, foto o logo
   useEffect(() => {
+    if (activeTab === 'ia') return
     const canvas = canvasRef.current
     if (!canvas) return
     const photoImg = activePhoto ? (photoCacheRef.current[activePhoto.url] ?? null) : null
     const logoImg = logoCacheRef.current[cfg.watermarkStyle] ?? null
     renderStudioCanvas(canvas, photoImg, logoImg, cfg)
-  }, [cfg, activePhoto, renderTick])
+  }, [cfg, activePhoto, renderTick, activeTab])
 
   const addFiles = useCallback((files: FileList | File[]) => {
     const valid = Array.from(files).filter((f) => f.type.startsWith('image/'))
@@ -195,10 +204,20 @@ export function EstudioClient({
       id: `${Date.now()}-${idx}-${Math.random().toString(36).slice(2, 7)}`,
       name: f.name.replace(/\.[^.]+$/, ''),
       url: URL.createObjectURL(f),
+      file: f,
       revokeOnCleanup: true,
     }))
     setQueue((prev) => [...prev, ...entries])
     setActivePhotoId((prev) => prev ?? entries[0].id)
+    setStatus(null)
+  }, [])
+
+  const sendAiResultToStudio = useCallback((dataUrl: string, label: string, targetMode: 'catalogo' | 'flyer') => {
+    const entryId = `ai-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`
+    setQueue((prev) => [{ id: entryId, name: label, url: dataUrl, revokeOnCleanup: false }, ...prev])
+    setActivePhotoId(entryId)
+    setCfg((prev) => ({ ...prev, mode: targetMode }))
+    setActiveTab(targetMode)
     setStatus(null)
   }, [])
 
@@ -354,23 +373,50 @@ export function EstudioClient({
         <button
           type="button"
           role="tab"
-          aria-selected={cfg.mode === 'catalogo'}
-          className={`ms-review__tab${cfg.mode === 'catalogo' ? ' is-active' : ''}`}
-          onClick={() => update('mode', 'catalogo' as StudioMode)}
+          aria-selected={activeTab === 'catalogo'}
+          className={`ms-review__tab${activeTab === 'catalogo' ? ' is-active' : ''}`}
+          onClick={() => {
+            setActiveTab('catalogo')
+            update('mode', 'catalogo' as StudioMode)
+          }}
         >
           1. Catálogo limpio (marca de agua / lote)
         </button>
         <button
           type="button"
           role="tab"
-          aria-selected={cfg.mode === 'flyer'}
-          className={`ms-review__tab${cfg.mode === 'flyer' ? ' is-active' : ''}`}
-          onClick={() => update('mode', 'flyer' as StudioMode)}
+          aria-selected={activeTab === 'flyer'}
+          className={`ms-review__tab${activeTab === 'flyer' ? ' is-active' : ''}`}
+          onClick={() => {
+            setActiveTab('flyer')
+            update('mode', 'flyer' as StudioMode)
+          }}
         >
           2. Flyer / Historia (WhatsApp · Instagram)
         </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeTab === 'ia'}
+          className={`ms-review__tab${activeTab === 'ia' ? ' is-active' : ''}`}
+          onClick={() => setActiveTab('ia')}
+        >
+          3. Modelaje con IA (Gratis · 4 ángulos)
+        </button>
       </div>
 
+      {activeTab === 'ia' ? (
+        <AiModelPanel
+          aiProvider={aiProvider}
+          siteUrl={siteUrl}
+          referenceUrl={activePhoto?.url ?? null}
+          referenceFile={activePhoto?.file ?? null}
+          defaultDescription={[cfg.brand, cfg.title].filter(Boolean).join(' ')}
+          selectedProductId={selectedProductId}
+          onReferenceUpload={(files) => addFiles(files)}
+          onSendToStudio={sendAiResultToStudio}
+        />
+      ) : (
       <div className="ms-studio__grid">
         {/* Columna izquierda: carga, selección y controles */}
         <div className="ms-studio__controls">
@@ -860,6 +906,7 @@ export function EstudioClient({
           </div>
         </aside>
       </div>
+      )}
     </div>
   )
 }
