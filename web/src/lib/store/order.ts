@@ -18,6 +18,8 @@ export type PricedLine = {
   quantity: number
   unitPrice: number
   total: number
+  madeToOrder: boolean
+  leadTime: string | null
 }
 
 export type PricedCart = {
@@ -83,12 +85,27 @@ export async function priceCart(
       problems.push(`"${product.name}" no tiene precio en línea: pregúntalo por WhatsApp.`)
       continue
     }
-    const variant = (product.variants ?? []).find((v) => v.id === l.variantId)
+    const madeToOrder = Boolean(product.madeToOrder)
+    const variants = product.variants ?? []
+    const variant = variants.find((v) => v.id === l.variantId)
     if (!variant) {
+      if (madeToOrder && variants.length === 0 && l.variantId == null) {
+        lines.push({
+          product,
+          variantId: null,
+          variantLabel: null,
+          quantity: l.quantity,
+          unitPrice: price,
+          total: round2(price * l.quantity),
+          madeToOrder: true,
+          leadTime: product.leadTime?.trim() || null,
+        })
+        continue
+      }
       problems.push(`La talla elegida de "${product.name}" ya no existe.`)
       continue
     }
-    if ((variant.stock ?? 0) < l.quantity) {
+    if (!madeToOrder && (variant.stock ?? 0) < l.quantity) {
       problems.push(variant.stock ? `De "${product.name}" solo quedan ${variant.stock} en esa talla.` : `"${product.name}" se agotó en esa talla.`)
       continue
     }
@@ -99,6 +116,8 @@ export async function priceCart(
       quantity: l.quantity,
       unitPrice: price,
       total: round2(price * l.quantity),
+      madeToOrder,
+      leadTime: madeToOrder ? product.leadTime?.trim() || null : null,
     })
   }
 
@@ -236,12 +255,15 @@ export async function placeOrder(payload: Payload, input: CheckoutInput): Promis
       throw new StockError(priced.problems[0] ?? 'Revisa tu carrito: algo cambió.')
     }
 
-    const stockChanges = await adjustStock(
-      payload,
-      req,
-      priced.lines.map((l) => ({ productId: l.product.id, variantId: l.variantId, quantity: l.quantity })),
-      -1,
-    )
+    const stockLines = priced.lines.filter((l) => !l.madeToOrder && Boolean(l.variantId))
+    const stockChanges = stockLines.length
+      ? await adjustStock(
+          payload,
+          req,
+          stockLines.map((l) => ({ productId: l.product.id, variantId: l.variantId, quantity: l.quantity })),
+          -1,
+        )
+      : []
 
     const phone = normalizeEcuadorMobile(input.phone)!
     const customerData = {
@@ -279,7 +301,15 @@ export async function placeOrder(payload: Payload, input: CheckoutInput): Promis
     }
 
     const accessToken = randomBytes(16).toString('hex')
-    const notes = [input.notes?.trim(), priced.shipping.toCoordinate ? 'Envío a coordinar: la provincia no tiene tarifa configurada.' : null]
+    const madeToOrderLines = priced.lines.filter((l) => l.madeToOrder)
+    const madeToOrderNote = madeToOrderLines.length
+      ? `Incluye productos bajo pedido (${madeToOrderLines.map((l) => `${l.product.name}${l.leadTime ? `: ${l.leadTime}` : ''}`).join(', ')}).`
+      : null
+    const notes = [
+      input.notes?.trim(),
+      madeToOrderNote,
+      priced.shipping.toCoordinate ? 'Envío a coordinar: la provincia no tiene tarifa configurada.' : null,
+    ]
       .filter(Boolean)
       .join('\n')
 
@@ -293,6 +323,7 @@ export async function placeOrder(payload: Payload, input: CheckoutInput): Promis
           variantId: l.variantId ?? undefined,
           quantity: l.quantity,
           unitPrice: l.unitPrice,
+          madeToOrder: l.madeToOrder,
         })),
         shippingCost: priced.shipping.cost,
         discount: priced.discount,
@@ -307,7 +338,7 @@ export async function placeOrder(payload: Payload, input: CheckoutInput): Promis
         },
         status: 'pendiente',
         notes: notes || undefined,
-        stockReserved: true,
+        stockReserved: stockChanges.length > 0,
         accessToken,
       },
       req,
