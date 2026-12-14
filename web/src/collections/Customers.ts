@@ -129,6 +129,19 @@ export const Customers: CollectionConfig = {
       access: { read: neverField, update: neverField },
       admin: { hidden: true },
     },
+    {
+      name: 'resetPasswordToken',
+      type: 'text',
+      index: true,
+      access: { read: neverField, update: neverField },
+      admin: { hidden: true },
+    },
+    {
+      name: 'resetPasswordExpires',
+      type: 'date',
+      access: { read: neverField, update: neverField },
+      admin: { hidden: true },
+    },
     { name: 'notes', label: 'Notas internas', type: 'textarea' },
   ],
 }

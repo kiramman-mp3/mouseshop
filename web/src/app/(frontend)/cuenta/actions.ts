@@ -9,7 +9,9 @@ import {
   deleteCustomerAddress,
   loginCustomerAccount,
   registerCustomerAccount,
+  requestCustomerPasswordReset,
   resendCustomerVerification,
+  resetCustomerPasswordWithToken,
   saveCustomerAddress,
   setDefaultCustomerAddress,
   updateCustomerPreferences,
@@ -27,6 +29,7 @@ export type AccountFormState = {
   fieldErrors?: Record<string, string>
   customer?: CustomerAccountView
   devVerificationUrl?: string | null
+  devResetUrl?: string | null
 } | null
 
 export async function loginAction(_: AccountFormState, formData: FormData): Promise<AccountFormState> {
@@ -73,6 +76,40 @@ export async function logoutAction() {
   await clearCustomerSessionCookie()
   revalidatePath('/', 'layout')
   redirect('/')
+}
+
+export async function requestPasswordResetAction(_: AccountFormState, formData: FormData): Promise<AccountFormState> {
+  const email = String(formData.get('email') ?? '')
+  const payload = await getPayloadClient()
+  const res = await requestCustomerPasswordReset(payload, email)
+  if (!res.ok) return { ok: false, error: res.error, fieldErrors: { email: res.error } }
+  return {
+    ok: true,
+    message: 'Si existe una cuenta registrada con ese correo, te enviamos un enlace para restablecer tu contraseña (válido por 1 hora).',
+    devResetUrl: res.devResetUrl ?? null,
+  }
+}
+
+export async function resetPasswordAction(_: AccountFormState, formData: FormData): Promise<AccountFormState> {
+  const token = String(formData.get('token') ?? '')
+  const password = String(formData.get('password') ?? '')
+  const confirmPassword = String(formData.get('confirmPassword') ?? '')
+
+  if (password !== confirmPassword) {
+    return {
+      ok: false,
+      error: 'Las contraseñas no coinciden.',
+      fieldErrors: { confirmPassword: 'Las contraseñas deben coincidir.' },
+    }
+  }
+
+  const payload = await getPayloadClient()
+  const res = await resetCustomerPasswordWithToken(payload, { token, newPassword: password })
+  if (!res.ok) return { ok: false, error: res.error, fieldErrors: res.fieldErrors }
+
+  await setCustomerSessionCookie(res.customer.id)
+  revalidatePath('/', 'layout')
+  redirect('/cuenta?clave=actualizada')
 }
 
 export async function resendVerificationAction(): Promise<AccountFormState> {

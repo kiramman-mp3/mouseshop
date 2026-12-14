@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest'
 
-import { miamiNotice, noticeHtml, noticeText, orderNotice, storeAlert } from '@/lib/notifications'
+import {
+  miamiNotice,
+  noticeHtml,
+  noticeText,
+  orderNotice,
+  passwordChangedNotice,
+  passwordResetNotice,
+  storeAlert,
+} from '@/lib/notifications'
 
 describe('avisos', () => {
   it('arma el aviso de un pedido enviado con la guía y el enlace', () => {
@@ -43,5 +51,16 @@ describe('avisos', () => {
     const html = noticeHtml(orderNotice({ orderNumber: 'MS-1', status: 'pagado', customerName: '<script>x</script>' }))
     expect(html).not.toContain('<script>')
     expect(html).toContain('&lt;script&gt;')
+  })
+
+  it('arma el correo de recuperación y confirmación de cambio de contraseña', () => {
+    const reset = passwordResetNotice({ customerName: 'Sofía López', url: 'https://mouseshop.ec/cuenta/restablecer?token=abc' })
+    expect(reset.subject).toMatch(/Restablece tu contraseña/)
+    expect(noticeText(reset)).toContain('Hola, Sofía.')
+    expect(noticeText(reset)).toContain('https://mouseshop.ec/cuenta/restablecer?token=abc')
+
+    const changed = passwordChangedNotice({ customerName: 'Sofía López', accountUrl: 'https://mouseshop.ec/cuenta' })
+    expect(changed.subject).toMatch(/contraseña.*actualizada/i)
+    expect(noticeText(changed)).toContain('https://mouseshop.ec/cuenta')
   })
 })

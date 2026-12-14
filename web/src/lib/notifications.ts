@@ -134,6 +134,33 @@ export function accountWelcomeNotice(data: { customerName?: string | null; accou
   }
 }
 
+/** Correo con enlace de un solo uso para restablecer la contraseña de un cliente. */
+export function passwordResetNotice(data: { customerName?: string | null; url: string }): Notice {
+  const hi = firstName(data.customerName)
+  return {
+    subject: 'Restablece tu contraseña de Mouse Shop',
+    lines: [
+      `${hi ? `Hola, ${hi}. ` : ''}Recibimos una solicitud para cambiar la contraseña de tu cuenta en Mouse Shop.`,
+      'Haz clic en el botón de abajo para elegir una contraseña nueva. Este enlace vence en 1 hora y solo se puede usar una vez.',
+      'Si no pediste este cambio, puedes ignorar este correo y tu contraseña actual seguirá igual.',
+    ],
+    cta: { label: 'Restablecer contraseña', url: data.url },
+  }
+}
+
+/** Aviso de seguridad enviado cuando el cliente cambia su contraseña con el enlace de recuperación. */
+export function passwordChangedNotice(data: { customerName?: string | null; accountUrl: string }): Notice {
+  const hi = firstName(data.customerName)
+  return {
+    subject: 'Tu contraseña de Mouse Shop fue actualizada',
+    lines: [
+      `${hi ? `Hola, ${hi}. ` : ''}Te confirmamos que la contraseña de tu cuenta en Mouse Shop se actualizó correctamente.`,
+      'Si no realizaste este cambio, escríbenos por WhatsApp de inmediato para ayudarte.',
+    ],
+    cta: { label: 'Ir a mi cuenta', url: data.accountUrl },
+  }
+}
+
 /** Texto plano (para WhatsApp y para la versión de texto del correo). */
 export function noticeText(n: Notice): string {
   return [...n.lines, n.cta ? `${n.cta.label}: ${n.cta.url}` : ''].filter(Boolean).join('\n')

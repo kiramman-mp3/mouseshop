@@ -320,7 +320,7 @@ La guía completa para publicar en el dominio propio del negocio está en `docs/
 | `/catalogo` y `/catalogo/<categoría>` | Catálogo con barra lateral fija (`?sucursal=`, `?talla=`, `?marca=`, `?publico=`, `?min=`, `?max=`, `?conprecio=1`, `?oferta=1`, `?orden=`), buscador superior (`?q=`) y paginación |
 | `/producto/<slug>` | Ficha del producto, galería con zoom, selector de talla y ficha técnica de tecnología |
 | `/checkout` | Finalizar compra como invitado o con cuenta, direcciones guardadas, envío dinámico por provincia y métodos de pago |
-| `/cuenta`, `/cuenta/entrar`, `/cuenta/crear`, `/cuenta/verificar` | Portal del cliente: registro, inicio de sesión, verificación de correo, direcciones, preferencias e historial de pedidos |
+| `/cuenta`, `/cuenta/entrar`, `/cuenta/crear`, `/cuenta/recuperar`, `/cuenta/restablecer`, `/cuenta/verificar` | Portal del cliente: registro, inicio de sesión, recuperación de contraseña, verificación de correo, direcciones, preferencias e historial de pedidos |
 | `/pedido/<número>?t=<token>` | Estado del pedido, pago con tarjeta o DeUna!, subida de comprobante y rastreo de guía Servientrega |
 | `/miami` | Formulario de encargos desde Miami con calculadora de estimado |
 | `/miami/seguimiento` | Seguimiento de solicitudes de Miami con código y celular, incluyendo guía Servientrega |
@@ -439,7 +439,7 @@ El detalle completo está en `docs/plan-implementacion.md` y `DECISIONES.md`: pr
 
 | Nombre | Commits |
 |---|---|
-| Johan Rodríguez | 308 |
+| Johan Rodríguez | 313 |
 
 ---
 
