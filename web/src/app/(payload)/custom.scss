@@ -986,3 +986,240 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* Modelaje con IA dentro de /admin/estudio */
+.ms-ai {
+  display: grid;
+  gap: 1.25rem;
+}
+.ms-ai__banner {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem 1.25rem;
+  border-radius: 14px;
+  background: rgba(246, 195, 67, 0.14);
+  border: 1px solid rgba(246, 195, 67, 0.45);
+
+  strong {
+    display: block;
+    font-size: 0.98rem;
+  }
+  p {
+    margin: 0.25rem 0 0;
+    font-size: 0.84rem;
+    color: var(--theme-elevation-700);
+    max-width: 58rem;
+  }
+}
+.ms-ai__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.15fr);
+  gap: 1.25rem;
+  align-items: start;
+}
+.ms-ai__ref {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.9rem;
+}
+.ms-ai__ref-thumb {
+  width: 84px;
+  height: 84px;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--theme-elevation-200);
+  background: var(--theme-elevation-50);
+  display: grid;
+  place-items: center;
+  font-size: 0.75rem;
+  color: var(--theme-elevation-500);
+  flex-shrink: 0;
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+.ms-ai__ref-body {
+  display: grid;
+  gap: 0.35rem;
+  justify-items: start;
+}
+.ms-ai__garments {
+  margin-top: 0.9rem;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.55rem;
+}
+.ms-ai__garment {
+  display: grid;
+  gap: 0.15rem;
+  text-align: left;
+  padding: 0.7rem 0.85rem;
+  border-radius: 12px;
+  border: 1px solid var(--theme-elevation-200);
+  background: var(--theme-elevation-50);
+  color: var(--theme-text);
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+
+  strong {
+    font-size: 0.86rem;
+  }
+  span {
+    font-size: 0.76rem;
+    color: var(--theme-elevation-600);
+  }
+  &.is-active {
+    border-color: #121212;
+    background: rgba(246, 195, 67, 0.25);
+  }
+}
+.ms-ai__tones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+.ms-ai__tone {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.35rem 0.7rem;
+  border-radius: 999px;
+  border: 1px solid var(--theme-elevation-200);
+  background: var(--theme-elevation-0);
+  color: var(--theme-text);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+
+  &.is-active {
+    border-color: #121212;
+    background: rgba(246, 195, 67, 0.28);
+  }
+}
+.ms-ai__swatch {
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(0, 0, 0, 0.25);
+  flex-shrink: 0;
+}
+.ms-ai__angles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.55rem;
+}
+.ms-ai__angle {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.65rem 0.8rem;
+  border-radius: 10px;
+  border: 1px solid var(--theme-elevation-200);
+  background: var(--theme-elevation-50);
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+
+  input {
+    width: 1rem;
+    height: 1rem;
+    accent-color: #121212;
+  }
+  &.is-on {
+    border-color: var(--ms-queso);
+    background: rgba(246, 195, 67, 0.22);
+  }
+}
+.ms-ai__empty {
+  padding: 3rem 1.25rem;
+  text-align: center;
+  border: 2px dashed var(--theme-elevation-150);
+  border-radius: 14px;
+  display: grid;
+  gap: 0.5rem;
+}
+.ms-ai__results {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+.ms-ai__card {
+  display: grid;
+  gap: 0.65rem;
+  padding: 0.75rem;
+  border-radius: 14px;
+  border: 1px solid var(--theme-elevation-150);
+  background: var(--theme-elevation-50);
+}
+.ms-ai__card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5rem;
+  font-size: 0.86rem;
+}
+.ms-ai__card-img {
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--theme-elevation-100);
+  aspect-ratio: 3 / 4;
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+}
+.ms-ai__card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+
+  .ms-btn {
+    height: 2rem;
+    padding: 0 0.75rem;
+    font-size: 0.78rem;
+  }
+}
+.ms-ai__vton-links {
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--theme-elevation-150);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.65rem;
+  font-size: 0.82rem;
+  color: var(--theme-elevation-600);
+
+  > div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    color: var(--theme-text);
+  }
+}
+@media (max-width: 1120px) {
+  .ms-ai__grid {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 640px) {
+  .ms-ai__garments,
+  .ms-ai__angles,
+  .ms-ai__results {
+    grid-template-columns: 1fr;
+  }
+}
