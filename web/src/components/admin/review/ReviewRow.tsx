@@ -19,6 +19,8 @@ export type ReviewRowProduct = {
   status: string
   views: number
   branchIds: number[]
+  madeToOrder: boolean
+  leadTime: string | null
   variants: { id: string; label: string; stock: number }[]
 }
 
@@ -39,6 +41,8 @@ export function ReviewRow({ product, branches = [] }: { product: ReviewRowProduc
     status: product.status,
     stocks: Object.fromEntries(product.variants.map((v) => [v.id, String(v.stock)])),
     branchIds: product.branchIds,
+    madeToOrder: product.madeToOrder,
+    leadTime: product.leadTime ?? '',
   }
   const [values, setValues] = useState(initial)
   const [saved, setSaved] = useState(initial)
@@ -75,26 +79,42 @@ export function ReviewRow({ product, branches = [] }: { product: ReviewRowProduc
           {product.category ?? 'Sin categoría'}
           {product.views > 0 ? ` · ${product.views} visita${product.views === 1 ? '' : 's'}` : ''}
         </span>
-        {branches.length > 0 && (
-          <div className="ms-review__branches" aria-label="Sucursales disponibles">
-            {branches.map((b) => {
-              const checked = (values.branchIds ?? []).includes(b.id)
-              return (
-                <label key={b.id} className={`ms-review__branch${checked ? ' is-on' : ''}`}>
-                  <input
-                    type="checkbox"
-                    checked={checked}
-                    onChange={(e) => {
-                      const prev = values.branchIds ?? []
-                      const next = e.target.checked ? [...prev, b.id] : prev.filter((id) => id !== b.id)
-                      setValues({ ...values, branchIds: next })
-                    }}
-                  />
-                  <span>{b.name}</span>
-                </label>
-              )
-            })}
-          </div>
+        <div className="ms-review__branches" aria-label="Sucursales y bajo pedido">
+          {branches.map((b) => {
+            const checked = (values.branchIds ?? []).includes(b.id)
+            return (
+              <label key={b.id} className={`ms-review__branch${checked ? ' is-on' : ''}`}>
+                <input
+                  type="checkbox"
+                  checked={checked}
+                  onChange={(e) => {
+                    const prev = values.branchIds ?? []
+                    const next = e.target.checked ? [...prev, b.id] : prev.filter((id) => id !== b.id)
+                    setValues({ ...values, branchIds: next })
+                  }}
+                />
+                <span>{b.name}</span>
+              </label>
+            )
+          })}
+          <label className={`ms-review__branch${values.madeToOrder ? ' is-on' : ''}`}>
+            <input
+              type="checkbox"
+              checked={Boolean(values.madeToOrder)}
+              onChange={(e) => setValues({ ...values, madeToOrder: e.target.checked })}
+            />
+            <span>Bajo pedido</span>
+          </label>
+        </div>
+        {values.madeToOrder && (
+          <input
+            type="text"
+            placeholder="Plazo: ej. 7 a 12 días hábiles"
+            aria-label="Tiempo estimado bajo pedido"
+            value={values.leadTime ?? ''}
+            onChange={(e) => setValues({ ...values, leadTime: e.target.value })}
+            style={{ marginTop: '0.35rem', height: '1.9rem', fontSize: '0.78rem' }}
+          />
         )}
       </div>
 
