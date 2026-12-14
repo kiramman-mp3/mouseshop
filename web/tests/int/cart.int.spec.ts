@@ -34,6 +34,17 @@ describe('carrito', () => {
     expect(addItem([], item({ maxStock: 0 }))).toEqual([])
   })
 
+  it('permite agregar y sumar productos bajo pedido aunque el stock físico sea 0', () => {
+    let items = addItem([], item({ maxStock: 0, madeToOrder: true, leadTime: '7 a 12 días hábiles', quantity: 1 }))
+    expect(items).toHaveLength(1)
+    expect(items[0].quantity).toBe(1)
+    const key = itemKey(items[0])
+    items = setQuantity(items, key, 3)
+    expect(items[0].quantity).toBe(3)
+    items = setQuantity(items, key, 25)
+    expect(items[0].quantity).toBe(10)
+  })
+
   it('cambia la cantidad, y en 0 lo quita', () => {
     const items = addItem([], item())
     const key = itemKey(items[0])

@@ -26,9 +26,12 @@ export const simLabels: Record<string, string> = {
   'no-aplica': 'No aplica',
 }
 
+export const DEFAULT_LEAD_TIME = '7 a 12 días hábiles'
+
 export const totalStock = (p: Pick<Product, 'variants'>) => (p.variants ?? []).reduce((sum, v) => sum + (v.stock ?? 0), 0)
 
-export const isSoldOut = (p: Pick<Product, 'variants' | 'status'>) => p.status === 'agotado' || totalStock(p) <= 0
+export const isSoldOut = (p: Pick<Product, 'variants' | 'status'> & { madeToOrder?: boolean | null }) =>
+  p.status === 'agotado' || (!p.madeToOrder && totalStock(p) <= 0)
 
 /** Precio que paga el cliente (oferta si existe). */
 export const effectivePrice = (p: Pick<Product, 'price' | 'salePrice'>) =>
@@ -47,7 +50,7 @@ export const branchNames = (branches: Product['branches']): string[] =>
 export type ProductCardInput = Pick<
   Product,
   'slug' | 'name' | 'brand' | 'images' | 'price' | 'salePrice' | 'status' | 'variants'
-> & { branches?: Product['branches'] }
+> & { branches?: Product['branches']; madeToOrder?: boolean | null; leadTime?: string | null }
 
 export function toCard(p: ProductCardInput) {
   const image = firstImage(p.images, 'card') ?? { src: '/brand/mouseshop-sello.svg', alt: p.name }
@@ -60,6 +63,8 @@ export function toCard(p: ProductCardInput) {
     price: p.price ?? null,
     salePrice: p.salePrice ?? null,
     soldOut: isSoldOut(p),
+    madeToOrder: Boolean(p.madeToOrder),
+    leadTime: p.leadTime?.trim() || null,
     // El aviso de pocas unidades se muestra en la ficha, por talla; en la tarjeta sería ruido.
     stockLeft: null,
     // Evita estampar "Nuevo" sobre todo el catálogo; las novedades se destacan por sección y orden.

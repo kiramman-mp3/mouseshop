@@ -45,6 +45,8 @@ export default async function ProductPage({ params }: Props) {
   const category = categoryOf(p.category)
   const parent = category?.parent && typeof category.parent === 'object' ? category.parent : null
   const soldOut = isSoldOut(p)
+  const madeToOrder = Boolean(p.madeToOrder)
+  const leadTime = p.leadTime?.trim() || null
   const price = effectivePrice(p)
   const site = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'
 
@@ -82,7 +84,11 @@ export default async function ProductPage({ params }: Props) {
             '@type': 'Offer',
             priceCurrency: 'USD',
             price,
-            availability: soldOut ? 'https://schema.org/OutOfStock' : 'https://schema.org/InStock',
+            availability: soldOut
+              ? 'https://schema.org/OutOfStock'
+              : madeToOrder
+                ? 'https://schema.org/PreOrder'
+                : 'https://schema.org/InStock',
             url: `${site}/producto/${p.slug}`,
           }
         : undefined,
@@ -123,6 +129,7 @@ export default async function ProductPage({ params }: Props) {
                   {brand}
                 </Link>
               )}
+              {madeToOrder && !soldOut && <Badge tone="pedido">Bajo pedido</Badge>}
               {tech?.condition && <Badge tone={tech.condition === 'usado' ? 'neutro' : 'nuevo'}>{conditionLabels[tech.condition]}</Badge>}
               {p.audience && <Badge>{audienceLabels[p.audience]}</Badge>}
             </div>
@@ -136,9 +143,11 @@ export default async function ProductPage({ params }: Props) {
             variants={(p.variants ?? []).map((v) => ({ id: v.id ?? '', size: v.size ?? null, color: v.color ?? null, stock: v.stock ?? 0 }))}
             whatsapp={settings.whatsapp || '0996440430'}
             soldOut={soldOut}
+            madeToOrder={madeToOrder}
+            leadTime={leadTime}
           />
 
-          {!soldOut && availableBranches.length > 0 && (
+          {!soldOut && !madeToOrder && availableBranches.length > 0 && (
             <section aria-labelledby="disponibilidad-local" className="rounded-tarjeta bg-blanco p-4 ring-1 ring-tinta/8">
               <div className="mb-2.5 flex items-center justify-between gap-2">
                 <h2 id="disponibilidad-local" className="flex items-center gap-2 font-sans text-sm font-bold text-tinta">
@@ -188,7 +197,12 @@ export default async function ProductPage({ params }: Props) {
           <ul className="grid gap-3 sm:grid-cols-2">
             <li className="flex gap-3 rounded-tarjeta bg-blanco p-4">
               <Truck className="mt-0.5 size-5 shrink-0" />
-              <span className="text-sm"><b className="block">Envío a todo el Ecuador</b>Por Servientrega, en 1 a 4 días hábiles.</span>
+              <span className="text-sm">
+                <b className="block">{madeToOrder ? 'Entrega bajo pedido' : 'Envío a todo el Ecuador'}</b>
+                {madeToOrder
+                  ? `Llegada estimada en ${leadTime || '7 a 12 días hábiles'} y envío por Servientrega o retiro en Quero.`
+                  : 'Por Servientrega, en 1 a 4 días hábiles.'}
+              </span>
             </li>
             <li className="flex gap-3 rounded-tarjeta bg-blanco p-4">
               <Store className="mt-0.5 size-5 shrink-0" />

@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 
 import { Price } from '@/components/ui/Price'
 import { ProductCard } from '@/components/ui/ProductCard'
+import { isSoldOut } from '@/lib/store/products'
 
 afterEach(cleanup)
 
@@ -48,5 +49,21 @@ describe('ProductCard', () => {
     expect(screen.getByText('Agotado')).toBeTruthy()
     expect(screen.queryByText('-20 %')).toBeNull()
     expect(screen.queryByText('Última unidad')).toBeNull()
+  })
+
+  it('muestra insignia y plazo estimado cuando es bajo pedido', () => {
+    render(<ProductCard {...card} madeToOrder leadTime="10 a 14 días hábiles" />)
+    expect(screen.getByText('Bajo pedido')).toBeTruthy()
+    expect(screen.getByText('Entrega aprox. 10 a 14 días hábiles')).toBeTruthy()
+    expect(screen.queryByText('Agotado')).toBeNull()
+  })
+})
+
+describe('isSoldOut', () => {
+  it('permite comprar sin stock físico si es bajo pedido y está publicado', () => {
+    expect(isSoldOut({ status: 'publicado', variants: [{ stock: 0 }], madeToOrder: true })).toBe(false)
+    expect(isSoldOut({ status: 'publicado', variants: [], madeToOrder: true })).toBe(false)
+    expect(isSoldOut({ status: 'publicado', variants: [{ stock: 0 }], madeToOrder: false })).toBe(true)
+    expect(isSoldOut({ status: 'agotado', variants: [{ stock: 0 }], madeToOrder: true })).toBe(true)
   })
 })

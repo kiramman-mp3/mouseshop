@@ -9,6 +9,7 @@ export type ReviewStatus = (typeof REVIEW_STATUSES)[number]
 export const REVIEW_FILTERS = [
   { value: 'sin-precio', label: 'Sin precio' },
   { value: 'sin-stock', label: 'Con tallas agotadas' },
+  { value: 'bajo-pedido', label: 'Bajo pedido' },
   { value: 'borradores', label: 'Borradores' },
   { value: 'todos', label: 'Todos' },
 ] as const
@@ -23,6 +24,8 @@ export type ReviewInput = {
   status: string
   stocks: Record<string, string>
   branchIds?: number[]
+  madeToOrder?: boolean
+  leadTime?: string
 }
 
 export type ReviewData = {
@@ -31,6 +34,8 @@ export type ReviewData = {
   status: ReviewStatus
   stocks: Record<string, number>
   branchIds?: number[]
+  madeToOrder?: boolean
+  leadTime?: string | null
 }
 
 export type ReviewResult = { ok: true; data: ReviewData } | { ok: false; errors: Record<string, string> }
@@ -71,6 +76,9 @@ export function parseReviewInput(input: ReviewInput): ReviewResult {
   const branchIds = Array.isArray(input.branchIds)
     ? [...new Set(input.branchIds.map(Number).filter((n) => Number.isInteger(n) && n > 0))]
     : undefined
+  const madeToOrder = typeof input.madeToOrder === 'boolean' ? input.madeToOrder : undefined
+  const leadTime =
+    typeof input.leadTime === 'string' ? input.leadTime.trim().slice(0, 80) || null : undefined
   return {
     ok: true,
     data: {
@@ -79,6 +87,8 @@ export function parseReviewInput(input: ReviewInput): ReviewResult {
       status: input.status as ReviewStatus,
       stocks,
       ...(branchIds !== undefined ? { branchIds } : {}),
+      ...(madeToOrder !== undefined ? { madeToOrder } : {}),
+      ...(leadTime !== undefined ? { leadTime } : {}),
     },
   }
 }

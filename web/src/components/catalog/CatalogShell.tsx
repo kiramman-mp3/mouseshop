@@ -1,6 +1,6 @@
 'use client'
 
-import { Check, ChevronDown, ChevronRight, MapPin, Search, SlidersHorizontal, Tag, X } from 'lucide-react'
+import { Check, ChevronDown, ChevronRight, Clock, MapPin, Search, SlidersHorizontal, Tag, X } from 'lucide-react'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import React, { useEffect, useMemo, useState, useTransition } from 'react'
@@ -23,6 +23,7 @@ export type CatalogCurrent = {
   orden: string
   conprecio: string
   oferta: string
+  bajopedido: string
   min: string
   max: string
 }
@@ -52,6 +53,7 @@ type Props = {
   sizes: CatalogSizeGroup[]
   current: CatalogCurrent
   totalDocs: number
+  isMadeToOrderPage?: boolean
   children: React.ReactNode
 }
 
@@ -73,6 +75,7 @@ export function CatalogShell({
   sizes,
   current,
   totalDocs,
+  isMadeToOrderPage = false,
   children,
 }: Props) {
   const router = useRouter()
@@ -124,7 +127,11 @@ export function CatalogShell({
   /** Enlace para cambiar de categoría conservando búsqueda y filtros generales (sin talla incompatible). */
   const categoryHref = (slug?: string) => {
     const base = slug ? `/catalogo/${slug}` : '/catalogo'
-    const sp = buildSearchParams({ ...current, talla: '' })
+    const sp = buildSearchParams({
+      ...current,
+      talla: '',
+      bajopedido: slug ? (isMadeToOrderPage ? '1' : current.bajopedido) : '',
+    })
     return sp.size ? `${base}?${sp}` : base
   }
 
@@ -162,9 +169,12 @@ export function CatalogShell({
     if (current.oferta === '1') {
       list.push({ id: 'oferta', label: 'En oferta', clear: () => apply({ oferta: '' }) })
     }
+    if (!isMadeToOrderPage && current.bajopedido === '1') {
+      list.push({ id: 'bajopedido', label: 'Bajo pedido', clear: () => apply({ bajopedido: '' }) })
+    }
     return list
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [current, brands, audiences, priceChipLabel])
+  }, [current, brands, branches, audiences, priceChipLabel, isMadeToOrderPage])
 
   const filteredBrands = useMemo(() => {
     const term = brandQuery.trim().toLowerCase()
@@ -230,15 +240,33 @@ export function CatalogShell({
             <Link
               href={categoryHref()}
               onClick={() => setMobileOpen(false)}
-              aria-current={!activeCategorySlug ? 'page' : undefined}
+              aria-current={!activeCategorySlug && !isMadeToOrderPage ? 'page' : undefined}
               className={`flex items-center justify-between rounded-lg px-2.5 py-1.5 transition ${
-                !activeCategorySlug
+                !activeCategorySlug && !isMadeToOrderPage
                   ? 'bg-queso/35 font-bold text-tinta'
                   : 'text-tinta/85 hover:bg-hueso hover:text-tinta'
               }`}
             >
               <span>Todo el catálogo</span>
-              {!activeCategorySlug && <Check className="size-3.5 shrink-0 text-tinta" aria-hidden="true" />}
+              {!activeCategorySlug && !isMadeToOrderPage && <Check className="size-3.5 shrink-0 text-tinta" aria-hidden="true" />}
+            </Link>
+          </li>
+          <li>
+            <Link
+              href="/bajo-pedido"
+              onClick={() => setMobileOpen(false)}
+              aria-current={isMadeToOrderPage ? 'page' : undefined}
+              className={`flex items-center justify-between rounded-lg px-2.5 py-1.5 transition ${
+                isMadeToOrderPage
+                  ? 'bg-queso/35 font-bold text-tinta'
+                  : 'text-tinta/85 hover:bg-hueso hover:text-tinta'
+              }`}
+            >
+              <span className="flex items-center gap-1.5">
+                <Clock className="size-3.5 shrink-0 text-tinta/70" aria-hidden="true" />
+                Bajo pedido
+              </span>
+              {isMadeToOrderPage && <Check className="size-3.5 shrink-0 text-tinta" aria-hidden="true" />}
             </Link>
           </li>
           {categories.map((cat) => {
@@ -422,6 +450,22 @@ export function CatalogShell({
               </span>
             </span>
           </label>
+          {!isMadeToOrderPage && (
+            <label className="flex cursor-pointer items-center gap-2.5 text-sm font-medium text-tinta">
+              <input
+                type="checkbox"
+                checked={current.bajopedido === '1'}
+                onChange={(e) => apply({ bajopedido: e.target.checked ? '1' : '' })}
+                className="size-4 rounded accent-[var(--color-tinta)]"
+              />
+              <span className="inline-flex items-center gap-1.5">
+                Solo bajo pedido
+                <span className="inline-flex items-center gap-0.5 rounded-full bg-tinta px-2 py-0.5 text-[11px] font-bold text-queso">
+                  <Clock className="size-3" aria-hidden="true" /> Directo
+                </span>
+              </span>
+            </label>
+          )}
         </div>
       </section>
 

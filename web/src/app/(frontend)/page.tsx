@@ -1,4 +1,4 @@
-import { BatteryFull, Clock, MapPin, ShieldCheck } from 'lucide-react'
+import { BatteryFull, Clock, MapPin, PackageCheck, ShieldCheck } from 'lucide-react'
 import type { Metadata } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
@@ -22,7 +22,7 @@ const TILE_SPANS = ['col-span-2 row-span-2', 'col-span-2', '', '', 'lg:col-span-
 
 
 export default async function HomePage() {
-  const [settings, { featured, tech, brands, visibleTiles }] = await Promise.all([
+  const [settings, { featured, tech, madeToOrder, brands, visibleTiles }] = await Promise.all([
     getSettings(),
     getHomeShowcase(),
   ])
@@ -111,6 +111,44 @@ export default async function HomePage() {
             </div>
             <ul className="grid grid-cols-2 gap-3 sm:gap-5">
               {tech.map((p) => (
+                <li key={p.id}>
+                  <ProductCard {...toCard(p)} />
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      )}
+
+      {madeToOrder.length > 0 && (
+        <section aria-labelledby="bajo-pedido" className="border-b border-tinta/10 bg-hueso-oscuro/60 py-20">
+          <div className="mx-auto grid max-w-7xl gap-10 px-4 sm:px-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-center lg:gap-14">
+            <div className="flex flex-col gap-5">
+              <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-tinta px-3 py-1 text-xs font-bold text-queso">
+                <Clock className="size-3.5" aria-hidden="true" />
+                Catálogo bajo pedido
+              </span>
+              <h2 id="bajo-pedido" className="text-4xl sm:text-5xl">Tecnología y equipos bajo pedido</h2>
+              <p className="text-lg text-raton">
+                Cámaras, drones y artículos seleccionados que vendemos directamente bajo reserva. Precio cerrado desde
+                el inicio y entrega en el tiempo indicado.
+              </p>
+              <ul className="flex flex-col gap-3 text-tinta/85">
+                <li className="flex gap-3">
+                  <PackageCheck className="size-5 shrink-0 text-tinta" aria-hidden="true" />
+                  Compra directa sin esperar stock físico en tienda
+                </li>
+                <li className="flex gap-3">
+                  <Clock className="size-5 shrink-0 text-tinta" aria-hidden="true" />
+                  Tiempo estimado de entrega visible en cada producto
+                </li>
+              </ul>
+              <div className="pt-1">
+                <ButtonLink href="/bajo-pedido" variant="secundario">Ver catálogo bajo pedido</ButtonLink>
+              </div>
+            </div>
+            <ul className="grid grid-cols-2 gap-3 sm:gap-5">
+              {madeToOrder.map((p) => (
                 <li key={p.id}>
                   <ProductCard {...toCard(p)} />
                 </li>
