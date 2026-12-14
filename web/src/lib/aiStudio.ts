@@ -134,29 +134,29 @@ export const ANGLE_OPTIONS: { value: PoseAngle; label: string; shoeLabel: string
     value: 'frente',
     label: 'De frente',
     shoeLabel: 'Vista frontal (punteras)',
-    prompt: 'front-facing pose directly toward the camera, relaxed confident stance',
-    shoePrompt: 'front-facing three-quarter low-angle view showing both sneakers from the front/toe box cleanly planted on the studio floor',
+    prompt: 'FRONT VIEW facing straight toward the camera, relaxed confident studio stance looking forward',
+    shoePrompt: 'LOW-ANGLE FRONT VIEW showing both sneakers from the front/toe boxes pointing toward the camera on the studio floor',
   },
   {
     value: 'espalda',
     label: 'De espaldas',
     shoeLabel: 'Vista trasera (talones)',
-    prompt: 'back view pose turned away from the camera, clearly displaying the back of the garment',
-    shoePrompt: 'rear low-angle view showing the back heel counters, heel tabs, and rear silhouette of both sneakers on the floor',
+    prompt: 'BACK VIEW shot directly from BEHIND the model, model turned completely away from the camera showing the back of the head, back of shoulders, and the full back side of the garment (face NOT visible)',
+    shoePrompt: 'LOW-ANGLE REAR BACK VIEW shot directly from BEHIND the ankles, clearly showing the heels, rear heel counters, and heel tabs of both sneakers',
   },
   {
     value: 'izquierda',
     label: 'Perfil izquierdo',
     shoeLabel: 'Lateral izquierdo',
-    prompt: 'clean left-side profile pose (90-degree left view), showcasing the side cut and silhouette',
-    shoePrompt: 'left-side profile low-angle view showing the full lateral midsole, upper panels, and swoosh/branding clearly',
+    prompt: 'STRICT 90-DEGREE LEFT SIDE PROFILE VIEW, model body and head turned completely sideways facing toward the LEFT edge of the frame, clearly displaying the left side cut and silhouette of the garment',
+    shoePrompt: 'LOW-ANGLE 90-DEGREE LEFT SIDE PROFILE VIEW of the sneakers pointing strictly toward the LEFT edge of the frame, displaying the full lateral side panel and midsole',
   },
   {
     value: 'derecha',
     label: 'Perfil derecho',
     shoeLabel: 'Lateral derecho',
-    prompt: 'clean right-side profile pose (90-degree right view), showcasing the opposite side cut and silhouette',
-    shoePrompt: 'right-side profile low-angle view showing the opposite side profile, sole shape, and heel-to-toe proportions clearly',
+    prompt: 'STRICT 90-DEGREE RIGHT SIDE PROFILE VIEW, model body and head turned completely sideways facing toward the RIGHT edge of the frame, clearly displaying the right side cut and silhouette of the garment',
+    shoePrompt: 'LOW-ANGLE 90-DEGREE RIGHT SIDE PROFILE VIEW of the sneakers pointing strictly toward the RIGHT edge of the frame, displaying the full opposite side profile, sole curve, and heel-to-toe shape',
   },
 ]
 
@@ -208,14 +208,13 @@ export function buildAiModelPrompt(cfg: AiModelConfig, angle: PoseAngle): string
 
   const action =
     cfg.garmentType === 'zapatillas'
-      ? `Put these exact shoes from the input image${itemDesc} onto the feet of a ${gender.prompt} (${ethnicity.prompt}, ${skin.prompt}, ${build.prompt}).`
-      : `Dress a ${gender.prompt} (${ethnicity.prompt}, ${skin.prompt}, ${age.prompt}, ${build.prompt}) wearing this exact garment from the input image${itemDesc}.`
+      ? `${anglePrompt}. Put these exact shoes from the input image${itemDesc} onto the feet of a ${gender.prompt} (${ethnicity.prompt}, ${skin.prompt}, ${build.prompt}).`
+      : `${anglePrompt}. Dress a ${gender.prompt} (${ethnicity.prompt}, ${skin.prompt}, ${age.prompt}, ${build.prompt}) wearing this exact garment from the input image${itemDesc}.`
 
   return [
     action,
     'Preserve the exact color, fabric texture, seams, zippers, buttons, prints, silhouette, and logos of the product in the input image without changing its design.',
     `Framing: ${garment.framingPrompt}`,
-    `Pose & Angle: ${anglePrompt}.`,
     `Background: ${backdrop.prompt}.`,
     'Commercial fashion e-commerce studio photograph, crisp lighting, natural skin, no text, no watermarks.',
     extra,

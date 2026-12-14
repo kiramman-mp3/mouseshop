@@ -227,7 +227,9 @@ async function fetchImageAsDataUrl(url: string, authBearer?: string): Promise<st
   return `data:${contentType};base64,${buf.toString('base64')}`
 }
 
-/** Sube la foto exacta de referencia a un Space de Gradio (FLUX.1-Kontext o Qwen-Image-Edit) y ejecuta la edición. */
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
+
+/** Sube la foto exacta de referencia una vez a Gradio y reintenta la inferencia si ZeroGPU devuelve un fallo transitorio. */
 async function generateWithGradioSpace(opts: {
   spaceUrl: string
   imageBuffer: Buffer
@@ -235,9 +237,11 @@ async function generateWithGradioSpace(opts: {
   prompt: string
   seed: number
   kind: 'kontext' | 'qwen'
+  maxAttempts?: number
 }): Promise<string> {
   const token = hfToken()
   const authHeader = token ? { Authorization: `Bearer ${token}` } : undefined
+  const attempts = opts.maxAttempts ?? 1
 
   // 1. Subir la foto de referencia al espacio Gradio
   const ext = opts.imageMime === 'image/png' ? 'png' : opts.imageMime === 'image/webp' ? 'webp' : 'jpg'
@@ -256,35 +260,55 @@ async function generateWithGradioSpace(opts: {
   if (!filePath) throw new Error('El motor de IA no devolvió la ruta de la foto subida.')
 
   const fileData = { path: filePath, meta: { _type: 'gradio.FileData' } }
-  const data =
-    opts.kind === 'kontext'
-      ? [fileData, opts.prompt, opts.seed, false, 2.5, 22]
-      : [fileData, opts.prompt, opts.seed, false, 4.0, 24, false]
+  let lastError = 'El espacio gratuito de IA está ocupado en este momento.'
 
-  // 2. Iniciar inferencia
-  const callRes = await fetch(`${opts.spaceUrl}/gradio_api/call/infer`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...(authHeader ?? {}) },
-    body: JSON.stringify({ data }),
-    signal: AbortSignal.timeout(20_000),
-    cache: 'no-store',
-  })
-  if (!callRes.ok) throw new Error(`Motor IA ocupado (HTTP ${callRes.status})`)
-  const { event_id: eventId } = (await callRes.json()) as { event_id?: string }
-  if (!eventId) throw new Error('No se inició la generación en el motor IA.')
+  for (let attempt = 0; attempt < attempts; attempt++) {
+    if (attempt > 0) await sleep(2200 * attempt)
+    const attemptSeed = opts.seed + attempt * 97
+    const data =
+      opts.kind === 'kontext'
+        ? [fileData, opts.prompt, attemptSeed, false, 2.5, 20]
+        : [fileData, opts.prompt, attemptSeed, false, 4.0, 22, false]
 
-  // 3. Esperar resultado SSE
-  const sseRes = await fetch(`${opts.spaceUrl}/gradio_api/call/infer/${encodeURIComponent(eventId)}`, {
-    headers: authHeader,
-    signal: AbortSignal.timeout(75_000),
-    cache: 'no-store',
-  })
-  if (!sseRes.ok) throw new Error(`Error al leer resultado IA (HTTP ${sseRes.status})`)
-  const sseText = await sseRes.text()
-  const parsed = parseGradioSseOutput(sseText)
-  if (!parsed.ok) throw new Error(parsed.error)
+    try {
+      const callRes = await fetch(`${opts.spaceUrl}/gradio_api/call/infer`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...(authHeader ?? {}) },
+        body: JSON.stringify({ data }),
+        signal: AbortSignal.timeout(20_000),
+        cache: 'no-store',
+      })
+      if (!callRes.ok) {
+        lastError = `Motor IA ocupado (HTTP ${callRes.status})`
+        continue
+      }
+      const { event_id: eventId } = (await callRes.json()) as { event_id?: string }
+      if (!eventId) {
+        lastError = 'No se inició la generación en el motor IA.'
+        continue
+      }
 
-  return fetchImageAsDataUrl(parsed.url, token || undefined)
+      const sseRes = await fetch(`${opts.spaceUrl}/gradio_api/call/infer/${encodeURIComponent(eventId)}`, {
+        headers: authHeader,
+        signal: AbortSignal.timeout(65_000),
+        cache: 'no-store',
+      })
+      if (!sseRes.ok) {
+        lastError = `Error al leer resultado IA (HTTP ${sseRes.status})`
+        continue
+      }
+      const sseText = await sseRes.text()
+      const parsed = parseGradioSseOutput(sseText)
+      if (parsed.ok) {
+        return await fetchImageAsDataUrl(parsed.url, token || undefined)
+      }
+      lastError = parsed.error
+    } catch (err) {
+      lastError = err instanceof Error ? err.message : lastError
+    }
+  }
+
+  throw new Error(lastError)
 }
 
 async function generateWithGemini(
@@ -395,7 +419,7 @@ export async function generateAiModelAngle(formData: FormData): Promise<AiSingle
       }
     }
 
-    // Motor gratuito Imagen-a-Imagen: 1º FLUX.1-Kontext-dev, 2º respaldo Qwen-Image-Edit
+    // Motor gratuito Imagen-a-Imagen: 3 reintentos automáticos en FLUX.1-Kontext-dev (+ respaldo Qwen si hay HF_TOKEN)
     try {
       const dataUrl = await generateWithGradioSpace({
         spaceUrl: HF_KONTEXT_SPACE,
@@ -404,6 +428,7 @@ export async function generateAiModelAngle(formData: FormData): Promise<AiSingle
         prompt,
         seed,
         kind: 'kontext',
+        maxAttempts: 3,
       })
       return {
         ok: true,
@@ -411,7 +436,8 @@ export async function generateAiModelAngle(formData: FormData): Promise<AiSingle
         item: { angle, label, prompt, dataUrl, engineUsed: 'FLUX.1 Kontext (Gratis)' },
       }
     } catch (kontextErr) {
-      payload.logger.warn({ err: kontextErr, angle }, 'FLUX.1-Kontext falló, intentando respaldo Qwen-Image-Edit')
+      if (!hfToken()) throw kontextErr
+      payload.logger.warn({ err: kontextErr, angle }, 'FLUX.1-Kontext falló tras 3 intentos, intentando respaldo Qwen-Image-Edit')
       const dataUrl = await generateWithGradioSpace({
         spaceUrl: HF_QWEN_SPACE,
         imageBuffer,
@@ -419,6 +445,7 @@ export async function generateAiModelAngle(formData: FormData): Promise<AiSingle
         prompt,
         seed,
         kind: 'qwen',
+        maxAttempts: 2,
       })
       return {
         ok: true,

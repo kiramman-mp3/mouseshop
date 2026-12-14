@@ -28,7 +28,7 @@ describe('modelaje con IA (Estudio Mouse Shop)', () => {
     expect(prompt).toContain('Waist-up commercial fashion portrait')
     expect(prompt).toContain('Latin American (Ecuadorian)')
     expect(prompt).toContain('medium warm brown/tan skin tone')
-    expect(prompt).toContain('front-facing pose')
+    expect(prompt).toContain('FRONT VIEW')
     expect(prompt).toContain('#F3EFE6')
     expect(prompt).toContain('Mantener el estampado frontal intacto')
   })
@@ -48,7 +48,7 @@ describe('modelaje con IA (Estudio Mouse Shop)', () => {
       'espalda',
     )
     expect(prompt).toContain('only the feet/ankles')
-    expect(prompt).toContain('back heel counters')
+    expect(prompt).toContain('rear heel counters')
     expect(angleLabelFor('zapatillas', 'frente')).toContain('punteras')
     expect(angleLabelFor('zapatillas', 'espalda')).toContain('talones')
     expect(angleLabelFor('pantalon', 'espalda')).toBe('De espaldas')
