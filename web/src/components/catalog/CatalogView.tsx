@@ -22,12 +22,25 @@ type Props = {
   categorySlug?: string
   main?: CategoryNode
   activeSub?: string
+  forceMadeToOrder?: boolean
+  hideHeader?: boolean
 }
 
-export async function CatalogView({ base, params, title, intro, categorySlug, main, activeSub }: Props) {
+export async function CatalogView({
+  base,
+  params,
+  title,
+  intro,
+  categorySlug,
+  main,
+  activeSub,
+  forceMadeToOrder = false,
+  hideHeader = false,
+}: Props) {
   const filters = parseCatalogParams(params)
+  const effectiveMadeToOrder = forceMadeToOrder || filters.madeToOrder
   const [result, brands, sizes, categoryTree, branches] = await Promise.all([
-    getProducts({ ...filters, category: categorySlug }),
+    getProducts({ ...filters, category: categorySlug, madeToOrder: effectiveMadeToOrder }),
     getBrandsWithCount(),
     getSizeOptions(categorySlug),
     getCategoryTree(),
@@ -51,27 +64,31 @@ export async function CatalogView({ base, params, title, intro, categorySlug, ma
 
   return (
     <div className="mx-auto max-w-7xl px-4 pb-20 pt-8 sm:px-6">
-      <nav aria-label="Ruta" className="mb-4 text-sm text-raton">
-        <Link href="/" className="hover:text-tinta">Inicio</Link>
-        <span className="mx-2">/</span>
-        <Link href="/catalogo" className="hover:text-tinta">Catálogo</Link>
-        {main && (
-          <>
+      {!hideHeader && (
+        <>
+          <nav aria-label="Ruta" className="mb-4 text-sm text-raton">
+            <Link href="/" className="hover:text-tinta">Inicio</Link>
             <span className="mx-2">/</span>
-            <Link href={`/catalogo/${main.slug}`} className="hover:text-tinta">{main.name}</Link>
-          </>
-        )}
-      </nav>
+            <Link href="/catalogo" className="hover:text-tinta">Catálogo</Link>
+            {main && (
+              <>
+                <span className="mx-2">/</span>
+                <Link href={`/catalogo/${main.slug}`} className="hover:text-tinta">{main.name}</Link>
+              </>
+            )}
+          </nav>
 
-      <header className="mb-5 flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-4xl sm:text-5xl">{title}</h1>
-          {intro && <p className="mt-2.5 max-w-2xl text-base text-raton sm:text-lg">{intro}</p>}
-        </div>
-        <p className="text-sm font-medium text-raton tabular-nums xl:hidden" aria-live="polite">
-          {result.totalDocs} {result.totalDocs === 1 ? 'producto' : 'productos'}
-        </p>
-      </header>
+          <header className="mb-5 flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <h1 className="text-4xl sm:text-5xl">{title}</h1>
+              {intro && <p className="mt-2.5 max-w-2xl text-base text-raton sm:text-lg">{intro}</p>}
+            </div>
+            <p className="text-sm font-medium text-raton tabular-nums xl:hidden" aria-live="polite">
+              {result.totalDocs} {result.totalDocs === 1 ? 'producto' : 'productos'}
+            </p>
+          </header>
+        </>
+      )}
 
       {main && main.children.length > 1 && (
         <ul className="-mx-4 mb-5 flex gap-2 overflow-x-auto px-4 pb-1 lg:hidden" aria-label="Subcategorías">
@@ -109,6 +126,7 @@ export async function CatalogView({ base, params, title, intro, categorySlug, ma
         audiences={Object.entries(audienceLabels).map(([value, label]) => ({ value, label }))}
         sizes={sizes}
         totalDocs={result.totalDocs}
+        isMadeToOrderPage={forceMadeToOrder}
         current={{
           q: filters.q ?? '',
           marca: filters.brand ?? '',
@@ -118,6 +136,7 @@ export async function CatalogView({ base, params, title, intro, categorySlug, ma
           orden: filters.sort ?? 'nuevos',
           conprecio: filters.priced ? '1' : '',
           oferta: filters.onSale ? '1' : '',
+          bajopedido: filters.madeToOrder ? '1' : '',
           min: filters.minPrice != null ? String(filters.minPrice) : '',
           max: filters.maxPrice != null ? String(filters.maxPrice) : '',
         }}

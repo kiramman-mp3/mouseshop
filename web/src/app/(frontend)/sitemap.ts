@@ -20,7 +20,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }),
   ])
 
-  const pages = ['', '/catalogo', '/miami', '/tienda', '/envios'].map((path) => ({
+  const pages = ['', '/catalogo', '/bajo-pedido', '/miami', '/tienda', '/envios'].map((path) => ({
     url: `${site}${path}`,
     changeFrequency: 'weekly' as const,
     priority: path === '' ? 1 : 0.8,

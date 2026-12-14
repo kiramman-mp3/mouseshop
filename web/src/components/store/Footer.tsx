@@ -28,6 +28,11 @@ export async function Footer() {
         <div>
           <h2 className="mb-4 font-sans text-sm font-semibold text-hueso/60">Comprar</h2>
           <ul className="flex flex-col gap-2.5">
+            <li>
+              <Link href="/bajo-pedido" className="font-semibold text-queso hover:underline">
+                Productos bajo pedido
+              </Link>
+            </li>
             {tree.map((c) => (
               <li key={c.id}>
                 <Link href={`/catalogo/${c.slug}`} className="hover:text-queso">{c.name}</Link>

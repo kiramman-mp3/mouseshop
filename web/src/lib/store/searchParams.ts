@@ -25,6 +25,7 @@ export function parseCatalogParams(params: RawParams): Omit<ProductFilters, 'cat
     audience: one(params.publico),
     priced: one(params.conprecio) === '1',
     onSale: one(params.oferta) === '1',
+    madeToOrder: one(params.bajopedido) === '1',
     minPrice,
     maxPrice: maxPrice != null && minPrice != null && maxPrice < minPrice ? undefined : maxPrice,
     size: one(params.talla)?.slice(0, 30) || undefined,
