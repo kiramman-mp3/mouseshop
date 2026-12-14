@@ -1,7 +1,7 @@
 'use client'
 /* eslint-disable @next/next/no-img-element -- vista previa de imágenes generadas dentro del panel */
 
-import React, { useRef, useState, useTransition } from 'react'
+import React, { useRef, useState } from 'react'
 
 import {
   AGE_OPTIONS,
@@ -26,7 +26,7 @@ import {
 } from '@/lib/aiStudio'
 import { buildExportFilename } from '@/lib/studio'
 
-import { type AiGeneratedAngle, generateAiModelPhotos, saveStudioMedia } from './actions'
+import { type AiGeneratedAngle, generateAiModelAngle, saveStudioMedia } from './actions'
 
 type Props = {
   aiProvider: AiProvider
@@ -39,11 +39,45 @@ type Props = {
   onSendToStudio: (dataUrl: string, label: string, targetMode: 'catalogo' | 'flyer') => void
 }
 
-async function dataUrlToFile(dataUrl: string, filename: string): Promise<File> {
-  const res = await fetch(dataUrl)
-  const blob = await res.blob()
-  return new File([blob], filename, { type: blob.type || 'image/png' })
+type AngleCardState = AiGeneratedAngle & {
+  status: 'queued' | 'loading' | 'done' | 'error'
 }
+
+async function prepareReferenceJpeg(source: File | string, maxSide = 1024): Promise<File> {
+  const objectUrl = typeof source === 'string' ? source : URL.createObjectURL(source)
+  try {
+    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+      const el = new Image()
+      el.crossOrigin = 'anonymous'
+      el.onload = () => resolve(el)
+      el.onerror = reject
+      el.src = objectUrl
+    })
+    const w = img.naturalWidth || 1024
+    const h = img.naturalHeight || 1024
+    const scale = Math.min(1, maxSide / Math.max(w, h))
+    const canvas = document.createElement('canvas')
+    canvas.width = Math.max(1, Math.round(w * scale))
+    canvas.height = Math.max(1, Math.round(h * scale))
+    const ctx = canvas.getContext('2d')
+    if (!ctx) throw new Error('Sin contexto 2D')
+    ctx.drawImage(img, 0, 0, canvas.width, canvas.height)
+    const blob = await new Promise<Blob>((resolve, reject) => {
+      canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('Error al comprimir'))), 'image/jpeg', 0.9)
+    })
+    return new File([blob], 'prenda.jpg', { type: 'image/jpeg' })
+  } finally {
+    if (typeof source !== 'string') URL.revokeObjectURL(objectUrl)
+  }
+}
+
+async function urlToFile(url: string, filename: string): Promise<File> {
+  const res = await fetch(url)
+  const blob = await res.blob()
+  return new File([blob], filename, { type: blob.type || 'image/jpeg' })
+}
+
+const randomSeed = () => Math.floor(Math.random() * 800_000) + 1000
 
 function downloadDataUrl(dataUrl: string, filename: string) {
   const a = document.createElement('a')
@@ -65,6 +99,8 @@ export function AiModelPanel({
   onSendToStudio,
 }: Props) {
   const fileRef = useRef<HTMLInputElement>(null)
+  const cancelRunRef = useRef(0)
+
   const [garmentType, setGarmentType] = useState<GarmentType>('camiseta')
   const [descriptionDraft, setDescriptionDraft] = useState<{ base: string; value: string }>({
     base: defaultDescription,
@@ -82,50 +118,161 @@ export function AiModelPanel({
   const [extraNotes, setExtraNotes] = useState('')
   const [enginePreference, setEnginePreference] = useState<'auto' | 'free'>('auto')
 
-  const [results, setResults] = useState<AiGeneratedAngle[]>([])
+  const [results, setResults] = useState<AngleCardState[]>([])
   const [feedback, setFeedback] = useState<{ ok: boolean; text: string; link?: string } | null>(null)
-  const [generating, startGenerate] = useTransition()
+  const [generating, setGenerating] = useState(false)
+  const [progressText, setProgressText] = useState('')
   const [savingAngle, setSavingAngle] = useState<string | null>(null)
 
   const toggleAngle = (angle: PoseAngle) => {
     setAngles((prev) => (prev.includes(angle) ? prev.filter((a) => a !== angle) : [...prev, angle]))
   }
 
-  const handleGenerate = () => {
+  const buildAngleFormData = async (angle: PoseAngle, seed: number, preparedFile: File | null): Promise<FormData> => {
+    const fd = new FormData()
+    fd.set('angle', angle)
+    fd.set('seed', String(seed))
+    fd.set('garmentType', garmentType)
+    fd.set('productDescription', productDescription)
+    fd.set('gender', gender)
+    fd.set('ethnicity', ethnicity)
+    fd.set('skinTone', skinTone)
+    fd.set('age', age)
+    fd.set('build', build)
+    fd.set('backdrop', backdrop)
+    fd.set('extraNotes', extraNotes)
+    fd.set('enginePreference', enginePreference)
+
+    if (preparedFile) {
+      fd.set('file', preparedFile)
+    } else if (referenceUrl) {
+      if (referenceUrl.startsWith('/')) {
+        fd.set('referencePublicUrl', `${siteUrl.replace(/\/$/, '')}${referenceUrl}`)
+      } else if (/^https?:\/\//i.test(referenceUrl)) {
+        fd.set('referencePublicUrl', referenceUrl)
+      }
+    }
+    return fd
+  }
+
+  const getPreparedReference = async (): Promise<File | null> => {
+    try {
+      if (referenceFile) return await prepareReferenceJpeg(referenceFile)
+      if (referenceUrl) return await prepareReferenceJpeg(referenceUrl)
+    } catch {
+      if (referenceFile) return referenceFile
+    }
+    return null
+  }
+
+  const runSingleAngle = async (angle: PoseAngle, seed: number, preparedFile: File | null): Promise<AngleCardState> => {
+    const label = angleLabelFor(garmentType, angle)
+    try {
+      const fd = await buildAngleFormData(angle, seed, preparedFile)
+      const res = await generateAiModelAngle(fd)
+      if (!res.ok) {
+        return { angle, label, prompt: '', dataUrl: null, error: res.message, status: 'error' }
+      }
+      return {
+        ...res.item,
+        status: res.item.dataUrl ? 'done' : 'error',
+      }
+    } catch {
+      return {
+        angle,
+        label,
+        prompt: '',
+        dataUrl: null,
+        error: 'Se agotó el tiempo de espera del motor IA. Intenta reintentar este ángulo.',
+        status: 'error',
+      }
+    }
+  }
+
+  const handleGenerateAll = async () => {
+    if (!referenceUrl && !referenceFile) {
+      setFeedback({ ok: false, text: 'Sube primero la foto de la prenda o elige un producto del catálogo.' })
+      return
+    }
     if (angles.length === 0) {
       setFeedback({ ok: false, text: 'Selecciona al menos un ángulo para generar.' })
       return
     }
-    setFeedback(null)
-    startGenerate(async () => {
-      const fd = new FormData()
-      fd.set('garmentType', garmentType)
-      fd.set('productDescription', productDescription)
-      fd.set('gender', gender)
-      fd.set('ethnicity', ethnicity)
-      fd.set('skinTone', skinTone)
-      fd.set('age', age)
-      fd.set('build', build)
-      fd.set('backdrop', backdrop)
-      fd.set('angles', JSON.stringify(angles))
-      fd.set('extraNotes', extraNotes)
-      fd.set('enginePreference', enginePreference)
-      if (referenceFile) {
-        fd.set('file', referenceFile)
-      } else if (referenceUrl && referenceUrl.startsWith('/')) {
-        fd.set('referencePublicUrl', `${siteUrl.replace(/\/$/, '')}${referenceUrl}`)
-      } else if (referenceUrl && /^https?:\/\//i.test(referenceUrl)) {
-        fd.set('referencePublicUrl', referenceUrl)
-      }
 
-      const res = await generateAiModelPhotos(fd)
-      if (res.ok) {
-        setResults(res.items)
-        setFeedback({ ok: true, text: res.message })
-      } else {
-        setFeedback({ ok: false, text: res.message })
+    const runId = ++cancelRunRef.current
+    setGenerating(true)
+    setFeedback(null)
+
+    const preparedFile = await getPreparedReference()
+    if (cancelRunRef.current !== runId) return
+
+    const initialCards: AngleCardState[] = angles.map((angle, i) => ({
+      angle,
+      label: angleLabelFor(garmentType, angle),
+      prompt: '',
+      dataUrl: null,
+      status: i === 0 ? 'loading' : 'queued',
+    }))
+    setResults(initialCards)
+
+    const baseSeed = randomSeed()
+    let okCount = 0
+    let lastEngine = ''
+
+    for (let i = 0; i < angles.length; i++) {
+      if (cancelRunRef.current !== runId) return
+      const angle = angles[i]
+      const label = angleLabelFor(garmentType, angle)
+      setProgressText(`Generando vista ${i + 1} de ${angles.length}: ${label}…`)
+      setResults((prev) =>
+        prev.map((c) => (c.angle === angle ? { ...c, status: 'loading', error: undefined } : c)),
+      )
+
+      const updated = await runSingleAngle(angle, baseSeed + i * 31, preparedFile)
+      if (cancelRunRef.current !== runId) return
+
+      if (updated.status === 'done') {
+        okCount++
+        if (updated.engineUsed) lastEngine = updated.engineUsed
       }
-    })
+      setResults((prev) => prev.map((c) => (c.angle === angle ? updated : c)))
+    }
+
+    setGenerating(false)
+    setProgressText('')
+    if (okCount > 0) {
+      setFeedback({
+        ok: true,
+        text: `Listo: ${okCount} de ${angles.length} vistas generadas con tu prenda real${lastEngine ? ` (${lastEngine})` : ''}.`,
+      })
+    } else {
+      setFeedback({
+        ok: false,
+        text: 'El motor gratuito estuvo ocupado en este intento. Pulsa Reintentar en cualquier vista o prueba en unos segundos.',
+      })
+    }
+  }
+
+  const handleRetryOne = async (angle: PoseAngle) => {
+    if (generating) return
+    setGenerating(true)
+    setFeedback(null)
+    const label = angleLabelFor(garmentType, angle)
+    setProgressText(`Reintentando vista: ${label}…`)
+    setResults((prev) =>
+      prev.map((c) => (c.angle === angle ? { ...c, status: 'loading', error: undefined } : c)),
+    )
+    const preparedFile = await getPreparedReference()
+    const seed = randomSeed()
+    const updated = await runSingleAngle(angle, seed, preparedFile)
+    setResults((prev) => prev.map((c) => (c.angle === angle ? updated : c)))
+    setGenerating(false)
+    setProgressText('')
+    if (updated.status === 'done') {
+      setFeedback({ ok: true, text: `Vista "${label}" generada correctamente${updated.engineUsed ? ` (${updated.engineUsed})` : ''}.` })
+    } else {
+      setFeedback({ ok: false, text: updated.error ?? 'No se pudo generar esta vista.' })
+    }
   }
 
   const handleSaveAngle = async (item: AiGeneratedAngle) => {
@@ -133,7 +280,7 @@ export function AiModelPanel({
     setSavingAngle(item.angle)
     try {
       const filename = buildExportFilename(`${productDescription || garmentType}-${item.angle}`, 'catalogo', 'vertical', 'png')
-      const file = await dataUrlToFile(item.dataUrl, filename)
+      const file = await urlToFile(item.dataUrl, filename)
       const fd = new FormData()
       fd.set('file', file)
       fd.set('alt', `${productDescription || garmentType} — ${item.label}`)
@@ -167,9 +314,7 @@ export function AiModelPanel({
   const providerTitle =
     aiProvider === 'gemini'
       ? 'Gemini Image activo (calco directo de foto)'
-      : aiProvider === 'pollinations-kontext'
-        ? 'Pollinations Kontext activo (imagen a imagen)'
-        : 'IA Gratuita activa (Pollinations FLUX · sin costo)'
+      : 'IA Gratuita Imagen-a-Imagen activa (FLUX.1 Kontext + respaldo Qwen)'
 
   return (
     <div className="ms-ai">
@@ -177,12 +322,12 @@ export function AiModelPanel({
         <div>
           <strong>{providerTitle}</strong>
           <p>
-            {aiProvider === 'pollinations-free'
-              ? 'Funciona al instante y 100% gratis sin API key usando la descripción de tu prenda, encuadre por tipo de producto, etnia, tono de piel y ángulos. Si deseas transferencia píxel a píxel desde tu foto subida, solo agrega POLLINATIONS_API_KEY (gratis en enter.pollinations.ai) o GEMINI_API_KEY en el servidor.'
-              : 'Transferencia directa de imagen de referencia activada: la IA viste al modelo usando la foto exacta de tu producto.'}
+            {aiProvider === 'hf-kontext'
+              ? 'Usa la foto real de tu prenda como entrada (Imagen-a-Imagen) para vestir al modelo preservando color, diseño y detalles, gratis y sin clave. Las vistas se generan una a una para evitar bloqueos y mostrar resultados en vivo.'
+              : 'Transferencia directa de imagen de referencia activada con Gemini Image: la IA viste al modelo usando la foto exacta de tu producto.'}
           </p>
         </div>
-        {aiProvider !== 'pollinations-free' && (
+        {aiProvider !== 'hf-kontext' && (
           <label className="ms-review__field" style={{ minWidth: '13rem' }}>
             <span>Motor</span>
             <select
@@ -190,8 +335,8 @@ export function AiModelPanel({
               value={enginePreference}
               onChange={(e) => setEnginePreference(e.target.value as 'auto' | 'free')}
             >
-              <option value="auto">Mejor disponible (con referencia)</option>
-              <option value="free">Usar IA gratuita (FLUX)</option>
+              <option value="auto">Gemini Image (clave propia)</option>
+              <option value="free">FLUX.1 Kontext (Gratis)</option>
             </select>
           </label>
         )}
@@ -221,17 +366,17 @@ export function AiModelPanel({
                   {referenceUrl ? 'Cambiar foto de la prenda' : 'Subir foto de la prenda'}
                 </button>
                 <span className="ms-dash__muted">
-                  También puedes elegir un producto del catálogo en las pestañas 1 o 2.
+                  La IA tomará esta foto exacta como referencia para vestir al modelo.
                 </span>
               </div>
             </div>
 
             <label className="ms-review__field" style={{ marginTop: '0.9rem' }}>
-              <span>Describe brevemente el producto (color, marca, detalles)</span>
+              <span>Descripción opcional de apoyo (color, cierre, detalle)</span>
               <input
                 type="text"
                 className="ms-pos__input"
-                placeholder="Ej. Camiseta negra Nike Sportswear con logo blanco en el pecho"
+                placeholder="Ej. Chaqueta beige con cierre frontal Michael Kors"
                 value={productDescription}
                 onChange={(e) => setDescriptionDraft({ base: defaultDescription, value: e.target.value })}
               />
@@ -332,7 +477,7 @@ export function AiModelPanel({
                 <input
                   type="text"
                   className="ms-pos__input"
-                  placeholder="Ej. Medias blancas cortas, jeans oscuros neutros, corte oversize…"
+                  placeholder="Ej. Cierre subido, jeans oscuros neutros, medias blancas cortas…"
                   value={extraNotes}
                   onChange={(e) => setExtraNotes(e.target.value)}
                 />
@@ -369,12 +514,12 @@ export function AiModelPanel({
               <button
                 type="button"
                 className="ms-btn ms-btn--primary"
-                disabled={generating || angles.length === 0}
-                onClick={handleGenerate}
+                disabled={generating || angles.length === 0 || (!referenceUrl && !referenceFile)}
+                onClick={handleGenerateAll}
               >
                 {generating
-                  ? `Generando ${angles.length} ${angles.length === 1 ? 'vista' : 'vistas'} con IA…`
-                  : `Generar ${angles.length} ${angles.length === 1 ? 'foto' : 'fotos'} con IA (${activeGarment.framingHint})`}
+                  ? progressText || 'Generando con IA…'
+                  : `Generar ${angles.length} ${angles.length === 1 ? 'foto' : 'fotos'} con tu prenda (${activeGarment.framingHint})`}
               </button>
             </div>
 
@@ -394,7 +539,10 @@ export function AiModelPanel({
         {/* Columna derecha: resultados multi-ángulo */}
         <section className="ms-dash__panel">
           <div className="ms-dash__panel-head">
-            <h3>Resultado del modelaje IA</h3>
+            <div>
+              <h3>Resultado del modelaje IA</h3>
+              {progressText && <span className="ms-dash__muted">{progressText}</span>}
+            </div>
             {results.some((r) => r.dataUrl) && (
               <button type="button" className="ms-btn" onClick={downloadAllGenerated}>
                 Descargar todas
@@ -402,20 +550,12 @@ export function AiModelPanel({
             )}
           </div>
 
-          {generating ? (
+          {results.length === 0 ? (
             <div className="ms-ai__empty">
-              <strong>Generando sesión de fotos con IA…</strong>
+              <strong>Sube la foto de tu prenda, elige modelo y ángulos y haz clic en “Generar”</strong>
               <p className="ms-dash__muted">
-                Encuadre: {activeGarment.framingHint} · {angles.map((a) => angleLabelFor(garmentType, a)).join(', ')}.
-                Esto suele tardar entre 8 y 25 segundos.
-              </p>
-            </div>
-          ) : results.length === 0 ? (
-            <div className="ms-ai__empty">
-              <strong>Configura tu prenda, modelo y ángulos y haz clic en “Generar”</strong>
-              <p className="ms-dash__muted">
-                Ejemplos: camiseta de la cintura para arriba (frente, espalda, lados), zapatillas solo pies (punteras,
-                talones, perfiles), pantaloneta o pantalón en los 4 ángulos.
+                Cada ángulo se genera uno a uno usando la foto real de tu prenda para mantener color, corte y diseño
+                (15–25 s por vista).
               </p>
             </div>
           ) : (
@@ -424,9 +564,20 @@ export function AiModelPanel({
                 <li key={item.angle} className="ms-ai__card">
                   <div className="ms-ai__card-head">
                     <strong>{item.label}</strong>
-                    <span className="ms-dash__muted">{activeGarment.framingHint}</span>
+                    <span className="ms-dash__muted">{item.engineUsed || activeGarment.framingHint}</span>
                   </div>
-                  {item.dataUrl ? (
+
+                  {item.status === 'loading' ? (
+                    <div className="ms-ai__card-loading">
+                      <strong>Generando vista…</strong>
+                      <span>Aplicando tu prenda real al modelo (15–25 s)</span>
+                    </div>
+                  ) : item.status === 'queued' ? (
+                    <div className="ms-ai__card-loading">
+                      <strong>En cola…</strong>
+                      <span>Esperando el turno siguiente para evitar bloqueos</span>
+                    </div>
+                  ) : item.dataUrl ? (
                     <>
                       <div className="ms-ai__card-img">
                         <img src={item.dataUrl} alt={`${productDescription || garmentType} - ${item.label}`} />
@@ -466,12 +617,30 @@ export function AiModelPanel({
                         >
                           {savingAngle === item.angle ? 'Guardando…' : 'Guardar en Medios'}
                         </button>
+                        <button
+                          type="button"
+                          className="ms-btn"
+                          disabled={generating}
+                          onClick={() => handleRetryOne(item.angle)}
+                        >
+                          Otra versión
+                        </button>
                       </div>
                     </>
                   ) : (
-                    <p className="ms-review__msg is-error" style={{ textAlign: 'left' }}>
-                      No se pudo generar este ángulo ({item.error ?? 'error de red'}). Intenta otra vez.
-                    </p>
+                    <div className="ms-ai__card-loading">
+                      <span className="ms-review__msg is-error" style={{ textAlign: 'center' }}>
+                        {item.error ?? 'No se pudo generar este ángulo.'}
+                      </span>
+                      <button
+                        type="button"
+                        className="ms-btn"
+                        disabled={generating}
+                        onClick={() => handleRetryOne(item.angle)}
+                      >
+                        Reintentar vista
+                      </button>
+                    </div>
                   )}
                 </li>
               ))}
@@ -479,13 +648,16 @@ export function AiModelPanel({
           )}
 
           <div className="ms-ai__vton-links">
-            <span>¿Quieres probador virtual gratuito (Virtual Try-On) directo sobre un modelo ya generado?</span>
+            <span>Motores externos gratuitos de apoyo (por si se agota la cuota diaria de ZeroGPU):</span>
             <div>
+              <a href="https://huggingface.co/spaces/black-forest-labs/FLUX.1-Kontext-dev" target="_blank" rel="noopener noreferrer" className="ms-studio__link">
+                FLUX.1 Kontext ↗
+              </a>
               <a href="https://huggingface.co/spaces/yisol/IDM-VTON" target="_blank" rel="noopener noreferrer" className="ms-studio__link">
-                Abrir IDM-VTON (gratis) ↗
+                IDM-VTON ↗
               </a>
               <a href="https://huggingface.co/spaces/Kwai-Kolors/Kolors-Virtual-Try-On" target="_blank" rel="noopener noreferrer" className="ms-studio__link">
-                Abrir Kolors Try-On (gratis) ↗
+                Kolors Try-On ↗
               </a>
             </div>
           </div>

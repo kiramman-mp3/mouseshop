@@ -11,9 +11,9 @@ import {
   aiStudioModel,
   angleLabelFor,
   buildAiModelPrompt,
-  buildPollinationsUrl,
   type GarmentType,
-  pollinationsApiKey,
+  hfToken,
+  parseGradioSseOutput,
   type PoseAngle,
   validateAiStudioConfig,
 } from '@/lib/aiStudio'
@@ -202,12 +202,16 @@ export type AiGeneratedAngle = {
   label: string
   prompt: string
   dataUrl: string | null
+  engineUsed?: string
   error?: string
 }
 
-export type AiGenerateResult =
-  | { ok: true; provider: AiProvider; items: AiGeneratedAngle[]; message: string }
+export type AiSingleAngleResult =
+  | { ok: true; provider: AiProvider; item: AiGeneratedAngle }
   | { ok: false; message: string }
+
+const HF_KONTEXT_SPACE = 'https://black-forest-labs-flux-1-kontext-dev.hf.space'
+const HF_QWEN_SPACE = 'https://qwen-qwen-image-edit.hf.space'
 
 async function fetchImageAsDataUrl(url: string, authBearer?: string): Promise<string> {
   const res = await fetch(url, {
@@ -215,36 +219,88 @@ async function fetchImageAsDataUrl(url: string, authBearer?: string): Promise<st
     signal: AbortSignal.timeout(45_000),
     cache: 'no-store',
   })
-  if (!res.ok) {
-    throw new Error(`HTTP ${res.status}`)
-  }
-  const contentType = res.headers.get('content-type')?.split(';')[0] || 'image/jpeg'
-  if (!contentType.startsWith('image/')) {
-    throw new Error('La respuesta del motor de IA no fue una imagen válida.')
-  }
+  if (!res.ok) throw new Error(`HTTP ${res.status}`)
+  const contentType = res.headers.get('content-type')?.split(';')[0] || 'image/webp'
+  if (!contentType.startsWith('image/')) throw new Error('Respuesta no válida del motor de IA.')
   const buf = Buffer.from(await res.arrayBuffer())
   if (buf.length < 1000) throw new Error('Imagen vacía recibida del motor de IA.')
   return `data:${contentType};base64,${buf.toString('base64')}`
 }
 
+/** Sube la foto exacta de referencia a un Space de Gradio (FLUX.1-Kontext o Qwen-Image-Edit) y ejecuta la edición. */
+async function generateWithGradioSpace(opts: {
+  spaceUrl: string
+  imageBuffer: Buffer
+  imageMime: string
+  prompt: string
+  seed: number
+  kind: 'kontext' | 'qwen'
+}): Promise<string> {
+  const token = hfToken()
+  const authHeader = token ? { Authorization: `Bearer ${token}` } : undefined
+
+  // 1. Subir la foto de referencia al espacio Gradio
+  const ext = opts.imageMime === 'image/png' ? 'png' : opts.imageMime === 'image/webp' ? 'webp' : 'jpg'
+  const fd = new FormData()
+  fd.append('files', new Blob([new Uint8Array(opts.imageBuffer)], { type: opts.imageMime }), `prenda.${ext}`)
+  const upRes = await fetch(`${opts.spaceUrl}/gradio_api/upload`, {
+    method: 'POST',
+    headers: authHeader,
+    body: fd,
+    signal: AbortSignal.timeout(25_000),
+    cache: 'no-store',
+  })
+  if (!upRes.ok) throw new Error(`Subida a IA falló (HTTP ${upRes.status})`)
+  const uploaded = (await upRes.json()) as string[]
+  const filePath = uploaded?.[0]
+  if (!filePath) throw new Error('El motor de IA no devolvió la ruta de la foto subida.')
+
+  const fileData = { path: filePath, meta: { _type: 'gradio.FileData' } }
+  const data =
+    opts.kind === 'kontext'
+      ? [fileData, opts.prompt, opts.seed, false, 2.5, 22]
+      : [fileData, opts.prompt, opts.seed, false, 4.0, 24, false]
+
+  // 2. Iniciar inferencia
+  const callRes = await fetch(`${opts.spaceUrl}/gradio_api/call/infer`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...(authHeader ?? {}) },
+    body: JSON.stringify({ data }),
+    signal: AbortSignal.timeout(20_000),
+    cache: 'no-store',
+  })
+  if (!callRes.ok) throw new Error(`Motor IA ocupado (HTTP ${callRes.status})`)
+  const { event_id: eventId } = (await callRes.json()) as { event_id?: string }
+  if (!eventId) throw new Error('No se inició la generación en el motor IA.')
+
+  // 3. Esperar resultado SSE
+  const sseRes = await fetch(`${opts.spaceUrl}/gradio_api/call/infer/${encodeURIComponent(eventId)}`, {
+    headers: authHeader,
+    signal: AbortSignal.timeout(75_000),
+    cache: 'no-store',
+  })
+  if (!sseRes.ok) throw new Error(`Error al leer resultado IA (HTTP ${sseRes.status})`)
+  const sseText = await sseRes.text()
+  const parsed = parseGradioSseOutput(sseText)
+  if (!parsed.ok) throw new Error(parsed.error)
+
+  return fetchImageAsDataUrl(parsed.url, token || undefined)
+}
+
 async function generateWithGemini(
   prompt: string,
-  imageBase64: string | null,
-  imageMime: string | null,
+  imageBase64: string,
+  imageMime: string,
 ): Promise<string> {
   const apiKey = aiStudioApiKey()
   const model = aiStudioModel()
-  const parts: Record<string, unknown>[] = [{ text: prompt }]
-  if (imageBase64 && imageMime) {
-    parts.push({ inlineData: { mimeType: imageMime, data: imageBase64 } })
-  }
   const res = await fetch(
     `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`,
     {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        contents: [{ parts }],
+        contents: [{ parts: [{ text: prompt }, { inlineData: { mimeType: imageMime, data: imageBase64 } }] }],
         generationConfig: { responseModalities: ['IMAGE', 'TEXT'] },
       }),
       signal: AbortSignal.timeout(55_000),
@@ -264,21 +320,18 @@ async function generateWithGemini(
   return `data:${mime};base64,${imgPart.inlineData.data}`
 }
 
-/** Genera fotos de producto modelado por IA en los ángulos elegidos (motor gratuito o con clave). */
-export async function generateAiModelPhotos(formData: FormData): Promise<AiGenerateResult> {
+/**
+ * Genera UNA vista (ángulo) modelada por IA tomando SIEMPRE la foto real de referencia del producto.
+ * Se invoca una vez por ángulo desde el cliente para mostrar progreso en vivo y evitar límites de concurrencia.
+ */
+export async function generateAiModelAngle(formData: FormData): Promise<AiSingleAngleResult> {
   const payload = await getPayload({ config })
   const { user } = await payload.auth({ headers: await headers() })
   if (!hasRole(user as { role?: Role } | null, 'dueno', 'vendedor')) {
     return { ok: false, message: 'Tu sesión terminó. Vuelve a entrar al panel.' }
   }
 
-  let anglesParsed: PoseAngle[] = []
-  try {
-    anglesParsed = JSON.parse(String(formData.get('angles') ?? '[]')) as PoseAngle[]
-  } catch {
-    anglesParsed = []
-  }
-
+  const angleRaw = String(formData.get('angle') ?? '') as PoseAngle
   const validated = validateAiStudioConfig({
     garmentType: String(formData.get('garmentType') ?? '') as GarmentType,
     productDescription: String(formData.get('productDescription') ?? ''),
@@ -288,85 +341,98 @@ export async function generateAiModelPhotos(formData: FormData): Promise<AiGener
     age: String(formData.get('age') ?? '') as Parameters<typeof validateAiStudioConfig>[0]['age'],
     build: String(formData.get('build') ?? '') as Parameters<typeof validateAiStudioConfig>[0]['build'],
     backdrop: String(formData.get('backdrop') ?? '') as Parameters<typeof validateAiStudioConfig>[0]['backdrop'],
-    angles: anglesParsed,
+    angles: [angleRaw],
     extraNotes: String(formData.get('extraNotes') ?? ''),
   })
   if (!validated.ok) return { ok: false, message: validated.error }
 
   const cfg = validated.data
-  const requestedMode = String(formData.get('enginePreference') ?? 'auto')
-  const serverProvider = activeAiProvider()
-  const provider: AiProvider = requestedMode === 'free' ? 'pollinations-free' : serverProvider
+  const angle = cfg.angles[0]
+  const label = angleLabelFor(cfg.garmentType, angle)
 
-  // Imagen de referencia opcional (necesaria para Gemini / Pollinations Kontext)
-  let imageBase64: string | null = null
-  let imageMime: string | null = null
+  // Obtener bytes de la foto de referencia (archivo subido o URL del catálogo)
+  let imageBuffer: Buffer | null = null
+  let imageMime = 'image/jpeg'
+
   const file = formData.get('file')
   if (file instanceof File && file.size > 0) {
     const check = validateStudioUpload(file.type, file.size)
     if (!check.ok) return { ok: false, message: check.error }
-    imageBase64 = Buffer.from(await file.arrayBuffer()).toString('base64')
+    imageBuffer = Buffer.from(await file.arrayBuffer())
     imageMime = file.type
-  }
-  const referencePublicUrl = String(formData.get('referencePublicUrl') ?? '').trim() || null
-
-  const baseSeed = Math.floor(Math.random() * 800_000) + 1000
-  const hasRef = (provider === 'gemini' && Boolean(imageBase64)) || (provider === 'pollinations-kontext' && Boolean(referencePublicUrl))
-
-  const settled = await Promise.all(
-    cfg.angles.map(async (angle, idx): Promise<AiGeneratedAngle> => {
-      const label = angleLabelFor(cfg.garmentType, angle)
-      const prompt = buildAiModelPrompt(cfg, angle, hasRef)
+  } else {
+    const refUrl = String(formData.get('referencePublicUrl') ?? '').trim()
+    if (refUrl && /^https?:\/\//i.test(refUrl)) {
       try {
-        let dataUrl: string
-        if (provider === 'gemini') {
-          dataUrl = await generateWithGemini(prompt, imageBase64, imageMime)
-        } else if (provider === 'pollinations-kontext' && referencePublicUrl) {
-          const url = buildPollinationsUrl(prompt, {
-            model: 'kontext',
-            referenceImageUrl: referencePublicUrl,
-            seed: baseSeed + idx * 17,
-            width: 1024,
-            height: 1024,
-          })
-          dataUrl = await fetchImageAsDataUrl(url, pollinationsApiKey())
-        } else {
-          const url = buildPollinationsUrl(prompt, {
-            model: 'flux',
-            seed: baseSeed + idx * 17,
-            width: 768,
-            height: 1024,
-          })
-          dataUrl = await fetchImageAsDataUrl(url)
+        const res = await fetch(refUrl, { signal: AbortSignal.timeout(15_000), cache: 'no-store' })
+        if (res.ok) {
+          imageMime = res.headers.get('content-type')?.split(';')[0] || 'image/jpeg'
+          imageBuffer = Buffer.from(await res.arrayBuffer())
         }
-        return { angle, label, prompt, dataUrl }
-      } catch (err) {
-        const msg = err instanceof Error ? err.message : 'Error generando esta vista'
-        payload.logger.warn({ err, angle, provider }, 'Fallo al generar vista de modelaje IA')
-        return { angle, label, prompt, dataUrl: null, error: msg }
+      } catch {
+        /* se reporta abajo */
       }
-    }),
-  )
-
-  const okCount = settled.filter((s) => Boolean(s.dataUrl)).length
-  if (okCount === 0) {
-    return {
-      ok: false,
-      message: 'El motor de IA no respondió a tiempo. Intenta otra vez (o prueba con 1 o 2 ángulos primero).',
     }
   }
 
-  const providerLabel =
-    provider === 'gemini'
-      ? 'Gemini Image (referencia exacta)'
-      : provider === 'pollinations-kontext'
-        ? 'Pollinations Kontext (imagen a imagen)'
-        : 'Pollinations FLUX (IA gratuita)'
+  if (!imageBuffer || imageBuffer.length < 500) {
+    return { ok: false, message: 'Sube primero la foto de la prenda o elige un producto con foto para poder modelarla.' }
+  }
 
-  return {
-    ok: true,
-    provider,
-    items: settled,
-    message: `Listo: ${okCount} de ${settled.length} vistas generadas con ${providerLabel}.`,
+  const prompt = buildAiModelPrompt(cfg, angle)
+  const seed = Number(formData.get('seed') ?? '') || Math.floor(Math.random() * 900_000) + 100
+  const requestedMode = String(formData.get('enginePreference') ?? 'auto')
+  const serverProvider = activeAiProvider()
+  const provider: AiProvider = requestedMode === 'free' ? 'hf-kontext' : serverProvider
+
+  try {
+    if (provider === 'gemini') {
+      const dataUrl = await generateWithGemini(prompt, imageBuffer.toString('base64'), imageMime)
+      return {
+        ok: true,
+        provider: 'gemini',
+        item: { angle, label, prompt, dataUrl, engineUsed: 'Gemini Image' },
+      }
+    }
+
+    // Motor gratuito Imagen-a-Imagen: 1º FLUX.1-Kontext-dev, 2º respaldo Qwen-Image-Edit
+    try {
+      const dataUrl = await generateWithGradioSpace({
+        spaceUrl: HF_KONTEXT_SPACE,
+        imageBuffer,
+        imageMime,
+        prompt,
+        seed,
+        kind: 'kontext',
+      })
+      return {
+        ok: true,
+        provider: 'hf-kontext',
+        item: { angle, label, prompt, dataUrl, engineUsed: 'FLUX.1 Kontext (Gratis)' },
+      }
+    } catch (kontextErr) {
+      payload.logger.warn({ err: kontextErr, angle }, 'FLUX.1-Kontext falló, intentando respaldo Qwen-Image-Edit')
+      const dataUrl = await generateWithGradioSpace({
+        spaceUrl: HF_QWEN_SPACE,
+        imageBuffer,
+        imageMime,
+        prompt,
+        seed,
+        kind: 'qwen',
+      })
+      return {
+        ok: true,
+        provider: 'hf-kontext',
+        item: { angle, label, prompt, dataUrl, engineUsed: 'Qwen Image Edit (Gratis)' },
+      }
+    }
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : 'Error generando esta vista.'
+    payload.logger.warn({ err, angle, provider }, 'Fallo al generar vista de modelaje IA')
+    return {
+      ok: true,
+      provider,
+      item: { angle, label, prompt, dataUrl: null, error: msg },
+    }
   }
 }

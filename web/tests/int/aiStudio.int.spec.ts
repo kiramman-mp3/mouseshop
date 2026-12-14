@@ -5,7 +5,7 @@ import {
   aiStudioEnabled,
   angleLabelFor,
   buildAiModelPrompt,
-  buildPollinationsUrl,
+  parseGradioSseOutput,
   validateAiStudioConfig,
 } from '@/lib/aiStudio'
 
@@ -96,16 +96,20 @@ describe('modelaje con IA (Estudio Mouse Shop)', () => {
     })
   })
 
-  it('detecta el motor activo priorizando Gemini, Pollinations Kontext y FLUX gratuito', () => {
-    expect(activeAiProvider({} as NodeJS.ProcessEnv)).toBe('pollinations-free')
+  it('detecta el motor activo y extrae resultados SSE de Gradio', () => {
+    expect(activeAiProvider({} as NodeJS.ProcessEnv)).toBe('hf-kontext')
     expect(aiStudioEnabled({} as NodeJS.ProcessEnv)).toBe(false)
-    expect(activeAiProvider({ POLLINATIONS_API_KEY: 'pk_test' } as unknown as NodeJS.ProcessEnv)).toBe('pollinations-kontext')
     expect(activeAiProvider({ GEMINI_API_KEY: 'test-key' } as unknown as NodeJS.ProcessEnv)).toBe('gemini')
     expect(aiStudioEnabled({ GEMINI_API_KEY: 'test-key' } as unknown as NodeJS.ProcessEnv)).toBe(true)
 
-    const url = buildPollinationsUrl('studio photo', { model: 'flux', seed: 42 })
-    expect(url).toContain('https://image.pollinations.ai/prompt/')
-    expect(url).toContain('model=flux')
-    expect(url).toContain('nologo=true')
+    const okSse =
+      'event: heartbeat\ndata: null\n\nevent: complete\ndata: [{"url":"https://black-forest-labs-flux-1-kontext-dev.hf.space/gradio_api/file=/tmp/out.webp"}, 42]\n\n'
+    expect(parseGradioSseOutput(okSse)).toEqual({
+      ok: true,
+      url: 'https://black-forest-labs-flux-1-kontext-dev.hf.space/gradio_api/file=/tmp/out.webp',
+    })
+
+    const errSse = 'event: error\ndata: "ZeroGPU quota exceeded"\n\n'
+    expect(parseGradioSseOutput(errSse)).toEqual({ ok: false, error: '"ZeroGPU quota exceeded"' })
   })
 })
