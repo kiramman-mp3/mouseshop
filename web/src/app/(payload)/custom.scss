@@ -1181,6 +1181,25 @@
     display: block;
   }
 }
+.ms-ai__card-loading {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 0.45rem;
+  text-align: center;
+  padding: 2rem 1rem;
+  border-radius: 10px;
+  border: 1px dashed var(--theme-elevation-200);
+  background: var(--theme-elevation-0);
+  aspect-ratio: 3 / 4;
+  font-size: 0.82rem;
+  color: var(--theme-elevation-600);
+
+  strong {
+    color: var(--theme-text);
+    font-size: 0.9rem;
+  }
+}
 .ms-ai__card-actions {
   display: flex;
   flex-wrap: wrap;

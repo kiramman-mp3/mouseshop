@@ -25,7 +25,7 @@ export type AiModelConfig = {
   extraNotes?: string
 }
 
-export type AiProvider = 'gemini' | 'pollinations-kontext' | 'pollinations-free'
+export type AiProvider = 'gemini' | 'hf-kontext'
 
 export const GARMENT_OPTIONS: { value: GarmentType; label: string; framingHint: string; framingPrompt: string }[] = [
   {
@@ -162,24 +162,23 @@ export const ANGLE_OPTIONS: { value: PoseAngle; label: string; shoeLabel: string
 
 export const ALL_ANGLES: PoseAngle[] = ['frente', 'espalda', 'izquierda', 'derecha']
 
-/** Indica qué motor de IA está activo según las variables de entorno (siempre hay al menos uno gratis). */
+/** Indica qué motor de IA imagen-a-imagen está activo (FLUX.1-Kontext + Qwen gratis por defecto, o Gemini con clave). */
 export function activeAiProvider(env: NodeJS.ProcessEnv = process.env): AiProvider {
   if (env.GEMINI_API_KEY?.trim() || env.GOOGLE_AI_API_KEY?.trim()) return 'gemini'
-  if (env.POLLINATIONS_API_KEY?.trim()) return 'pollinations-kontext'
-  return 'pollinations-free'
+  return 'hf-kontext'
 }
 
-/** Indica si hay clave configurada para transferencia píxel a píxel de imagen de referencia (Gemini o Pollinations Kontext). */
+/** Indica si hay clave de pago/API propia configurada (Gemini). */
 export function aiStudioEnabled(env: NodeJS.ProcessEnv = process.env): boolean {
-  return activeAiProvider(env) !== 'pollinations-free'
+  return activeAiProvider(env) === 'gemini'
 }
 
 export function aiStudioApiKey(env: NodeJS.ProcessEnv = process.env): string {
   return (env.GEMINI_API_KEY || env.GOOGLE_AI_API_KEY || '').trim()
 }
 
-export function pollinationsApiKey(env: NodeJS.ProcessEnv = process.env): string {
-  return (env.POLLINATIONS_API_KEY || '').trim()
+export function hfToken(env: NodeJS.ProcessEnv = process.env): string {
+  return (env.HF_TOKEN || env.HUGGINGFACE_TOKEN || '').trim()
 }
 
 export function aiStudioModel(env: NodeJS.ProcessEnv = process.env): string {
@@ -192,8 +191,8 @@ export function angleLabelFor(garment: GarmentType, angle: PoseAngle): string {
   return garment === 'zapatillas' ? found.shoeLabel : found.label
 }
 
-/** Construye un prompt fotográfico estructurado y fiel al producto para cada ángulo seleccionado. */
-export function buildAiModelPrompt(cfg: AiModelConfig, angle: PoseAngle, hasReferenceImage = true): string {
+/** Construye un prompt de edición imagen-a-imagen fiel a la prenda de referencia para cada ángulo. */
+export function buildAiModelPrompt(cfg: AiModelConfig, angle: PoseAngle): string {
   const garment = GARMENT_OPTIONS.find((g) => g.value === cfg.garmentType) ?? GARMENT_OPTIONS[0]
   const gender = GENDER_OPTIONS.find((g) => g.value === cfg.gender) ?? GENDER_OPTIONS[0]
   const ethnicity = ETHNICITY_OPTIONS.find((e) => e.value === cfg.ethnicity) ?? ETHNICITY_OPTIONS[0]
@@ -204,21 +203,21 @@ export function buildAiModelPrompt(cfg: AiModelConfig, angle: PoseAngle, hasRefe
   const angleDef = ANGLE_OPTIONS.find((a) => a.value === angle) ?? ANGLE_OPTIONS[0]
 
   const anglePrompt = cfg.garmentType === 'zapatillas' ? angleDef.shoePrompt : angleDef.prompt
-  const itemDesc = cfg.productDescription?.trim() ? cfg.productDescription.trim().slice(0, 140) : garment.label
-  const extra = cfg.extraNotes?.trim() ? ` Additional styling note: ${cfg.extraNotes.trim().slice(0, 180)}.` : ''
+  const itemDesc = cfg.productDescription?.trim() ? ` (${cfg.productDescription.trim().slice(0, 120)})` : ''
+  const extra = cfg.extraNotes?.trim() ? ` Styling details: ${cfg.extraNotes.trim().slice(0, 180)}.` : ''
 
-  const garmentInstruction = hasReferenceImage
-    ? `Dress the model using the EXACT product shown in the reference image (${itemDesc}): preserve every color, logo, graphic print, fabric texture, stitching, proportions, and design detail without altering or inventing branding.`
-    : `Hero product worn by the model: ${itemDesc}. Show authentic stitching, crisp silhouette, realistic fabric/material texture.`
+  const action =
+    cfg.garmentType === 'zapatillas'
+      ? `Put these exact shoes from the input image${itemDesc} onto the feet of a ${gender.prompt} (${ethnicity.prompt}, ${skin.prompt}, ${build.prompt}).`
+      : `Dress a ${gender.prompt} (${ethnicity.prompt}, ${skin.prompt}, ${age.prompt}, ${build.prompt}) wearing this exact garment from the input image${itemDesc}.`
 
   return [
-    'Ultra-realistic commercial e-commerce fashion photography for Mouse Shop.',
-    garmentInstruction,
+    action,
+    'Preserve the exact color, fabric texture, seams, zippers, buttons, prints, silhouette, and logos of the product in the input image without changing its design.',
     `Framing: ${garment.framingPrompt}`,
-    `Model: ${gender.prompt}, ${ethnicity.prompt}, ${skin.prompt}, ${age.prompt}, ${build.prompt}.`,
-    `Camera & Pose: ${anglePrompt}.`,
-    `Environment: ${backdrop.prompt}.`,
-    'Photorealistic 85mm studio lens look, natural skin texture, zero text overlays, zero watermarks.',
+    `Pose & Angle: ${anglePrompt}.`,
+    `Background: ${backdrop.prompt}.`,
+    'Commercial fashion e-commerce studio photograph, crisp lighting, natural skin, no text, no watermarks.',
     extra,
   ]
     .filter(Boolean)
@@ -226,25 +225,34 @@ export function buildAiModelPrompt(cfg: AiModelConfig, angle: PoseAngle, hasRefe
     .trim()
 }
 
-/** Construye la URL de generación gratuita para Pollinations (FLUX sin clave o Kontext con clave + imagen). */
-export function buildPollinationsUrl(
-  prompt: string,
-  opts: { model?: 'flux' | 'kontext'; referenceImageUrl?: string | null; seed: number; width?: number; height?: number },
-): string {
-  const model = opts.model ?? 'flux'
-  const clipped = prompt.slice(0, 900)
-  const sp = new URLSearchParams({
-    model,
-    width: String(opts.width ?? 768),
-    height: String(opts.height ?? 1024),
-    seed: String(opts.seed),
-    nologo: 'true',
-    safe: 'true',
-  })
-  if (model === 'kontext' && opts.referenceImageUrl) {
-    sp.set('image', opts.referenceImageUrl)
+/** Extrae la URL de imagen resultante (o mensaje de error) desde una respuesta SSE de Gradio. */
+export function parseGradioSseOutput(sseText: string): { ok: true; url: string } | { ok: false; error: string } {
+  const blocks = sseText.split(/\r?\n\r?\n/)
+  let lastError = ''
+  for (const block of blocks) {
+    const lines = block.split(/\r?\n/)
+    let eventName = ''
+    let dataLine = ''
+    for (const line of lines) {
+      if (line.startsWith('event:')) eventName = line.slice(6).trim()
+      if (line.startsWith('data:')) dataLine += line.slice(5).trim()
+    }
+    if (eventName === 'complete' && dataLine) {
+      try {
+        const parsed = JSON.parse(dataLine) as unknown
+        if (Array.isArray(parsed)) {
+          const first = parsed[0] as { url?: string; path?: string } | undefined
+          if (first?.url && /^https?:\/\//i.test(first.url)) return { ok: true, url: first.url }
+        }
+      } catch {
+        /* seguir buscando */
+      }
+    }
+    if (eventName === 'error') {
+      lastError = dataLine && dataLine !== 'null' ? dataLine.slice(0, 160) : 'El espacio gratuito de IA está ocupado en este momento.'
+    }
   }
-  return `https://image.pollinations.ai/prompt/${encodeURIComponent(clipped)}?${sp.toString()}`
+  return { ok: false, error: lastError || 'No se recibió imagen del motor gratuito de IA.' }
 }
 
 /** Valida los parámetros recibidos por la Server Action antes de invocar la IA. */
