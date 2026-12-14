@@ -72,6 +72,7 @@ export type ProductFilters = {
   q?: string
   priced?: boolean
   onSale?: boolean
+  madeToOrder?: boolean
   minPrice?: number
   maxPrice?: number
   featured?: boolean
@@ -99,6 +100,8 @@ const CARD_SELECT = {
   status: true,
   variants: true,
   branches: true,
+  madeToOrder: true,
+  leadTime: true,
   createdAt: true,
   source: { publishedAt: true },
 } as const
@@ -125,7 +128,7 @@ const fetchPublicVariants = cachedQuery(
       where: { and: where },
       pagination: false,
       depth: 0,
-      select: { variants: true },
+      select: { variants: true, madeToOrder: true },
       overrideAccess: false,
     })
     return docs
@@ -139,7 +142,13 @@ const publicVariants = cache((categorySlug?: string) => fetchPublicVariants(cate
 
 async function idsWithSizeInStock(size: string, categorySlug?: string) {
   const docs = await publicVariants(categorySlug)
-  return docs.filter((p) => hasSizeInStock(p.variants, size)).map((p) => p.id)
+  return docs
+    .filter((p) =>
+      p.madeToOrder
+        ? (p.variants ?? []).some((v) => sizeTokens(v.size).includes(size))
+        : hasSizeInStock(p.variants, size),
+    )
+    .map((p) => p.id)
 }
 
 const fetchSizeOptions = cachedQuery(
@@ -147,7 +156,11 @@ const fetchSizeOptions = cachedQuery(
     const docs = await fetchPublicVariants(categorySlug)
     const counts = new Map<string, number>()
     for (const p of docs) {
-      const tokens = new Set((p.variants ?? []).filter((v) => (v.stock ?? 0) > 0).flatMap((v) => sizeTokens(v.size)))
+      const tokens = new Set(
+        (p.variants ?? [])
+          .filter((v) => p.madeToOrder || (v.stock ?? 0) > 0)
+          .flatMap((v) => sizeTokens(v.size)),
+      )
       for (const t of tokens) counts.set(t, (counts.get(t) ?? 0) + 1)
     }
     const sorted = [...counts.entries()].sort(([a], [b]) => compareSizes(a, b))
@@ -182,6 +195,7 @@ export async function getProducts(filters: ProductFilters = {}) {
   if (filters.audience) and.push({ audience: { equals: filters.audience } })
   if (filters.priced) and.push({ price: { exists: true } })
   if (filters.onSale) and.push({ salePrice: { exists: true } })
+  if (filters.madeToOrder) and.push({ madeToOrder: { equals: true } })
   if (filters.minPrice != null) {
     and.push({
       or: [
@@ -269,10 +283,11 @@ export const getHomeShowcase = cache(
   cachedQuery(
     async () => {
       const payload = await getPayloadClient()
-      const [tree, featured, tech, brands] = await Promise.all([
+      const [tree, featured, tech, madeToOrder, brands] = await Promise.all([
         fetchCategoryTree(),
         getProducts({ featured: true, limit: 8 }),
         getProducts({ category: 'tecnologia', limit: 4 }),
+        getProducts({ madeToOrder: true, limit: 4 }),
         fetchBrandsWithCount(),
       ])
 
@@ -296,6 +311,7 @@ export const getHomeShowcase = cache(
       return {
         featured: featured.docs,
         tech: tech.docs,
+        madeToOrder: madeToOrder.docs,
         brands,
         visibleTiles: tiles.filter((t) => t.count > 0).sort((a, b) => b.count - a.count),
       }

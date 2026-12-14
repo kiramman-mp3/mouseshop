@@ -30,6 +30,8 @@ export async function saveReview(productId: number, input: ReviewInput): Promise
         status: parsed.data.status,
         variants: nextVariants,
         ...(parsed.data.branchIds !== undefined ? { branches: parsed.data.branchIds } : {}),
+        ...(parsed.data.madeToOrder !== undefined ? { madeToOrder: parsed.data.madeToOrder } : {}),
+        ...(parsed.data.leadTime !== undefined ? { leadTime: parsed.data.leadTime } : {}),
       },
       user,
       overrideAccess: false,

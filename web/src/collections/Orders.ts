@@ -30,14 +30,16 @@ export const Orders: CollectionConfig = {
       async ({ data, operation, originalDoc, req }) => {
         if (operation === 'create' && !data.orderNumber) data.orderNumber = orderNumber()
 
-        // Al cancelar un pedido que tenía stock reservado, se devuelve el stock.
+        // Al cancelar un pedido que tenía stock reservado, se devuelve el stock de los ítems en inventario (no los de bajo pedido).
         if (operation === 'update' && data.status === 'cancelado' && originalDoc?.status !== 'cancelado' && originalDoc?.stockReserved) {
-          const lines = (originalDoc.items ?? []).map((i: { product: number | { id: number }; variantId?: string; quantity: number }) => ({
-            productId: typeof i.product === 'object' ? i.product.id : i.product,
-            variantId: i.variantId,
-            quantity: i.quantity,
-          }))
-          const changes = await adjustStock(req.payload, req, lines, 1)
+          const lines = (originalDoc.items ?? [])
+            .filter((i: { madeToOrder?: boolean | null; variantId?: string | null }) => !i.madeToOrder && Boolean(i.variantId))
+            .map((i: { product: number | { id: number }; variantId?: string; quantity: number }) => ({
+              productId: typeof i.product === 'object' ? i.product.id : i.product,
+              variantId: i.variantId,
+              quantity: i.quantity,
+            }))
+          const changes = lines.length ? await adjustStock(req.payload, req, lines, 1) : []
           for (const c of changes) {
             await req.payload.create({
               collection: 'inventory-movements',
@@ -90,6 +92,7 @@ export const Orders: CollectionConfig = {
             { name: 'variantId', type: 'text', admin: { hidden: true } },
             { name: 'quantity', label: 'Cantidad', type: 'number', required: true, min: 1, defaultValue: 1 },
             { name: 'unitPrice', label: 'Precio unitario', type: 'number', required: true, min: 0 },
+            { name: 'madeToOrder', label: 'Bajo pedido', type: 'checkbox', defaultValue: false, admin: { readOnly: true } },
           ],
         },
       ],

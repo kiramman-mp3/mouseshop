@@ -3,6 +3,7 @@
 import {
   Banknote,
   CheckCircle2,
+  Clock,
   CreditCard,
   Loader2,
   Mail,
@@ -660,11 +661,27 @@ export function CheckoutForm({
               <div className="min-w-0 flex-1 text-sm">
                 <p className="line-clamp-2 font-semibold">{i.name}</p>
                 {i.size && <p className="text-hueso/60">Talla {i.size}</p>}
+                {i.madeToOrder && (
+                  <p className="mt-1 inline-flex items-center gap-1 rounded-full bg-queso/15 px-2 py-0.5 text-[11px] font-semibold text-queso">
+                    <Clock className="size-3" aria-hidden="true" />
+                    Bajo pedido{i.leadTime ? ` · ${i.leadTime}` : ''}
+                  </p>
+                )}
               </div>
               <span className="text-sm font-semibold tabular-nums">{formatUSD(i.unitPrice * i.quantity)}</span>
             </li>
           ))}
         </ul>
+
+        {items.some((i) => i.madeToOrder) && (
+          <div className="flex items-start gap-2.5 rounded-xl bg-white/8 p-3 text-xs text-hueso/80">
+            <Clock className="mt-0.5 size-4 shrink-0 text-queso" aria-hidden="true" />
+            <span>
+              Tu pedido incluye productos <b className="text-queso">bajo pedido</b>. Los reservamos directamente con el
+              plazo estimado indicado y te avisamos al llegar.
+            </span>
+          </div>
+        )}
 
         {preview?.problems.length ? (
           <div role="alert" className="rounded-xl bg-oferta p-3 text-sm font-semibold text-tinta">

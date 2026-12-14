@@ -44,6 +44,22 @@ describe('revisión rápida del catálogo', () => {
 
   it('usa "sin precio" como filtro por defecto', () => {
     expect(parseReviewFilter('sin-stock')).toBe('sin-stock')
+    expect(parseReviewFilter('bajo-pedido')).toBe('bajo-pedido')
     expect(parseReviewFilter('otro')).toBe('sin-precio')
+  })
+
+  it('acepta bandera bajo pedido y plazo estimado', () => {
+    const r = parseReviewInput({ ...base, madeToOrder: true, leadTime: ' 10 a 15 días hábiles ' })
+    expect(r).toEqual({
+      ok: true,
+      data: {
+        price: 35,
+        salePrice: null,
+        status: 'publicado',
+        stocks: { a: 2, b: 0 },
+        madeToOrder: true,
+        leadTime: '10 a 15 días hábiles',
+      },
+    })
   })
 })

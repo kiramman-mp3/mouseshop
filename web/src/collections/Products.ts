@@ -189,6 +189,28 @@ export const Products: CollectionConfig = {
     },
     { name: 'featured', label: 'Destacado en inicio', type: 'checkbox', admin: { position: 'sidebar' } },
     {
+      name: 'madeToOrder',
+      label: 'Bajo pedido',
+      type: 'checkbox',
+      defaultValue: false,
+      index: true,
+      admin: {
+        position: 'sidebar',
+        description: 'Vendido directamente por Mouse Shop bajo pedido: permite comprar/reservar sin stock físico inmediato.',
+      },
+    },
+    {
+      name: 'leadTime',
+      label: 'Tiempo estimado (bajo pedido)',
+      type: 'text',
+      admin: {
+        position: 'sidebar',
+        placeholder: '7 a 12 días hábiles',
+        description: 'Plazo aproximado que verá el cliente en la ficha y el carrito.',
+        condition: (data) => Boolean(data?.madeToOrder),
+      },
+    },
+    {
       name: 'branches',
       label: 'Disponible en sucursales',
       type: 'relationship',

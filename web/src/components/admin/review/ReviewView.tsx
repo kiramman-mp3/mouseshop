@@ -16,6 +16,7 @@ function whereFor(filter: ReviewFilter, q: string): Where {
   const and: Where[] = [{ status: { not_equals: 'archivado' } }]
   if (filter === 'sin-precio') and.push({ price: { exists: false } })
   if (filter === 'sin-stock') and.push({ 'variants.stock': { less_than_equal: 0 } })
+  if (filter === 'bajo-pedido') and.push({ madeToOrder: { equals: true } })
   if (filter === 'borradores') and.push({ status: { equals: 'borrador' } })
   if (filter === 'todos') and.length = 0
   if (q) and.push({ or: [{ name: { like: q } }, { 'brand.name': { like: q } }] })
@@ -47,7 +48,19 @@ export async function ReviewView({ initPageResult, params, searchParams }: Admin
       limit: PER_PAGE,
       page,
       depth: 1,
-      select: { name: true, price: true, salePrice: true, status: true, views: true, variants: true, branches: true, images: true, category: true },
+      select: {
+        name: true,
+        price: true,
+        salePrice: true,
+        status: true,
+        views: true,
+        variants: true,
+        branches: true,
+        madeToOrder: true,
+        leadTime: true,
+        images: true,
+        category: true,
+      },
       user,
       overrideAccess: false,
     }),
@@ -77,6 +90,8 @@ export async function ReviewView({ initPageResult, params, searchParams }: Admin
       status: p.status,
       views: p.views ?? 0,
       branchIds: (p.branches ?? []).map((b) => (typeof b === 'object' && b ? b.id : Number(b))).filter((n) => Number.isInteger(n)),
+      madeToOrder: Boolean(p.madeToOrder),
+      leadTime: p.leadTime ?? null,
       variants: (p.variants ?? []).map((v, i) => ({
         id: v.id ?? String(i),
         label: [v.size, v.color].filter(Boolean).join(' · ') || 'Única',

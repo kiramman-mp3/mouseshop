@@ -74,7 +74,10 @@ export default async function PedidoPage({ params, searchParams }: Props) {
 
   const summary = [
     `Hola Mouse Shop, hice el pedido ${order.orderNumber} por ${formatUSD(order.total ?? 0)}.`,
-    ...(order.items ?? []).map((i) => `- ${(i.product as Product)?.name ?? 'Producto'}${i.variant ? ` (${i.variant})` : ''} x${i.quantity}`),
+    ...(order.items ?? []).map(
+      (i) =>
+        `- ${(i.product as Product)?.name ?? 'Producto'}${i.variant ? ` (${i.variant})` : ''}${i.madeToOrder ? ' [Bajo pedido]' : ''} x${i.quantity}`,
+    ),
     `Pago: ${PAYMENT_LABELS[order.paymentMethod]}.`,
     order.shipping?.method === 'retiro' ? 'Retiro en la tienda.' : `Envío a ${order.shipping?.city ?? ''}, ${order.shipping?.province ?? ''}.`,
   ].join('\n')
@@ -211,6 +214,11 @@ export default async function PedidoPage({ params, searchParams }: Props) {
                 <li key={i.id} className="flex justify-between gap-3">
                   <span>
                     {p?.slug ? <Link href={`/producto/${p.slug}`} className="font-semibold hover:underline">{p.name}</Link> : 'Producto'}
+                    {i.madeToOrder && (
+                      <span className="mt-1 inline-block rounded-full bg-tinta px-2 py-0.5 text-[11px] font-bold text-queso">
+                        Bajo pedido{p?.leadTime ? ` · ${p.leadTime}` : ''}
+                      </span>
+                    )}
                     {i.variant && <span className="block text-raton">Talla {i.variant}</span>}
                     <span className="block text-raton">Cantidad: {i.quantity}</span>
                   </span>

@@ -37,7 +37,8 @@ export function HeaderClient({ categories, customerFirstName }: { categories: Ca
   const nav = [
     { href: '/catalogo', label: 'Catálogo' },
     { href: '/catalogo/tecnologia', label: 'Tecnología' },
-    { href: '/miami', label: 'Pedidos desde Miami' },
+    { href: '/bajo-pedido', label: 'Bajo pedido' },
+    { href: '/miami', label: 'Encargos Miami' },
     { href: '/tienda', label: 'Visítanos' },
   ]
   const isActive = (href: string) => (href === '/catalogo' ? pathname === '/catalogo' : pathname.startsWith(href))
@@ -61,13 +62,13 @@ export function HeaderClient({ categories, customerFirstName }: { categories: Ca
           </span>
         </Link>
 
-        <nav aria-label="Principal" className="ml-6 hidden items-center gap-1 lg:flex">
+        <nav aria-label="Principal" className="ml-4 hidden items-center gap-0.5 lg:flex">
           {nav.map((n) => (
             <Link
               key={n.href}
               href={n.href}
               aria-current={isActive(n.href) ? 'page' : undefined}
-              className="relative rounded-full px-3 py-2 text-sm font-semibold text-hueso/80 transition hover:text-hueso aria-[current=page]:text-queso"
+              className="relative whitespace-nowrap rounded-full px-3 py-2 text-sm font-semibold text-hueso/80 transition hover:text-hueso aria-[current=page]:text-queso"
             >
               {n.label}
             </Link>
