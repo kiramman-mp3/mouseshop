@@ -159,6 +159,7 @@ export interface Order {
     variantId?: string | null;
     quantity: number;
     unitPrice: number;
+    madeToOrder?: boolean | null;
     id?: string | null;
   }[];
   subtotal?: number | null;
@@ -392,6 +393,14 @@ export interface Product {
   };
   status: 'borrador' | 'publicado' | 'agotado' | 'archivado';
   featured?: boolean | null;
+  /**
+   * Vendido directamente por Mouse Shop bajo pedido: permite comprar/reservar sin stock físico inmediato.
+   */
+  madeToOrder?: boolean | null;
+  /**
+   * Plazo aproximado que verá el cliente en la ficha y el carrito.
+   */
+  leadTime?: string | null;
   /**
    * Locales físicos donde está disponible este producto. Se muestra al cliente en la tienda.
    */
@@ -913,6 +922,7 @@ export interface OrdersSelect<T extends boolean = true> {
         variantId?: T;
         quantity?: T;
         unitPrice?: T;
+        madeToOrder?: T;
         id?: T;
       };
   subtotal?: T;
@@ -1225,6 +1235,8 @@ export interface ProductsSelect<T extends boolean = true> {
       };
   status?: T;
   featured?: T;
+  madeToOrder?: T;
+  leadTime?: T;
   branches?: T;
   views?: T;
   source?:

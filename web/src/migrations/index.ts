@@ -12,6 +12,7 @@ import * as migration_20261213_023638_customer_accounts from './20261213_023638_
 import * as migration_20261213_180000_pos_inventory_cashflow from './20261213_180000_pos_inventory_cashflow';
 import * as migration_20261213_190000_branches_and_availability from './20261213_190000_branches_and_availability';
 import * as migration_20261214_162500_customer_password_reset from './20261214_162500_customer_password_reset';
+import * as migration_20261214_181500_products_made_to_order from './20261214_181500_products_made_to_order';
 
 export const migrations = [
   {
@@ -83,5 +84,10 @@ export const migrations = [
     up: migration_20261214_162500_customer_password_reset.up,
     down: migration_20261214_162500_customer_password_reset.down,
     name: '20261214_162500_customer_password_reset'
+  },
+  {
+    up: migration_20261214_181500_products_made_to_order.up,
+    down: migration_20261214_181500_products_made_to_order.down,
+    name: '20261214_181500_products_made_to_order'
   },
 ];
