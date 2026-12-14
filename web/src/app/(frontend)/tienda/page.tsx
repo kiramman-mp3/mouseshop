@@ -3,6 +3,7 @@ import type { Metadata } from 'next'
 import Image from 'next/image'
 
 import { ButtonLink } from '@/components/ui'
+import { MOUSE_SHOP_MAPS_URL, MOUSE_SHOP_WAZE_URL } from '@/lib/store/location'
 import { getBranches, getSettings } from '@/lib/store/queries'
 import { whatsappLink } from '@/lib/whatsapp'
 
@@ -11,14 +12,12 @@ export const metadata: Metadata = {
   description: 'Mouse Shop está en la Av. Eloy Alfaro y Montalvo, a 50 m de la gasolinera Más Gas, en Quero, Tungurahua.',
 }
 
-const QUERY = 'Av. Eloy Alfaro y Montalvo, Quero, Tungurahua, Ecuador'
-
 export default async function TiendaPage() {
   const [settings, branches] = await Promise.all([getSettings(), getBranches()])
   const phone = settings.whatsapp || '0996440430'
   const address = settings.address || 'Av. Eloy Alfaro y Montalvo, a 50 m de la gasolinera Más Gas, Quero, Tungurahua'
-  const mapsHref = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(QUERY)}`
-  const wazeHref = `https://waze.com/ul?q=${encodeURIComponent(QUERY)}`
+  const mapsHref = MOUSE_SHOP_MAPS_URL
+  const wazeHref = MOUSE_SHOP_WAZE_URL
 
   return (
     <div className="mx-auto max-w-6xl px-4 pb-20 pt-10 sm:px-6">
@@ -89,6 +88,10 @@ export default async function TiendaPage() {
           <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {branches.map((b) => {
               const q = [b.address, b.city, b.province, 'Ecuador'].filter(Boolean).join(', ')
+              const branchMapHref =
+                b.isPrimary || b.slug === 'quero'
+                  ? MOUSE_SHOP_MAPS_URL
+                  : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`
               return (
                 <li key={b.id} className="flex flex-col gap-3 rounded-tarjeta bg-blanco p-6 ring-1 ring-tinta/8 shadow-tarjeta">
                   <div className="flex items-center justify-between gap-2">
@@ -107,7 +110,7 @@ export default async function TiendaPage() {
                   )}
                   <div className="mt-auto flex flex-wrap gap-2 pt-2">
                     <ButtonLink href={`/catalogo?sucursal=${b.slug}`} size="md">Ver disponibles aquí</ButtonLink>
-                    <ButtonLink href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`} target="_blank" rel="noopener noreferrer" size="md" variant="fantasma">
+                    <ButtonLink href={branchMapHref} target="_blank" rel="noopener noreferrer" size="md" variant="fantasma">
                       Mapa
                     </ButtonLink>
                   </div>

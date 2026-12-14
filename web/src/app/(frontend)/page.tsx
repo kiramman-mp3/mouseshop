@@ -7,6 +7,7 @@ import { BrandMarquee } from '@/components/home/BrandMarquee'
 import { Hero } from '@/components/home/Hero'
 import { ButtonLink, ProductCard } from '@/components/ui'
 import { MIAMI_STEPS } from '@/lib/miamiSteps'
+import { MOUSE_SHOP_MAPS_URL } from '@/lib/store/location'
 import { toCard } from '@/lib/store/products'
 import { getHomeShowcase, getSettings } from '@/lib/store/queries'
 import { whatsappLink } from '@/lib/whatsapp'
@@ -29,7 +30,7 @@ export default async function HomePage() {
 
   const phone = settings.whatsapp || '0996440430'
   const whatsappHref = whatsappLink(phone, 'Hola Mouse Shop, quiero información de un producto')
-  const mapsHref = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent('Av. Eloy Alfaro y Montalvo, Quero, Tungurahua, Ecuador')}`
+  const mapsHref = MOUSE_SHOP_MAPS_URL
 
   return (
     <>
