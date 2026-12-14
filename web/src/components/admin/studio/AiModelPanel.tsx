@@ -221,6 +221,7 @@ export function AiModelPanel({
 
     for (let i = 0; i < angles.length; i++) {
       if (cancelRunRef.current !== runId) return
+      if (i > 0) await new Promise((r) => setTimeout(r, 1500))
       const angle = angles[i]
       const label = angleLabelFor(garmentType, angle)
       setProgressText(`Generando vista ${i + 1} de ${angles.length}: ${label}…`)
@@ -273,6 +274,38 @@ export function AiModelPanel({
     } else {
       setFeedback({ ok: false, text: updated.error ?? 'No se pudo generar esta vista.' })
     }
+  }
+
+  const handleRetryFailed = async () => {
+    if (generating) return
+    const failedAngles = results.filter((r) => r.status === 'error').map((r) => r.angle)
+    if (!failedAngles.length) return
+    const runId = ++cancelRunRef.current
+    setGenerating(true)
+    setFeedback(null)
+    const preparedFile = await getPreparedReference()
+    let recovered = 0
+    for (let i = 0; i < failedAngles.length; i++) {
+      if (cancelRunRef.current !== runId) return
+      if (i > 0) await new Promise((r) => setTimeout(r, 1500))
+      const angle = failedAngles[i]
+      const label = angleLabelFor(garmentType, angle)
+      setProgressText(`Reintentando ${i + 1} de ${failedAngles.length}: ${label}…`)
+      setResults((prev) =>
+        prev.map((c) => (c.angle === angle ? { ...c, status: 'loading', error: undefined } : c)),
+      )
+      const updated = await runSingleAngle(angle, randomSeed(), preparedFile)
+      if (cancelRunRef.current !== runId) return
+      if (updated.status === 'done') recovered++
+      setResults((prev) => prev.map((c) => (c.angle === angle ? updated : c)))
+    }
+    setGenerating(false)
+    setProgressText('')
+    setFeedback(
+      recovered > 0
+        ? { ok: true, text: `Se recuperaron ${recovered} de ${failedAngles.length} vistas pendientes.` }
+        : { ok: false, text: 'El servidor gratuito sigue ocupado. Intenta de nuevo en unos segundos.' },
+    )
   }
 
   const handleSaveAngle = async (item: AiGeneratedAngle) => {
@@ -543,11 +576,18 @@ export function AiModelPanel({
               <h3>Resultado del modelaje IA</h3>
               {progressText && <span className="ms-dash__muted">{progressText}</span>}
             </div>
-            {results.some((r) => r.dataUrl) && (
-              <button type="button" className="ms-btn" onClick={downloadAllGenerated}>
-                Descargar todas
-              </button>
-            )}
+            <div className="ms-dash__actions">
+              {results.some((r) => r.status === 'error') && !generating && (
+                <button type="button" className="ms-btn ms-btn--primary" onClick={handleRetryFailed}>
+                  Reintentar fallidas
+                </button>
+              )}
+              {results.some((r) => r.dataUrl) && (
+                <button type="button" className="ms-btn" onClick={downloadAllGenerated}>
+                  Descargar todas
+                </button>
+              )}
+            </div>
           </div>
 
           {results.length === 0 ? (
