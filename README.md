@@ -62,7 +62,8 @@ Para el dueño y los vendedores de Mouse Shop, que administran catálogo, invent
 
 - **Catálogo desde WhatsApp**: los scripts en `catalogo/tools/` convierten el export del grupo en un catálogo estructurado (`catalogo.csv`, `catalogo.json` y carpetas de fotos).
 - **Importación idempotente como borradores**: `npm run import:catalog` crea categorías, marcas, medios y productos sin duplicarlos si se ejecuta más de una vez.
-- **Catálogo estilo Amazon con barra lateral fija**: filtros fijos a la izquierda en escritorio (y cajón deslizante en móvil) con árbol de categorías, disponibilidad por sucursal/local, rangos de precio predefinidos y personalizados (`$ Mín – $ Máx`), solo con precio, solo en oferta, público, cuadrícula de tallas con stock y buscador de marcas; barra de búsqueda integrada en la parte superior.
+- **Catálogo estilo Amazon con barra lateral fija**: filtros fijos a la izquierda en escritorio (y cajón deslizante en móvil) con árbol de categorías, acceso directo y filtro **Solo bajo pedido** (`?bajopedido=1`), disponibilidad por sucursal/local, rangos de precio predefinidos y personalizados (`$ Mín – $ Máx`), solo con precio, solo en oferta, público, cuadrícula de tallas con stock y buscador de marcas; barra de búsqueda integrada en la parte superior.
+- **Productos bajo pedido (venta directa)**: bandera `Bajo pedido` y plazo estimado de entrega (`leadTime`) por producto (editable también desde `/admin/revision`), apartado dedicado en `/bajo-pedido`, bloque destacado en el inicio, acceso en el encabezado y compra/reserva normal en carrito y checkout sin requerir stock físico inmediato (sin descontar inventario local ni bloquear tallas sin stock).
 - **Multisucursal y disponibilidad por local**: gestión de sucursales (`Quero` matriz y futuras sucursales) desde `/admin/collections/branches`, con disponibilidad visible en tarjetas, fichas de producto, filtro `?sucursal=`, página `/tienda` y seguimiento separado en `/admin/caja` y `/admin/revision`.
 - **Rendimiento con caché en memoria**: `src/lib/store/cache.ts` mantiene caché TTL con invalidación por etiquetas al actualizar productos, categorías, marcas o configuración, junto con `loading.tsx` en catálogo y ficha de producto.
 - **Envío dinámico por provincia**: tarifas de Servientrega configurables por zona en el panel (Tungurahua, Sierra, Costa, Amazonía y Galápagos) calculadas al instante al elegir provincia o dirección guardada, además de retiro gratis en Quero.
@@ -146,7 +147,7 @@ mouseshop/
     │   └── demoPayments.ts         # Simuladores locales de PayPhone (9200) y DeUna! (9300)
     ├── src/
     │   ├── access/                 # Control de permisos por rol (dueño y vendedor)
-    │   ├── app/(frontend)/         # Tienda: inicio, catalogo, producto, checkout, cuenta, pedido, pago, miami, tienda, envios, sitemap
+    │   ├── app/(frontend)/         # Tienda: inicio, catalogo, bajo-pedido, producto, checkout, cuenta, pedido, pago, miami, tienda, envios, sitemap
     │   ├── app/(payload)/          # Panel /admin, API REST/GraphQL y estilos custom.scss
     │   ├── app/robots.ts           # Generación de robots.txt
     │   ├── collections/            # Productos, categorías, marcas, sucursales, fotos, comprobantes, clientes, pedidos, ventas en local, Kardex, flujo de caja, cupones, Miami y usuarios
