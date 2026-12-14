@@ -10,6 +10,9 @@ export function ReviewNavLink() {
       <Link href="/admin/revision" className="ms-nav-review ms-nav-review--ghost">
         Revisión rápida de productos
       </Link>
+      <Link href="/admin/estudio" className="ms-nav-review ms-nav-review--ghost">
+        Estudio de fotos
+      </Link>
     </div>
   )
 }

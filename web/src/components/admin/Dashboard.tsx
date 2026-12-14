@@ -137,6 +137,7 @@ export async function Dashboard({ payload, user }: ServerProps) {
           <Link className="ms-btn ms-btn--primary" href="/admin/caja">Caja y ventas en local</Link>
           <Link className="ms-btn" href="/admin/collections/products/create">Agregar producto</Link>
           <Link className="ms-btn" href="/admin/revision">Revisión rápida</Link>
+          <Link className="ms-btn" href="/admin/estudio">Estudio de fotos</Link>
           <Link className="ms-btn" href="/admin/collections/coupons/create">Crear cupón</Link>
           <Link className="ms-btn" href="/admin/globals/settings">Configuración</Link>
           <a className="ms-btn" href="/" target="_blank" rel="noopener noreferrer">Ver la tienda</a>
